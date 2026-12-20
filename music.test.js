@@ -22,3 +22,17 @@ test("duration is formatted as minutes and seconds", () => {
   assert.equal(formatDuration(125), "2:05");
   assert.equal(formatDuration(-1), "0:00");
 });
+
+
+test("track metadata is normalized and has safe defaults", async () => {
+  const { createTrackMetadata } = await import("./music.js");
+  assert.deepEqual(createTrackMetadata({ id: 7, title: "  Song  ", artist: " Artist ", genre: " Pop ", duration: 125 }), {
+    id: 7, title: "Song", artist: "Artist", genre: "Pop", duration: 125
+  });
+});
+
+test("track metadata rejects blank titles and invalid durations", async () => {
+  const { createTrackMetadata } = await import("./music.js");
+  assert.throws(() => createTrackMetadata({ title: "   " }), /title/i);
+  assert.equal(createTrackMetadata({ id: 1, title: "Song", duration: -3 }).duration, 0);
+});
