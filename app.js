@@ -49,16 +49,18 @@ async function loadTracks() {
   tracks = data.map(row => ({ ...row, url: publicUrl(row.storage_path) }));
   render();
 }
-async function refreshAuth() {
-  const { data: { session } } = await supabase.auth.getSession();
-  const role = session?.user?.app_metadata?.role;
-  isAdmin = role === "admin";
+function applySession(session) {
+  isAdmin = session?.user?.app_metadata?.role === "admin";
   authStatus.textContent = isAdmin ? "Администратор" : "Гость";
   loginForm.hidden = isAdmin;
   logoutButton.hidden = !isAdmin;
   fileInput.disabled = !isAdmin;
   document.querySelector(".dropzone").classList.toggle("admin-disabled", !isAdmin);
   render();
+}
+async function refreshAuth() {
+  const { data: { session } } = await supabase.auth.getSession();
+  applySession(session);
 }
 loginForm.addEventListener("submit", async event => {
   event.preventDefault();
@@ -142,6 +144,6 @@ audio.addEventListener("ended", () => { progress.value = 0; });
 playToggle.addEventListener("click", () => audio.paused ? audio.play() : audio.pause());
 progress.addEventListener("input", () => { if (audio.duration) audio.currentTime = Number(progress.value) / 100 * audio.duration; });
 document.querySelector("#close-player").addEventListener("click", () => { audio.pause(); player.hidden = true; });
-supabase.auth.onAuthStateChange(() => { refreshAuth(); });
+supabase.auth.onAuthStateChange((_event, session) => { applySession(session); });
 await refreshAuth();
 await loadTracks();
