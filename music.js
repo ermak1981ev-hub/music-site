@@ -14,3 +14,17 @@ export function formatDuration(seconds) {
   const minutes = Math.floor(safeSeconds / 60);
   return `${minutes}:${String(safeSeconds % 60).padStart(2, "0")}`;
 }
+
+
+export function createTrackMetadata(input = {}) {
+  const title = String(input.title ?? "").trim();
+  if (!title) throw new Error("Track title is required");
+  const duration = Number(input.duration);
+  return {
+    id: input.id,
+    title,
+    artist: String(input.artist ?? "Неизвестный исполнитель").trim() || "Неизвестный исполнитель",
+    genre: String(input.genre ?? "").trim(),
+    duration: Number.isFinite(duration) && duration > 0 ? Math.floor(duration) : 0
+  };
+}
