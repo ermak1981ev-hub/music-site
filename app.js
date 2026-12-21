@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { filterTracks, formatDuration, createTrackMetadata } from "./music.js";
+import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo } from "./music.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const audio = document.querySelector("#audio");
@@ -87,23 +87,31 @@ async function playTrack(track) {
 }
 fileInput.addEventListener("change", async event => {
   if (!isAdmin) { adminMessage.textContent = "Загрузка доступна только администратору."; return; }
+  let uploadedCount = 0;
   for (const file of event.target.files) {
-    if (!file.type.startsWith("audio/")) continue;
+    const uploadInfo = getAudioUploadInfo(file);
+    if (!uploadInfo.supported) {
+      adminMessage.textContent = file.name + ": не удалось определить аудиоформат файла.";
+      continue;
+    }
     if (file.size > 50 * 1024 * 1024) { adminMessage.textContent = file.name + ": файл больше 50 МБ."; continue; }
     const id = crypto.randomUUID();
     const title = file.name.replace(/\.[^.]+$/, "");
     const path = `${id}/${file.name.replace(/[^\w. -]/g, "_")}`;
-    const { error: uploadError } = await supabase.storage.from("music").upload(path, file, { contentType: file.type, upsert: false });
+    const { error: uploadError } = await supabase.storage.from("music").upload(path, file, { contentType: uploadInfo.contentType, upsert: false });
     if (uploadError) { adminMessage.textContent = "Ошибка загрузки " + file.name + ": " + uploadError.message; continue; }
     const metadata = createTrackMetadata({ title, artist: "Неизвестный исполнитель", duration: 0 });
     const { error: insertError } = await supabase.from("music_tracks").insert({ title: metadata.title, artist: metadata.artist, genre: "", duration: 0, storage_path: path });
     if (insertError) {
       await supabase.storage.from("music").remove([path]);
       adminMessage.textContent = "Файл загружен, но запись не создана: " + insertError.message;
+    } else {
+      uploadedCount += 1;
     }
   }
   event.target.value = "";
   await loadTracks();
+  if (uploadedCount > 0) adminMessage.textContent = "Успешно добавлено треков: " + uploadedCount + ".";
 });
 list.addEventListener("click", async event => {
   const play = event.target.closest("[data-play]");
