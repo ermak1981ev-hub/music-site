@@ -30,6 +30,10 @@ export function getAudioUploadInfo(file) {
   return { supported: false, contentType: "" };
 }
 
+export function createAudioUploadBody(file, contentType) {
+  return new Blob([file], { type: contentType });
+}
+
 export function createTrackMetadata(input = {}) {
   const title = String(input.title ?? "").trim();
   if (!title) throw new Error("Track title is required");
