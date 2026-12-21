@@ -60,11 +60,11 @@ export function getUploadStatusMessage({ state, fileName = "", error = "", count
 export function getTrackCover(track = {}) {
   const title = String(track.title ?? "").trim();
   const artist = String(track.artist ?? "").trim();
-  const words = title.split(/\\s+/).filter(Boolean);
+  const words = title.split(/\s+/).filter(Boolean);
   const initials = words.length > 1
     ? `${words[0][0]}${words[1][0]}`
     : (words[0] ?? "♫").slice(0, 2);
-  const source = `${title}\\u0000${artist}`.toLocaleLowerCase();
+  const source = `${title}|${artist}`.toLocaleLowerCase();
   let hash = 0;
   for (const char of source) hash = (hash * 31 + char.codePointAt(0)) >>> 0;
   return { initials: initials.toLocaleUpperCase(), variant: hash % 6 };
