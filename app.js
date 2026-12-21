@@ -42,6 +42,7 @@ function render() {
     return `<div class="track-row">
       <div class="track-art" data-cover="${cover.variant}">
         <span aria-hidden="true">${escapeHtml(cover.initials)}</span>
+        <img class="track-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="" loading="lazy">
         <button class="track-play" data-play="${track.id}" aria-label="Воспроизвести ${escapeHtml(track.title)}">${activeId === track.id && !audio.paused ? "Ⅱ" : "▶"}</button>
       </div>
       <div class="track-meta"><strong>${escapeHtml(track.title)}</strong><span>${escapeHtml(track.artist)}${track.genre ? " · " + escapeHtml(track.genre) : ""}</span></div>
@@ -50,6 +51,7 @@ function render() {
       ${isAdmin && track.editing ? `<form class="track-editor" data-edit-form="${track.id}"><label>Название<input name="title" maxlength="120" required value="${escapeHtml(track.title)}"></label><label>Исполнитель<input name="artist" maxlength="120" value="${escapeHtml(track.artist)}"></label><label>Жанр<input name="genre" maxlength="60" value="${escapeHtml(track.genre)}"></label><label class="cover-upload">Обложка песни<input type="file" accept="image/jpeg,image/png,image/webp" data-cover-upload="${track.id}"><small>JPG, PNG или WebP, до 5 МБ</small></label><div class="editor-actions"><button type="submit">Сохранить</button><button type="button" data-cancel="${track.id}">Отмена</button></div></form>` : ""}
     </div>`;
   }).join("");
+  list.querySelectorAll(".track-cover-image").forEach(img => img.addEventListener("error", () => img.remove(), { once: true }));
 }
 async function loadTracks() {
   const { data, error } = await supabase.from("music_tracks").select("*").order("created_at", { ascending: false });
