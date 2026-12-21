@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAudioUploadInfo } from "../music.js";
+import { getAudioUploadInfo, getUploadStatusMessage } from "../music.js";
 
 test("accepts an M4A file when Android provides no MIME type", () => {
   assert.deepEqual(
@@ -21,4 +21,16 @@ test("rejects files that are not recognized as audio", () => {
     getAudioUploadInfo({ name: "notes.txt", type: "" }),
     { supported: false, contentType: "" }
   );
+});
+
+test("shows the selected file while upload is in progress", () => {
+  assert.equal(getUploadStatusMessage({ state: "uploading", fileName: "song.m4a" }), "Загружается: song.m4a");
+});
+
+test("shows a useful error when the upload request fails", () => {
+  assert.equal(getUploadStatusMessage({ state: "error", fileName: "song.m4a", error: "Network error" }), "Ошибка загрузки song.m4a: Network error");
+});
+
+test("confirms the number of successfully added tracks", () => {
+  assert.equal(getUploadStatusMessage({ state: "success", count: 2 }), "Успешно добавлено треков: 2.");
 });
