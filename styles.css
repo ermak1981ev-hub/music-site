@@ -740,3 +740,120 @@ body{background:radial-gradient(ellipse at 50% -12%,#24427e 0,transparent 48%),r
 }
 @media(max-width:390px){.track-list{grid-template-columns:1fr}.track-row{grid-template-rows:170px auto}.track-art{height:170px}.hero{height:380px;min-height:380px}}
 @media(prefers-reduced-motion:reduce){.headphones-art{animation:none}.brand,.track-row,.track-play{transition:none}}
+
+
+/* Hero redesign: cinematic, vivid music portal */
+.hero {
+  height: clamp(390px, 43vw, 590px);
+  min-height: 390px;
+  background:
+    radial-gradient(ellipse at 76% 48%, #244e9c55 0, transparent 43%),
+    linear-gradient(110deg, #06102a 0%, #071431 50%, #100d31 100%);
+  border-bottom: 1px solid #4c9cff66;
+}
+.hero-art {
+  left: 27%;
+  width: 73%;
+  overflow: visible;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 100%);
+}
+.headphones-art {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: 58% 50%;
+  opacity: .98;
+  filter: saturate(1.18) contrast(1.08) drop-shadow(0 24px 48px #0009);
+}
+.hero:after {
+  background:
+    linear-gradient(90deg, #050d25 0%, #050d25f2 23%, #050d2577 48%, transparent 76%),
+    linear-gradient(0deg, #050d25c9 0%, transparent 28%);
+}
+.hero-copy {
+  left: 7.5%;
+  top: 48%;
+  width: min(47%, 610px);
+  transform: translateY(-44%);
+}
+.hero-slogan {
+  max-width: 600px;
+  font-family: Manrope, Arial, sans-serif;
+  font-style: normal;
+  font-weight: 800;
+  font-size: clamp(34px, 5.2vw, 72px);
+  line-height: 1.04;
+  letter-spacing: -.065em;
+  color: #fff;
+  text-shadow: 0 6px 35px #020817;
+  margin: 0 0 25px;
+}
+.hero-copy .primary-button {
+  padding: 16px 25px;
+  border-radius: 999px;
+  background: linear-gradient(100deg, #24dff0, #7388ff 65%, #a477ff);
+  color: #06132a;
+  box-shadow: 0 0 0 1px #b7faff88, 0 10px 35px #268bff66;
+  font-size: 13px;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.hero-copy .primary-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px #d9ffff, 0 15px 42px #268bff99;
+}
+.hero-bottom {
+  letter-spacing: .22em;
+  color: #c4d7ff;
+}
+.catalog {
+  background:
+    radial-gradient(ellipse at 50% 0%, #142d5b66, transparent 55%),
+    linear-gradient(180deg, #07132d, #050d25);
+}
+.section-heading h2 {
+  font-size: clamp(32px, 4vw, 48px);
+  letter-spacing: -.055em;
+}
+.track-list { gap: 20px; }
+.track-row {
+  border-radius: 16px;
+  background: linear-gradient(160deg, #10234a, #071329 78%);
+  box-shadow: 0 15px 38px #0007, inset 0 1px #ffffff12;
+}
+.track-row:hover {
+  box-shadow: 0 20px 44px #0009, 0 0 28px #2bdcf522;
+}
+.track-row .track-art {
+  background-color: #10254c;
+}
+.track-meta strong { color: #f7faff; }
+.track-meta span { color: #b7c9eb; }
+@media (max-width: 700px) {
+  .hero { height: 410px; min-height: 410px; }
+  .hero-art {
+    left: 0;
+    width: 100%;
+    mask-image: linear-gradient(90deg, #000 0%, #000 100%);
+  }
+  .headphones-art {
+    object-position: 63% center;
+    opacity: .7;
+  }
+  .hero:after {
+    background:
+      linear-gradient(90deg, #050d25ee 0%, #050d25a8 63%, #050d2544 100%),
+      linear-gradient(0deg, #050d25dd 0%, transparent 55%);
+  }
+  .hero-copy {
+    left: 7%;
+    top: 48%;
+    width: 83%;
+    transform: translateY(-35%);
+  }
+  .hero-slogan { font-size: clamp(34px, 9vw, 46px); }
+  .hero-copy .primary-button { padding: 13px 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy .primary-button { transition: none; }
+}
