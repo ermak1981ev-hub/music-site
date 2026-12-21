@@ -531,3 +531,35 @@ input[type=range] { accent-color:#62e6d5; }
 }
 .track-art .track-play { z-index: 2; }
 .player-cover { background-color: #182447; }
+
+
+/* Headphones-led landing page: deep navy, neon aqua and violet */
+.hero-art { position:relative; overflow:visible; }
+.hero-art::before,.hero-art::after { z-index:0; }
+.hero-art .orbit { z-index:0; pointer-events:none; }
+.headphone-glow {
+  position:absolute; z-index:0; width:72%; height:68%; left:14%; top:16%;
+  border-radius:50%; background:radial-gradient(ellipse,#54e9df35 0%,#887cff20 44%,transparent 72%);
+  filter:blur(24px); pointer-events:none;
+}
+.headphones-art {
+  position:relative; z-index:2; display:block; width:min(100%,590px); height:auto;
+  max-height:440px; object-fit:contain; border-radius:28px;
+  filter:drop-shadow(0 22px 34px #0008);
+  transition:transform .45s ease,filter .45s ease;
+}
+.hero-art:hover .headphones-art { transform:translateY(-5px) scale(1.015); filter:drop-shadow(0 28px 42px #0009); }
+.hero-art .floating-note { z-index:3; }
+.topbar nav { gap:clamp(14px,2.4vw,30px); }
+.topbar nav a { white-space:nowrap; }
+@media(max-width:700px) {
+  .topbar { height:auto; min-height:70px; flex-wrap:wrap; gap:8px; padding:12px 20px 9px; }
+  .topbar nav { order:3; display:flex; width:100%; gap:22px; overflow-x:auto; padding:7px 0 4px; scrollbar-width:none; }
+  .topbar nav::-webkit-scrollbar { display:none; }
+  .topbar nav a { flex:0 0 auto; font-size:11px; }
+  .upload-link { margin-left:auto; }
+  .hero { padding-top:48px; min-height:860px; }
+  .hero-art { height:340px; }
+  .headphones-art { width:min(100%,420px); max-height:330px; border-radius:20px; }
+}
+@media(prefers-reduced-motion:reduce) { .headphones-art { transition:none; } }
