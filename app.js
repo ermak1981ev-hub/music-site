@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover } from "./music.js?v=20261221-4";
+import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath } from "./music.js?v=20261221-4";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const audio = document.querySelector("#audio");
@@ -47,7 +47,7 @@ function render() {
       <div class="track-meta"><strong>${escapeHtml(track.title)}</strong><span>${escapeHtml(track.artist)}${track.genre ? " · " + escapeHtml(track.genre) : ""}</span></div>
       <span class="track-duration">${formatDuration(track.duration)}</span>
       ${isAdmin ? `<button class="edit-track" data-edit="${track.id}" aria-label="Редактировать">✎</button><button class="remove-track" data-remove="${track.id}" aria-label="Удалить">×</button>` : ""}
-      ${isAdmin && track.editing ? `<form class="track-editor" data-edit-form="${track.id}"><label>Название<input name="title" maxlength="120" required value="${escapeHtml(track.title)}"></label><label>Исполнитель<input name="artist" maxlength="120" value="${escapeHtml(track.artist)}"></label><label>Жанр<input name="genre" maxlength="60" value="${escapeHtml(track.genre)}"></label><div class="editor-actions"><button type="submit">Сохранить</button><button type="button" data-cancel="${track.id}">Отмена</button></div></form>` : ""}
+      ${isAdmin && track.editing ? `<form class="track-editor" data-edit-form="${track.id}"><label>Название<input name="title" maxlength="120" required value="${escapeHtml(track.title)}"></label><label>Исполнитель<input name="artist" maxlength="120" value="${escapeHtml(track.artist)}"></label><label>Жанр<input name="genre" maxlength="60" value="${escapeHtml(track.genre)}"></label><label class="cover-upload">Обложка песни<input type="file" accept="image/jpeg,image/png,image/webp" data-cover-upload="${track.id}"><small>JPG, PNG или WebP, до 5 МБ</small></label><div class="editor-actions"><button type="submit">Сохранить</button><button type="button" data-cancel="${track.id}">Отмена</button></div></form>` : ""}
     </div>`;
   }).join("");
 }
@@ -91,7 +91,7 @@ async function playTrack(track) {
   playerTitle.textContent = track.title; playerArtist.textContent = track.artist;
   const cover = getTrackCover(track);
   playerCover.dataset.cover = cover.variant;
-  playerCover.textContent = cover.initials;
+  playerCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img class="player-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="">`;\n  playerCover.querySelector("img").addEventListener("error", event => event.currentTarget.remove(), { once: true });
   player.hidden = false;
   audio.play().catch(() => { playerTitle.textContent = "Не удалось воспроизвести файл"; });
   render();
@@ -189,7 +189,40 @@ list.addEventListener("click", async event => {
     await loadTracks();
   }
 });
-list.addEventListener("submit", async event => {
+
+list.addEventListener("change", async event => {
+  const input = event.target.closest("[data-cover-upload]");
+  if (!input || !isAdmin) return;
+  const file = input.files?.[0];
+  const track = tracks.find(item => item.id === input.dataset.coverUpload);
+  if (!file || !track) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    adminMessage.textContent = "Выбери JPG, PNG или WebP размером до 5 МБ.";
+    input.value = "";
+    return;
+  }
+  const path = getTrackCoverPath(track);
+  adminMessage.textContent = `Загружаю обложку для «${track.title}»…`;
+  input.disabled = true;
+  const { error } = await supabase.storage.from("music").upload(path, file, {
+    contentType: file.type,
+    upsert: true,
+    cacheControl: "3600"
+  });
+  input.disabled = false;
+  if (error) {
+    adminMessage.textContent = "Не удалось загрузить обложку: " + error.message + ". Возможно, в настройках хранилища нужно разрешить изображения JPG, PNG и WebP.";
+    return;
+  }
+  adminMessage.textContent = `Обложка для «${track.title}» обновлена.`;
+  if (activeId === track.id) {
+    const cover = getTrackCover(track);
+    playerCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img class="player-cover-image" src="${publicUrl(path)}?v=${Date.now()}" alt="">`;
+    playerCover.querySelector("img").addEventListener("error", event => event.currentTarget.remove(), { once: true });
+  }
+  render();
+});
+\nlist.addEventListener("submit", async event => {
   const form = event.target.closest("[data-edit-form]");
   if (!form || !isAdmin) return;
   event.preventDefault();
