@@ -492,3 +492,42 @@ input[type=range] { accent-color:#62e6d5; }
   .track-art > span { font-size: 14px; }
   .track-art .track-play { opacity: 1; background: #07101c55; }
 }
+
+
+/* Original illustrated covers: ocean, city, sunset, mountains, flower, cosmos */
+.track-art, .player-cover {
+  background-size: cover !important;
+  background-position: center !important;
+  border: 1px solid #ffffff55;
+  box-shadow: 0 8px 24px #0006, 0 0 18px #8d9cff20;
+}
+.track-art[data-cover="0"], .player-cover[data-cover="0"] { background-image: url("covers/cover-0.svg") !important; }
+.track-art[data-cover="1"], .player-cover[data-cover="1"] { background-image: url("covers/cover-1.svg") !important; }
+.track-art[data-cover="2"], .player-cover[data-cover="2"] { background-image: url("covers/cover-2.svg") !important; }
+.track-art[data-cover="3"], .player-cover[data-cover="3"] { background-image: url("covers/cover-3.svg") !important; }
+.track-art[data-cover="4"], .player-cover[data-cover="4"] { background-image: url("covers/cover-4.svg") !important; }
+.track-art[data-cover="5"], .player-cover[data-cover="5"] { background-image: url("covers/cover-5.svg") !important; }
+.track-art::before, .player-cover::before {
+  width: 72%;
+  border-color: #ffffff55;
+  box-shadow: 0 0 0 5px #ffffff18, 0 0 0 10px #ffffff10;
+}
+.track-art::after, .player-cover::after {
+  width: 7px;
+  height: 7px;
+  right: 6px;
+  top: 6px;
+  background: #ffffffbb;
+  box-shadow: 0 0 12px #ffffffaa;
+}
+.track-art > span {
+  z-index: 1;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #07101c88;
+  backdrop-filter: blur(5px);
+  font-size: 12px;
+  letter-spacing: .02em;
+}
+.track-art .track-play { z-index: 2; }
+.player-cover { background-color: #182447; }
