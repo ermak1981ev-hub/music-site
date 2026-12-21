@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, getUploadStatusMessage } from "./music.js";
+import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage } from "./music.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const audio = document.querySelector("#audio");
@@ -119,7 +119,7 @@ fileInput.addEventListener("change", async event => {
       const path = `${id}/${file.name.replace(/[^\w. -]/g, "_")}`;
 
       try {
-        const { error: uploadError } = await supabase.storage.from("music").upload(path, file, {
+        const { error: uploadError } = await supabase.storage.from("music").upload(path, createAudioUploadBody(file, uploadInfo.contentType), {
           contentType: uploadInfo.contentType,
           upsert: false
         });
