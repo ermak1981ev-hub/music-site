@@ -69,3 +69,9 @@ export function getTrackCover(track = {}) {
   for (const char of source) hash = (hash * 31 + char.codePointAt(0)) >>> 0;
   return { initials: initials.toLocaleUpperCase(), variant: hash % 6 };
 }
+
+
+export function getTrackCoverPath(track = {}) {
+  const id = String(track.id ?? "").trim();
+  return id ? `track-covers/${id}` : "";
+}
