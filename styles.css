@@ -657,3 +657,26 @@ footer{max-width:none;padding:22px 4% 115px;background:#050d25}
  footer{padding:20px 16px 110px}
 }
 @media(max-width:390px){.track-list{grid-template-columns:1fr}.track-row{grid-template-rows:180px auto}.track-art{height:180px}}
+
+
+/* Individual uploaded artwork */
+.track-art{position:relative;overflow:hidden}
+.track-cover-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.track-art .track-play{z-index:2}
+.player-cover{position:relative;overflow:hidden;flex-shrink:0}
+.player-cover>span{position:relative;z-index:0}
+.player-cover-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.cover-upload{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;color:var(--muted);font-size:11px}
+.cover-upload input{max-width:100%;color:var(--text);font:inherit}
+.cover-upload small{font-size:10px;color:var(--muted)}
+.track-editor .editor-actions{grid-column:1/-1}
+.track-editor .editor-actions button{border:1px solid var(--line);background:#c7f36b18;color:var(--text);padding:9px 14px;border-radius:5px;cursor:pointer}
+.track-editor .editor-actions button[type=submit]{background:var(--lime);color:#17200f}
+.hero{isolation:isolate}
+.hero-art{z-index:0}
+.hero-copy,.hero-bottom{z-index:3}
+.hero:after{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 25%,#18dfff0b 43%,#a04dff18 54%,transparent 70%);background-size:220% 100%;animation:heroLightSweep 12s linear infinite}
+@keyframes heroLightSweep{from{background-position:100% 0}to{background-position:-120% 0}}
+.player:not([hidden]){animation:playerAppear .45s ease-out}
+@keyframes playerAppear{from{transform:translateY(18px);opacity:.65}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.hero:after,.player:not([hidden]){animation:none}}
