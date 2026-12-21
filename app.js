@@ -1,12 +1,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo } from "./music.js";
+import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, getUploadStatusMessage } from "./music.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const audio = document.querySelector("#audio");
 const list = document.querySelector("#track-list");
 const search = document.querySelector("#search");
 const fileInput = document.querySelector("#audio-files");
+const uploadMessage = document.querySelector("#upload-message");
 const player = document.querySelector("#player");
 const playToggle = document.querySelector("#play-toggle");
 const progress = document.querySelector("#progress");
@@ -86,32 +87,79 @@ async function playTrack(track) {
   render();
 }
 fileInput.addEventListener("change", async event => {
-  if (!isAdmin) { adminMessage.textContent = "Загрузка доступна только администратору."; return; }
-  let uploadedCount = 0;
-  for (const file of event.target.files) {
-    const uploadInfo = getAudioUploadInfo(file);
-    if (!uploadInfo.supported) {
-      adminMessage.textContent = file.name + ": не удалось определить аудиоформат файла.";
-      continue;
-    }
-    if (file.size > 50 * 1024 * 1024) { adminMessage.textContent = file.name + ": файл больше 50 МБ."; continue; }
-    const id = crypto.randomUUID();
-    const title = file.name.replace(/\.[^.]+$/, "");
-    const path = `${id}/${file.name.replace(/[^\w. -]/g, "_")}`;
-    const { error: uploadError } = await supabase.storage.from("music").upload(path, file, { contentType: uploadInfo.contentType, upsert: false });
-    if (uploadError) { adminMessage.textContent = "Ошибка загрузки " + file.name + ": " + uploadError.message; continue; }
-    const metadata = createTrackMetadata({ title, artist: "Неизвестный исполнитель", duration: 0 });
-    const { error: insertError } = await supabase.from("music_tracks").insert({ title: metadata.title, artist: metadata.artist, genre: "", duration: 0, storage_path: path });
-    if (insertError) {
-      await supabase.storage.from("music").remove([path]);
-      adminMessage.textContent = "Файл загружен, но запись не создана: " + insertError.message;
-    } else {
-      uploadedCount += 1;
-    }
+  const files = Array.from(event.target.files ?? []);
+  if (!files.length) return;
+  if (!isAdmin) {
+    uploadMessage.textContent = getUploadStatusMessage({ state: "login" });
+    return;
   }
-  event.target.value = "";
-  await loadTracks();
-  if (uploadedCount > 0) adminMessage.textContent = "Успешно добавлено треков: " + uploadedCount + ".";
+
+  let uploadedCount = 0;
+  let failedCount = 0;
+  fileInput.disabled = true;
+  document.querySelector(".dropzone").classList.add("is-uploading");
+
+  try {
+    for (const file of files) {
+      const uploadInfo = getAudioUploadInfo(file);
+      if (!uploadInfo.supported) {
+        uploadMessage.textContent = getUploadStatusMessage({ state: "unsupported", fileName: file.name });
+        failedCount += 1;
+        continue;
+      }
+      if (file.size > 50 * 1024 * 1024) {
+        uploadMessage.textContent = getUploadStatusMessage({ state: "too-large", fileName: file.name });
+        failedCount += 1;
+        continue;
+      }
+
+      uploadMessage.textContent = getUploadStatusMessage({ state: "uploading", fileName: file.name });
+      const id = crypto.randomUUID();
+      const title = file.name.replace(/\.[^.]+$/, "");
+      const path = `${id}/${file.name.replace(/[^\w. -]/g, "_")}`;
+
+      try {
+        const { error: uploadError } = await supabase.storage.from("music").upload(path, file, {
+          contentType: uploadInfo.contentType,
+          upsert: false
+        });
+        if (uploadError) throw uploadError;
+
+        const metadata = createTrackMetadata({ title, artist: "Неизвестный исполнитель", duration: 0 });
+        const { error: insertError } = await supabase.from("music_tracks").insert({
+          title: metadata.title,
+          artist: metadata.artist,
+          genre: "",
+          duration: 0,
+          storage_path: path
+        });
+        if (insertError) {
+          await supabase.storage.from("music").remove([path]);
+          throw insertError;
+        }
+        uploadedCount += 1;
+      } catch (error) {
+        failedCount += 1;
+        uploadMessage.textContent = getUploadStatusMessage({
+          state: "error",
+          fileName: file.name,
+          error: error?.message ?? String(error)
+        });
+      }
+    }
+
+    await loadTracks();
+    if (uploadedCount > 0) {
+      uploadMessage.textContent = getUploadStatusMessage({ state: "success", count: uploadedCount });
+      if (failedCount > 0) uploadMessage.textContent += ` Не удалось добавить файлов: ${failedCount}.`;
+    }
+  } catch (error) {
+    uploadMessage.textContent = "Ошибка: " + (error?.message ?? String(error));
+  } finally {
+    event.target.value = "";
+    fileInput.disabled = !isAdmin;
+    document.querySelector(".dropzone").classList.remove("is-uploading");
+  }
 });
 list.addEventListener("click", async event => {
   const play = event.target.closest("[data-play]");
