@@ -93,7 +93,8 @@ async function playTrack(track) {
   playerTitle.textContent = track.title; playerArtist.textContent = track.artist;
   const cover = getTrackCover(track);
   playerCover.dataset.cover = cover.variant;
-  playerCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img class="player-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="">`;\n  playerCover.querySelector("img").addEventListener("error", event => event.currentTarget.remove(), { once: true });
+  playerCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img class="player-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="">`;
+  playerCover.querySelector("img").addEventListener("error", event => event.currentTarget.remove(), { once: true });
   player.hidden = false;
   audio.play().catch(() => { playerTitle.textContent = "Не удалось воспроизвести файл"; });
   render();
@@ -224,7 +225,8 @@ list.addEventListener("change", async event => {
   }
   render();
 });
-\nlist.addEventListener("submit", async event => {
+
+list.addEventListener("submit", async event => {
   const form = event.target.closest("[data-edit-form]");
   if (!form || !isAdmin) return;
   event.preventDefault();
