@@ -680,3 +680,63 @@ footer{max-width:none;padding:22px 4% 115px;background:#050d25}
 .player:not([hidden]){animation:playerAppear .45s ease-out}
 @keyframes playerAppear{from{transform:translateY(18px);opacity:.65}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.hero:after,.player:not([hidden]){animation:none}}
+
+
+/* December visual polish: richer motion, clearer hierarchy, and mobile finish */
+:root{--aqua:#28e5ef;--violet:#9478ff;--ice:#dceaff}
+body{background:radial-gradient(ellipse at 50% -12%,#24427e 0,transparent 48%),radial-gradient(ellipse at 95% 42%,#30236a30 0,transparent 32%),#050d25}
+.topbar{position:sticky;top:0;z-index:10;box-shadow:0 8px 28px #02081766}
+.brand{transition:filter .25s ease,transform .25s ease}
+.brand:hover{filter:drop-shadow(0 0 12px #31e7f0aa);transform:translateY(-1px)}
+.topbar nav a{position:relative;transition:color .2s ease}
+.topbar nav a:after{content:"";position:absolute;left:0;right:100%;bottom:-12px;height:2px;background:linear-gradient(90deg,var(--aqua),var(--violet));transition:right .25s ease}
+.topbar nav a:hover:after,.topbar nav a.active:after{right:0}
+.hero{height:clamp(330px,34vw,490px);min-height:330px;box-shadow:0 24px 70px #0005}
+.headphones-art{object-position:center 48%;transform:scale(1.015);animation:hero-arrive .9s ease both}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#050d25aa 0%,transparent 53%,#080d2580 100%),linear-gradient(0deg,#050d25aa,transparent 26%)}
+.hero-copy{z-index:4;left:7%;width:min(44%,620px)}
+.hero-slogan{font-size:clamp(28px,4vw,56px);line-height:1.12;letter-spacing:-.035em;text-wrap:balance}
+.hero-copy .primary-button{padding:13px 23px;box-shadow:0 0 0 1px #a8faff88,0 8px 28px #168be966}
+.hero-bottom{z-index:4}
+@keyframes hero-arrive{from{opacity:.55;transform:scale(1.07)}to{opacity:.98;transform:scale(1.015)}}
+.section-heading h2{color:#f5f8ff;text-shadow:0 0 28px #4b9fff30}
+.track-list{gap:18px}
+.track-row{border-color:#7299ed66;box-shadow:0 12px 30px #0005;transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+.track-row:hover{transform:translateY(-5px);border-color:#48e9f5;box-shadow:0 18px 38px #0008,0 0 22px #32cce522}
+.track-art{overflow:hidden}
+.track-art:before{display:block;pointer-events:none}
+.track-art img.track-cover-image{transition:transform .45s ease}
+.track-row:hover .track-art img.track-cover-image{transform:scale(1.06)}
+.track-play{transition:transform .2s ease,filter .2s ease}
+.track-play:hover{transform:scale(1.07);filter:brightness(1.15)}
+.search:focus-within{border-color:#36e5ef;box-shadow:0 0 0 3px #36e5ef20,0 0 25px #36e5ef22}
+.dropzone{box-shadow:inset 0 0 35px #44d9ff0a,0 14px 40px #0003}
+.dropzone:hover{box-shadow:inset 0 0 45px #44d9ff15,0 18px 45px #0005}
+.upload-copy h2{background:linear-gradient(100deg,#fff,#a6c5ff 65%,#a99aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.about{background:radial-gradient(ellipse at center,#172d5544,transparent 65%)}
+.about-mark{display:inline-block;animation:note-float 4s ease-in-out infinite}
+.player{z-index:20;border-top-color:#42e7ef;backdrop-filter:blur(24px);box-shadow:0 -14px 45px #0008,0 0 30px #2acfe51a}
+.player-controls>button{transition:transform .2s ease,background .2s ease}
+.player-controls>button:hover{transform:scale(1.08);background:#62e6d533}
+@media(max-width:900px){.track-list{grid-template-columns:repeat(3,minmax(0,1fr))}.track-row{grid-template-rows:160px auto}.track-art{height:160px}}
+@media(max-width:700px){
+ .topbar{position:relative}
+ .hero{height:410px;min-height:410px}
+ .headphones-art{object-position:58% center;opacity:.82}
+ .hero:after{background:linear-gradient(90deg,#050d25d9 0%,#050d2588 62%,#050d2544 100%),linear-gradient(0deg,#050d25cc,transparent 45%)}
+ .hero-copy{left:7%;top:48%;width:82%;transform:translateY(-35%)}
+ .hero-slogan{font-size:clamp(30px,8vw,42px)}
+ .hero-bottom{left:7%;right:7%;font-size:7px;gap:14px}
+ .track-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .track-row{grid-template-columns:minmax(0,1fr) 38px;grid-template-rows:132px auto;border-radius:12px}
+ .track-art{height:132px}
+ .track-art .track-play{width:42px;height:42px;right:9px;bottom:9px}
+ .track-meta{padding:10px 4px 12px 10px}
+ .track-meta strong{font-size:12px}
+ .track-meta span{font-size:10px}
+ .edit-track{width:28px;height:28px}
+ .remove-track{font-size:20px}
+ .upload-section{padding-top:52px;padding-bottom:52px}
+}
+@media(max-width:390px){.track-list{grid-template-columns:1fr}.track-row{grid-template-rows:170px auto}.track-art{height:170px}.hero{height:380px;min-height:380px}}
+@media(prefers-reduced-motion:reduce){.headphones-art{animation:none}.brand,.track-row,.track-play{transition:none}}
