@@ -36,3 +36,9 @@ test("track metadata rejects blank titles and invalid durations", async () => {
   assert.throws(() => createTrackMetadata({ title: "   " }), /title/i);
   assert.equal(createTrackMetadata({ id: 1, title: "Song", duration: -3 }).duration, 0);
 });
+
+test("track cover storage path is stable and unique per track", async () => {
+  const { getTrackCoverPath } = await import("./music.js");
+  assert.equal(getTrackCoverPath({ id: "track-123" }), "track-covers/track-123");
+  assert.equal(getTrackCoverPath({ id: null }), "");
+});
