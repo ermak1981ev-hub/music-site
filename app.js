@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage } from "./music.js?v=20261221-3";
+import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover } from "./music.js?v=20261221-4";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const audio = document.querySelector("#audio");
@@ -15,6 +15,7 @@ const currentTime = document.querySelector("#current-time");
 const totalTime = document.querySelector("#total-time");
 const playerTitle = document.querySelector("#player-title");
 const playerArtist = document.querySelector("#player-artist");
+const playerCover = document.querySelector("#player-cover");
 const loginForm = document.querySelector("#login-form");
 const logoutButton = document.querySelector("#logout-button");
 const authStatus = document.querySelector("#auth-status");
@@ -42,7 +43,7 @@ function render() {
     <span class="track-duration">${formatDuration(track.duration)}</span>
     ${isAdmin ? `<button class="edit-track" data-edit="${track.id}" aria-label="Редактировать">✎</button><button class="remove-track" data-remove="${track.id}" aria-label="Удалить">×</button>` : ""}
     ${isAdmin && track.editing ? `<form class="track-editor" data-edit-form="${track.id}"><label>Название<input name="title" maxlength="120" required value="${escapeHtml(track.title)}"></label><label>Исполнитель<input name="artist" maxlength="120" value="${escapeHtml(track.artist)}"></label><label>Жанр<input name="genre" maxlength="60" value="${escapeHtml(track.genre)}"></label><div class="editor-actions"><button type="submit">Сохранить</button><button type="button" data-cancel="${track.id}">Отмена</button></div></form>` : ""}
-  </div>`).join("");
+  </div>`; }).join("");
 }
 async function loadTracks() {
   const { data, error } = await supabase.from("music_tracks").select("*").order("created_at", { ascending: false });
@@ -82,6 +83,9 @@ async function playTrack(track) {
   if (activeId === track.id) { audio.paused ? audio.play() : audio.pause(); return; }
   activeId = track.id; audio.src = track.url;
   playerTitle.textContent = track.title; playerArtist.textContent = track.artist;
+  const cover = getTrackCover(track);
+  playerCover.dataset.cover = cover.variant;
+  playerCover.textContent = cover.initials;
   player.hidden = false;
   audio.play().catch(() => { playerTitle.textContent = "Не удалось воспроизвести файл"; });
   render();
