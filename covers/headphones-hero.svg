@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 650" role="img" aria-labelledby="title desc">
+<title id="title">Наушники в неоновом музыкальном свете</title>
+<desc id="desc">Большие современные беспроводные наушники с бирюзовыми и фиолетовыми световыми акцентами на тёмно-синем фоне.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#14264a"/><stop offset=".55" stop-color="#111936"/><stop offset="1" stop-color="#241d50"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#5ce9e0" stop-opacity=".42"/><stop offset="1" stop-color="#5ce9e0" stop-opacity="0"/></radialGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2faff"/><stop offset=".22" stop-color="#6fe8e3"/><stop offset=".55" stop-color="#5473ba"/><stop offset=".82" stop-color="#222e59"/><stop offset="1" stop-color="#9a8bff"/></linearGradient>
+ <linearGradient id="cup" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#314a78"/><stop offset=".48" stop-color="#101a36"/><stop offset="1" stop-color="#28335e"/></linearGradient>
+ <linearGradient id="cushion" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8af5e8"/><stop offset=".45" stop-color="#4a8fae"/><stop offset="1" stop-color="#7869d9"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="26"/></filter>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="15"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="760" height="650" rx="34" fill="url(#bg)"/>
+<ellipse cx="380" cy="320" rx="300" ry="260" fill="url(#glow)" filter="url(#blur)"/>
+<g opacity=".35" fill="none" stroke="#8dece8"><path d="M55 490Q170 420 280 490T505 490T710 470" stroke-width="2"/><path d="M30 520Q160 455 280 520T520 520T730 500" stroke-width="1"/><circle cx="380" cy="295" r="255" stroke-dasharray="3 14"/></g>
+<g fill="#b5fff8"><circle cx="120" cy="150" r="3"/><circle cx="645" cy="180" r="4"/><circle cx="600" cy="430" r="2"/><circle cx="165" cy="455" r="2"/><circle cx="520" cy="90" r="2"/></g>
+<g filter="url(#shadow)" transform="rotate(-9 380 315)">
+ <!-- headband -->
+ <path d="M205 360V278C205 130 280 62 380 62S555 130 555 278V360" fill="none" stroke="#090f24" stroke-width="62" stroke-linecap="round"/>
+ <path d="M205 355V278C205 142 280 83 380 83S555 142 555 278V355" fill="none" stroke="url(#metal)" stroke-width="39" stroke-linecap="round"/>
+ <path d="M224 322V276C224 160 285 105 380 105S536 160 536 276V322" fill="none" stroke="#e1ffff" stroke-opacity=".52" stroke-width="5" stroke-linecap="round"/>
+ <!-- left hinge -->
+ <rect x="180" y="305" width="58" height="82" rx="22" fill="url(#metal)" stroke="#b9fff6" stroke-opacity=".7" stroke-width="3"/>
+ <!-- right hinge -->
+ <rect x="522" y="305" width="58" height="82" rx="22" fill="url(#metal)" stroke="#b9fff6" stroke-opacity=".7" stroke-width="3"/>
+ <!-- left ear cup -->
+ <g transform="translate(115 330) rotate(-8)">
+  <rect x="0" y="0" width="132" height="205" rx="58" fill="#080f25" stroke="url(#metal)" stroke-width="10"/>
+  <rect x="12" y="12" width="108" height="181" rx="48" fill="url(#cup)" stroke="#8cefe8" stroke-opacity=".45" stroke-width="3"/>
+  <rect x="26" y="28" width="80" height="150" rx="38" fill="none" stroke="url(#cushion)" stroke-width="12"/>
+  <path d="M36 54Q65 34 95 54" fill="none" stroke="#e0ffff" stroke-opacity=".42" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="66" cy="104" r="12" fill="#67e6dc" opacity=".85"/>
+  <circle cx="66" cy="104" r="4" fill="#f2ffff"/>
+ </g>
+ <!-- right ear cup -->
+ <g transform="translate(513 330) rotate(8)">
+  <rect x="0" y="0" width="132" height="205" rx="58" fill="#080f25" stroke="url(#metal)" stroke-width="10"/>
+  <rect x="12" y="12" width="108" height="181" rx="48" fill="url(#cup)" stroke="#a99aff" stroke-opacity=".65" stroke-width="3"/>
+  <rect x="26" y="28" width="80" height="150" rx="38" fill="none" stroke="url(#cushion)" stroke-width="12"/>
+  <path d="M36 54Q65 34 95 54" fill="none" stroke="#e0ffff" stroke-opacity=".42" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="66" cy="104" r="12" fill="#9b8dff" opacity=".9"/>
+  <circle cx="66" cy="104" r="4" fill="#f2ffff"/>
+ </g>
+</g>
+<g fill="none" stroke-linecap="round"><path d="M90 245Q125 215 155 235" stroke="#63e8dc" stroke-width="4"/><path d="M610 245Q645 215 675 235" stroke="#a59aff" stroke-width="4"/></g>
+<text x="380" y="590" fill="#c7e9f5" opacity=".8" font-family="Arial,sans-serif" font-size="15" letter-spacing="7" text-anchor="middle">FEEL THE SOUND</text>
+</svg>
