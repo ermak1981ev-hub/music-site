@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAudioUploadInfo, getUploadStatusMessage } from "../music.js";
+import { getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage } from "../music.js";
 
 test("accepts an M4A file when Android provides no MIME type", () => {
   assert.deepEqual(
@@ -33,4 +33,10 @@ test("shows a useful error when the upload request fails", () => {
 
 test("confirms the number of successfully added tracks", () => {
   assert.equal(getUploadStatusMessage({ state: "success", count: 2 }), "Успешно добавлено треков: 2.");
+});
+
+test("forces the normalized MIME type onto the uploaded Blob", () => {
+  const original = new Blob(["audio data"], { type: "audio/x-m4a" });
+  const uploadBody = createAudioUploadBody(original, "audio/mp4");
+  assert.equal(uploadBody.type, "audio/mp4");
 });
