@@ -42,3 +42,13 @@ export function createTrackMetadata(input = {}) {
     duration: Number.isFinite(duration) && duration > 0 ? Math.floor(duration) : 0
   };
 }
+
+export function getUploadStatusMessage({ state, fileName = "", error = "", count = 0 } = {}) {
+  if (state === "uploading") return `Загружается: ${fileName}`;
+  if (state === "success") return `Успешно добавлено треков: ${count}.`;
+  if (state === "error") return `Ошибка загрузки ${fileName}: ${error || "неизвестная ошибка"}`;
+  if (state === "unsupported") return `${fileName}: не удалось определить аудиоформат файла.`;
+  if (state === "too-large") return `${fileName}: файл больше 50 МБ.`;
+  if (state === "login") return "Для загрузки войдите как администратор.";
+  return "";
+}
