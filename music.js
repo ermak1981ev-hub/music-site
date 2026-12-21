@@ -15,6 +15,20 @@ export function formatDuration(seconds) {
   return `${minutes}:${String(safeSeconds % 60).padStart(2, "0")}`;
 }
 
+export function getAudioUploadInfo(file) {
+  const name = String(file?.name ?? "");
+  const type = String(file?.type ?? "").toLowerCase();
+  const extension = name.split(".").pop()?.toLowerCase();
+
+  // Android sometimes reports M4A files as application/octet-stream or an empty type.
+  if (extension === "m4a") {
+    return { supported: true, contentType: "audio/mp4" };
+  }
+  if (type.startsWith("audio/")) {
+    return { supported: true, contentType: type };
+  }
+  return { supported: false, contentType: "" };
+}
 
 export function createTrackMetadata(input = {}) {
   const title = String(input.title ?? "").trim();
