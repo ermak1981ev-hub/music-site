@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath } from "./music.js?v=20261221-5";
+import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName } from "./music.js?v=20261221-5";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const audio = document.querySelector("#audio");
@@ -32,8 +32,7 @@ function publicUrl(path) {
   return supabase.storage.from("music").getPublicUrl(path).data.publicUrl;
 }
 function publicDownloadUrl(track) {
-  const fileName = String(track.storage_path || "song").split("/").pop() || "song";
-  return `${publicUrl(track.storage_path)}?download=${encodeURIComponent(fileName)}`;
+  return `${publicUrl(track.storage_path)}?download=${encodeURIComponent(getDownloadFileName(track))}`;
 }
 function render() {
   const visible = filterTracks(tracks, search.value);
@@ -97,7 +96,7 @@ async function playTrack(track) {
   activeId = track.id; audio.src = track.url;
   playerTitle.textContent = track.title; playerArtist.textContent = track.artist;
   playerDownload.href = publicDownloadUrl(track);
-  playerDownload.download = String(track.storage_path || "song").split("/").pop() || "song";
+  playerDownload.download = getDownloadFileName(track);
   const cover = getTrackCover(track);
   playerCover.dataset.cover = cover.variant;
   playerCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img class="player-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="">`;
