@@ -75,3 +75,17 @@ export function getTrackCoverPath(track = {}) {
   const id = String(track.id ?? "").trim();
   return id ? `track-covers/${id}` : "";
 }
+
+export function getDownloadFileName(track = {}) {
+  const storedName = String(track.storage_path ?? "").split("/").pop() ?? "";
+  const extension = storedName.match(/\.[a-z0-9]{1,8}$/i)?.[0] ?? "";
+  const artist = String(track.artist ?? "").trim();
+  const title = String(track.title ?? "").trim() || "song";
+  const baseName = [artist, title].filter(Boolean).join(" - ");
+  const safeName = baseName
+    .replace(/[<>:"/\\|?*\u0000-\u001F]/g, "_")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/[. ]+$/g, "");
+  return `${safeName || "song"}${extension}`;
+}
