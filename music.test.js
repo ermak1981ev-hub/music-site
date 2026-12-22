@@ -42,3 +42,18 @@ test("track cover storage path is stable and unique per track", async () => {
   assert.equal(getTrackCoverPath({ id: "track-123" }), "track-covers/track-123");
   assert.equal(getTrackCoverPath({ id: null }), "");
 });
+
+test("download filename contains artist, title, and original extension", async () => {
+  const { getDownloadFileName } = await import("./music.js");
+  assert.equal(getDownloadFileName({ artist: "Исполнитель", title: "Дождь", storage_path: "abc/original-track.mp3" }), "Исполнитель - Дождь.mp3");
+});
+
+test("download filename falls back to title when artist is missing", async () => {
+  const { getDownloadFileName } = await import("./music.js");
+  assert.equal(getDownloadFileName({ artist: "", title: "Дождь", storage_path: "abc/song.m4a" }), "Дождь.m4a");
+});
+
+test("download filename removes filesystem-invalid characters", async () => {
+  const { getDownloadFileName } = await import("./music.js");
+  assert.equal(getDownloadFileName({ artist: "A/B", title: "Rain: Again?", storage_path: "abc/song.wav" }), "A_B - Rain_ Again_.wav");
+});
