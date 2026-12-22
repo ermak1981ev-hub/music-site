@@ -16,6 +16,7 @@ const totalTime = document.querySelector("#total-time");
 const playerTitle = document.querySelector("#player-title");
 const playerArtist = document.querySelector("#player-artist");
 const playerCover = document.querySelector("#player-cover");
+const playerDownload = document.querySelector("#player-download");
 const loginForm = document.querySelector("#login-form");
 const logoutButton = document.querySelector("#logout-button");
 const authStatus = document.querySelector("#auth-status");
@@ -49,7 +50,6 @@ function render() {
         <img class="track-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="" loading="lazy">
         <button class="track-play" data-play="${track.id}" aria-label="Воспроизвести ${escapeHtml(track.title)}">${activeId === track.id && !audio.paused ? "Ⅱ" : "▶"}</button>
       </div>
-      <a class="download-track" href="${escapeHtml(publicDownloadUrl(track))}" aria-label="Скачать песню ${escapeHtml(track.title)}"><span aria-hidden="true">↓</span><span>Скачать</span></a>
       <div class="track-meta"><strong>${escapeHtml(track.title)}</strong><span>${escapeHtml(track.artist)}${track.genre ? " · " + escapeHtml(track.genre) : ""}</span></div>
       <span class="track-duration">${formatDuration(track.duration)}</span>
       ${isAdmin ? `<button class="edit-track" data-edit="${track.id}" aria-label="Редактировать">✎</button><button class="remove-track" data-remove="${track.id}" aria-label="Удалить">×</button>` : ""}
@@ -96,6 +96,8 @@ async function playTrack(track) {
   if (activeId === track.id) { audio.paused ? audio.play() : audio.pause(); return; }
   activeId = track.id; audio.src = track.url;
   playerTitle.textContent = track.title; playerArtist.textContent = track.artist;
+  playerDownload.href = publicDownloadUrl(track);
+  playerDownload.download = String(track.storage_path || "song").split("/").pop() || "song";
   const cover = getTrackCover(track);
   playerCover.dataset.cover = cover.variant;
   playerCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img class="player-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="">`;
