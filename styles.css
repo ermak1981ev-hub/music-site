@@ -1586,3 +1586,31 @@ footer { padding-bottom:130px; }
   }
   .hero-copy { top:47%; }
 }
+
+
+/* Per-track download action */
+.catalog .track-row .download-track {
+  position:absolute;
+  z-index:3;
+  left:12px;
+  bottom:18px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:38px;
+  padding:0 13px;
+  border:1px solid #8edfffaa;
+  border-radius:999px;
+  color:#f3fbff;
+  background:#071b39e8;
+  box-shadow:0 4px 16px #0008,0 0 14px #19cfff22;
+  font-size:12px;
+  font-weight:700;
+  text-decoration:none;
+  backdrop-filter:blur(8px);
+}
+.catalog .track-row .download-track span:first-child { color:#52e9f3;font-size:18px;line-height:1; }
+.catalog .track-row .download-track:hover { border-color:#48e8f4;background:#10305a; }
+@media(max-width:700px) {
+  .catalog .track-row .download-track { left:7px;bottom:11px;min-height:34px;padding:0 9px;font-size:11px; }
+}
