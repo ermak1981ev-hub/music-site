@@ -30,6 +30,10 @@ function escapeHtml(value) {
 function publicUrl(path) {
   return supabase.storage.from("music").getPublicUrl(path).data.publicUrl;
 }
+function publicDownloadUrl(track) {
+  const fileName = String(track.storage_path || "song").split("/").pop() || "song";
+  return `${publicUrl(track.storage_path)}?download=${encodeURIComponent(fileName)}`;
+}
 function render() {
   const visible = filterTracks(tracks, search.value);
   document.querySelector("#track-count").textContent = `${tracks.length} ${tracks.length === 1 ? "трек" : tracks.length < 5 ? "трека" : "треков"}`;
@@ -45,6 +49,7 @@ function render() {
         <img class="track-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="" loading="lazy">
         <button class="track-play" data-play="${track.id}" aria-label="Воспроизвести ${escapeHtml(track.title)}">${activeId === track.id && !audio.paused ? "Ⅱ" : "▶"}</button>
       </div>
+      <a class="download-track" href="${escapeHtml(publicDownloadUrl(track))}" aria-label="Скачать песню ${escapeHtml(track.title)}"><span aria-hidden="true">↓</span><span>Скачать</span></a>
       <div class="track-meta"><strong>${escapeHtml(track.title)}</strong><span>${escapeHtml(track.artist)}${track.genre ? " · " + escapeHtml(track.genre) : ""}</span></div>
       <span class="track-duration">${formatDuration(track.duration)}</span>
       ${isAdmin ? `<button class="edit-track" data-edit="${track.id}" aria-label="Редактировать">✎</button><button class="remove-track" data-remove="${track.id}" aria-label="Удалить">×</button>` : ""}
