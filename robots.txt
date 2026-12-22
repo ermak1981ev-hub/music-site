@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ermak1981ev-hub.github.io/music-site/sitemap.xml
+Sitemap: https://ermak1981ev-hub.github.io/music-site/music-sitemap.xml
