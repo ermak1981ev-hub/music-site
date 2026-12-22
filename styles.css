@@ -1614,3 +1614,10 @@ footer { padding-bottom:130px; }
 @media(max-width:700px) {
   .catalog .track-row .download-track { left:7px;bottom:11px;min-height:34px;padding:0 9px;font-size:11px; }
 }
+
+
+/* Download action lives in the active player, not on cover cards */
+.player-download { display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 16px;border:1px solid #35ddf5aa;border-radius:999px;color:#eafaff;background:linear-gradient(135deg,#12345b,#17275a);box-shadow:0 0 16px #27caff33;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap; }
+.player-download span { color:#52e9f3;font-size:19px;line-height:1; }
+.player-download:hover { border-color:#52e9f3;background:#173c68; }
+@media(max-width:700px) { .player-controls { min-width:0; } .player .progress-wrap { min-width:0; } .player-download { min-height:36px;padding:0 11px;font-size:11px; } }
