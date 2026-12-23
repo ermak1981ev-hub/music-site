@@ -2235,3 +2235,74 @@ html:not(.account-page) #account {
   .catalog-control { min-width:0; justify-content:space-between; }
   .catalog-control select { max-width:72%; }
 }
+
+
+/* Clearer hierarchy for catalog track details */
+.track-meta {
+  min-width:0;
+}
+.track-meta > strong {
+  color:#f2f6ff;
+  font-size:13px;
+  font-weight:750;
+  line-height:1.35;
+  letter-spacing:.01em;
+}
+.track-details {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 9px;
+  min-width:0;
+  margin-top:6px;
+}
+.track-meta .track-artist {
+  display:inline-block;
+  margin:0;
+  color:#aebfdc;
+  font-size:11px;
+  line-height:1.35;
+}
+.track-meta .track-genre {
+  display:inline-flex;
+  align-items:center;
+  min-height:20px;
+  margin:0;
+  padding:2px 8px;
+  border:1px solid #62e6d544;
+  border-radius:999px;
+  color:#9cece5;
+  background:linear-gradient(120deg,#1b657044,#2d3f7944);
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.045em;
+  line-height:1.2;
+}
+.catalog-duration {
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:5px;
+  color:#b6c5df;
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.duration-clock {
+  color:#62e6d5;
+  font-size:15px;
+  line-height:1;
+}
+.catalog.compact-view .track-meta > strong { font-size:13px; }
+.catalog.compact-view .track-details { gap:5px 8px; margin-top:4px; }
+.catalog.compact-view .track-meta .track-artist { font-size:10px; }
+.catalog.compact-view .track-meta .track-genre { min-height:18px; padding:1px 7px; font-size:8px; }
+.catalog.compact-view .catalog-duration { padding:5px 8px; border:1px solid #7896bd33; border-radius:9px; background:#ffffff08; }
+@media(max-width:600px) {
+  .catalog.compact-view .track-row { gap:0 8px; }
+  .catalog.compact-view .track-meta > strong { font-size:12px; }
+  .catalog.compact-view .track-meta .track-artist { font-size:9px; }
+  .catalog.compact-view .track-meta .track-genre { min-height:17px; padding:1px 6px; }
+  .catalog.compact-view .catalog-duration { gap:3px; padding:4px 5px; font-size:9px; }
+  .catalog.compact-view .duration-clock { font-size:12px; }
+}
