@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode } from "./music.js?v=20261223-7";
+import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode } from "./music.js?v=20261223-8";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -220,6 +220,7 @@ function applySession(session) {
   const userLogoutButton = document.querySelector("#user-logout-button");
   const favoritesPanel = document.querySelector("#favorites-panel");
   accountStatus.textContent = user ? (user.app_metadata?.role === "admin" ? "Администратор" : "Вы вошли") : "Гость";
+  document.querySelector("#account h2").textContent = user ? "Мой личный кабинет" : "Личный кабинет";
   signupForm.hidden = Boolean(user);
   userLoginForm.hidden = Boolean(user);
   document.querySelector("#password-reset-button").hidden = Boolean(user);
@@ -930,6 +931,7 @@ supabase.auth.onAuthStateChange((event, session) => {
     location.hash = "#account";
   }
 });
+updatePlaybackButtons();
 await refreshAuth();
 await loadTracks();
 recordVisit();
