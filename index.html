@@ -64,6 +64,10 @@
         <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Поиск по названию или исполнителю..." aria-label="Поиск по каталогу"></label>
         <span class="track-count" id="track-count">0 треков</span>
       </div>
+      <div class="catalog-tools" aria-label="Фильтры каталога">
+        <label class="catalog-control">Исполнитель<select id="artist-filter" aria-label="Фильтр по исполнителю"><option value="">Все исполнители</option></select></label>
+        <label class="catalog-control">Сортировка<select id="catalog-sort" aria-label="Сортировка композиций"><option value="recent">Сначала новые</option><option value="title-asc">Название: А–Я</option><option value="title-desc">Название: Я–А</option><option value="artist-asc">Исполнитель: А–Я</option></select></label>
+      </div>
       <div class="track-list" id="track-list"><div class="empty-state"><span class="empty-icon">♫</span><h3>Здесь пока тихо</h3><p>Добавь первый аудиофайл, и он появится в твоей коллекции.</p><a href="#upload">Добавить первый трек <span>↗</span></a></div></div>
     </section>
 
