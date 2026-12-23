@@ -91,31 +91,45 @@
             <button id="password-reset-button" class="text-button" type="button">Забыли пароль?</button>
           </form>
         </div>
-        <form id="profile-form" class="account-form account-profile" hidden>
-          <h3>Мой профиль</h3><div class="profile-identity">
-            <div class="profile-avatar" id="profile-avatar"><span id="profile-avatar-fallback">♫</span><img id="profile-avatar-image" alt="Фотография профиля" hidden></div>
-            <div class="profile-avatar-controls">
-              <strong>Фотография профиля</strong>
-              <label class="avatar-upload-button" for="profile-avatar-file">Выбрать фотографию</label>
-              <input id="profile-avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-              <small>JPG, PNG или WebP, до 5 МБ.</small>
+        <div id="account-overview" class="account-overview" hidden>
+          <form id="profile-form" class="account-form account-profile" hidden>
+            <h3>Мой профиль</h3><div class="profile-identity">
+              <div class="profile-avatar" id="profile-avatar"><span id="profile-avatar-fallback">♫</span><img id="profile-avatar-image" alt="Фотография профиля" hidden></div>
+              <div class="profile-avatar-controls">
+                <strong>Фотография профиля</strong>
+                <label class="avatar-upload-button" for="profile-avatar-file">Выбрать фотографию</label>
+                <input id="profile-avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                <small>JPG, PNG или WebP, до 5 МБ.</small>
+              </div>
             </div>
-          </div>
-          <label>Имя<input name="full_name" type="text" maxlength="80" autocomplete="name" placeholder="Как к тебе обращаться"></label>
-          <label>Email<input id="account-email" type="email" disabled></label>
-          <button class="secondary-button" type="submit">Сохранить профиль</button>
-        </form>
-        <form id="password-update-form" class="account-form account-profile" hidden>
-          <h3>Новый пароль</h3>
-          <label>Новый пароль<input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Не менее 8 символов"></label>
-          <button class="primary-button" type="submit">Обновить пароль</button>
-        </form>
-        <div class="account-actions"><button id="user-logout-button" class="secondary-button" type="button" hidden>Выйти из аккаунта</button></div>
-        <p id="account-message" class="account-message" role="status" aria-live="polite"></p>
+          </form>
+          <button id="open-favorites" class="favorites-entry" type="button">
+            <span class="favorites-entry-icon" aria-hidden="true">♡</span>
+            <span class="favorites-entry-copy"><strong>Избранное</strong><small>Твои сохранённые песни</small></span>
+            <span id="favorites-entry-count" class="favorites-entry-count">0 песен</span>
+            <span class="favorites-entry-arrow" aria-hidden="true">›</span>
+          </button>
+          <details class="account-settings">
+            <summary>Настройки аккаунта</summary>
+            <form id="profile-details-form" class="account-form account-profile">
+              <label>Имя<input name="full_name" type="text" maxlength="80" autocomplete="name" placeholder="Как к тебе обращаться"></label>
+              <label>Email<input id="account-email" type="email" disabled></label>
+              <button class="secondary-button" type="submit">Сохранить профиль</button>
+            </form>
+            <form id="password-update-form" class="account-form account-profile">
+              <h3>Изменить пароль</h3>
+              <label>Новый пароль<input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Не менее 8 символов"></label>
+              <button class="primary-button" type="submit">Обновить пароль</button>
+            </form>
+            <div class="account-actions"><button id="user-logout-button" class="secondary-button" type="button" hidden>Выйти из аккаунта</button></div>
+          </details>
+        </div>
         <section id="favorites-panel" class="favorites-panel" hidden>
+          <button id="back-to-account" class="text-button favorites-back" type="button">← Назад в личный кабинет</button>
           <div class="section-heading"><div><p class="eyebrow">ТВОЙ ВЫБОР</p><h3>Избранные песни</h3></div><span id="favorites-count" class="catalog-hint">0 песен</span></div>
           <div id="favorites-list" class="track-list favorites-list"></div>
         </section>
+        <p id="account-message" class="account-message" role="status" aria-live="polite"></p>
       </div>
     </section>
 
@@ -199,6 +213,6 @@
   }, 8000);
 })();
 </script>
-<script type="module" src="app.js?v=20261223-18"></script>
+<script type="module" src="app.js?v=20261223-19"></script>
 </body>
 </html>
