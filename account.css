@@ -132,3 +132,6 @@
   .account-page .favorites-entry-icon { width:44px;height:44px;flex-basis:44px; }
   .account-page .account-settings { padding:14px 15px 0; }
 }
+
+/* Preserve native hidden states when component display rules are active. */
+.account-page [hidden] { display:none !important; }
