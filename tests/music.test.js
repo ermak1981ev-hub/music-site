@@ -77,3 +77,8 @@ test("keeps the explicit play button working inside a cover", () => {
   const target = { closest: selector => selector === "[data-play]" ? playButton : null };
   assert.equal(getCatalogPlayId(target), "track-7");
 });
+
+test("renders the main catalog cover as a play target", async () => {
+  const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  assert.match(app, /<div class="track-art" data-cover="\$\{cover\.variant\}" data-play="\$\{escapeHtml\(track\.id\)\}">/);
+});
