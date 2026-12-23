@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette } from "./music.js?v=20261223-6";
+import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds } from "./music.js?v=20261223-7";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -47,6 +47,8 @@ const statsMessage = document.querySelector("#stats-message");
 let tracks = [];
 let activeId = null;
 let isAdmin = false;
+let currentUserId = null;
+let favoriteIds = new Set();
 const visitorId = getVisitorId();
 
 function getVisitorId() {
@@ -123,6 +125,31 @@ function publicUrl(path) {
 function publicDownloadUrl(track) {
   return `${publicUrl(track.storage_path)}?download=${encodeURIComponent(getDownloadFileName(track))}`;
 }
+function renderFavorites() {
+  const favoritesList = document.querySelector("#favorites-list");
+  if (!favoritesList) return;
+  const favoriteTracks = tracks.filter(track => favoriteIds.has(String(track.id)));
+  document.querySelector("#favorites-count").textContent = `${favoriteTracks.length} ${favoriteTracks.length === 1 ? "песня" : favoriteTracks.length < 5 ? "песни" : "песен"}`;
+  if (!favoriteTracks.length) {
+    favoritesList.innerHTML = '<div class="empty-state"><span class="empty-icon">♡</span><h3>Пока ничего не добавлено</h3><p>Нажимай на сердечко возле песни в каталоге, и она появится здесь.</p><a href="#catalog">Перейти в каталог ↗</a></div>';
+    return;
+  }
+  favoritesList.innerHTML = favoriteTracks.map(track => {
+    const cover = getTrackCover(track);
+    return `<div class="track-row favorite-row">
+      <div class="track-art" data-cover="${cover.variant}">
+        <span aria-hidden="true">${escapeHtml(cover.initials)}</span>
+        <img class="track-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="" loading="lazy">
+        <button class="track-play" data-favorite-play="${escapeHtml(track.id)}" aria-label="Воспроизвести ${escapeHtml(track.title)}">▶</button>
+      </div>
+      <div class="track-meta"><strong>${escapeHtml(track.title)}</strong><span>${escapeHtml(track.artist)}</span></div>
+      <span class="track-duration">${formatDuration(track.duration)}</span>
+      <button class="favorite-toggle is-favorite" data-favorite-remove="${escapeHtml(track.id)}" aria-label="Убрать из избранного" title="Убрать из избранного">♥</button>
+    </div>`;
+  }).join("");
+  favoritesList.querySelectorAll(".track-cover-image").forEach(img => img.addEventListener("error", () => img.remove(), { once: true }));
+}
+
 function render() {
   const visible = filterTracks(tracks, search.value);
   document.querySelector("#track-count").textContent = `${tracks.length} ${tracks.length === 1 ? "трек" : tracks.length < 5 ? "трека" : "треков"}`;
@@ -140,11 +167,13 @@ function render() {
       </div>
       <div class="track-meta"><strong>${escapeHtml(track.title)}</strong><span>${escapeHtml(track.artist)}${track.genre ? " · " + escapeHtml(track.genre) : ""}</span></div>
       <span class="track-duration">${formatDuration(track.duration)}</span>
+      <button class="favorite-toggle ${favoriteIds.has(String(track.id)) ? "is-favorite" : ""}" data-favorite="${escapeHtml(track.id)}" aria-label="${favoriteIds.has(String(track.id)) ? "Убрать из избранного" : "Добавить в избранное"}" title="${favoriteIds.has(String(track.id)) ? "Убрать из избранного" : "Добавить в избранное"}">${favoriteIds.has(String(track.id)) ? "♥" : "♡"}</button>
       ${isAdmin ? `<button class="edit-track" data-edit="${track.id}" aria-label="Редактировать">✎</button><button class="remove-track" data-remove="${track.id}" aria-label="Удалить">×</button>` : ""}
       ${isAdmin && track.editing ? `<form class="track-editor" data-edit-form="${track.id}"><label>Название<input name="title" maxlength="120" required value="${escapeHtml(track.title)}"></label><label>Исполнитель<input name="artist" maxlength="120" value="${escapeHtml(track.artist)}"></label><label>Жанр<input name="genre" maxlength="60" value="${escapeHtml(track.genre)}"></label><label class="cover-upload">Обложка песни<input type="file" accept="image/jpeg,image/png,image/webp" data-cover-upload="${track.id}"><small>JPG, PNG или WebP, до 5 МБ</small></label><div class="editor-actions"><button type="submit">Сохранить</button><button type="button" data-cancel="${track.id}">Отмена</button></div></form>` : ""}
     </div>`;
   }).join("");
   list.querySelectorAll(".track-cover-image").forEach(img => img.addEventListener("error", () => img.remove(), { once: true }));
+  renderFavorites();
 }
 async function loadTracks() {
   const { data, error } = await supabase.from("music_tracks").select("*").order("created_at", { ascending: false });
@@ -152,8 +181,43 @@ async function loadTracks() {
   tracks = data.map(row => ({ ...row, url: publicUrl(row.storage_path) }));
   render();
 }
+async function loadFavorites(userId) {
+  const { data, error } = await supabase.from("favorite_tracks").select("track_id").eq("user_id", userId);
+  if (userId !== currentUserId) return;
+  if (error) {
+    document.querySelector("#account-message").textContent = "Не удалось загрузить избранное. Проверь настройку базы данных: " + error.message;
+    return;
+  }
+  favoriteIds = getFavoriteTrackIds(data);
+  render();
+}
+
 function applySession(session) {
-  isAdmin = session?.user?.app_metadata?.role === "admin";
+  const user = session?.user ?? null;
+  const nextUserId = user?.id ?? null;
+  if (nextUserId !== currentUserId) {
+    currentUserId = nextUserId;
+    favoriteIds = new Set();
+    if (currentUserId) void loadFavorites(currentUserId);
+  }
+  const accountStatus = document.querySelector("#account-status");
+  const signupForm = document.querySelector("#signup-form");
+  const userLoginForm = document.querySelector("#user-login-form");
+  const profileForm = document.querySelector("#profile-form");
+  const accountEmail = document.querySelector("#account-email");
+  const userLogoutButton = document.querySelector("#user-logout-button");
+  const favoritesPanel = document.querySelector("#favorites-panel");
+  accountStatus.textContent = user ? (user.app_metadata?.role === "admin" ? "Администратор" : "Вы вошли") : "Гость";
+  signupForm.hidden = Boolean(user);
+  userLoginForm.hidden = Boolean(user);
+  document.querySelector("#password-reset-button").hidden = Boolean(user);
+  profileForm.hidden = !user;
+  userLogoutButton.hidden = !user;
+  favoritesPanel.hidden = !user;
+  if (user) {
+    profileForm.elements.full_name.value = user.user_metadata?.full_name ?? "";
+    accountEmail.value = user.email ?? "";
+  }
   authStatus.textContent = isAdmin ? "Администратор" : "Гость";
   loginForm.hidden = isAdmin;
   logoutButton.hidden = !isAdmin;
@@ -181,6 +245,120 @@ async function loadAnalytics() {
 }
 
 document.querySelector("#stats-refresh").addEventListener("click", () => void loadAnalytics());
+
+const signupForm = document.querySelector("#signup-form");
+const userLoginForm = document.querySelector("#user-login-form");
+const profileForm = document.querySelector("#profile-form");
+const passwordUpdateForm = document.querySelector("#password-update-form");
+const accountMessage = document.querySelector("#account-message");
+
+signupForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const data = new FormData(signupForm);
+  accountMessage.textContent = "Создаю аккаунт…";
+  const { data: result, error } = await supabase.auth.signUp({
+    email: String(data.get("email")).trim(),
+    password: String(data.get("password")),
+    options: {
+      data: { full_name: String(data.get("full_name") ?? "").trim() },
+      emailRedirectTo: `${location.origin}${location.pathname}#account`
+    }
+  });
+  if (error) { accountMessage.textContent = "Не удалось зарегистрироваться: " + error.message; return; }
+  if (result.session) {
+    accountMessage.textContent = "Аккаунт создан. Добро пожаловать!";
+    signupForm.reset();
+  } else {
+    accountMessage.textContent = "Почти готово. Проверь почту и перейди по ссылке подтверждения, чтобы активировать аккаунт.";
+  }
+});
+
+userLoginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const data = new FormData(userLoginForm);
+  accountMessage.textContent = "Выполняется вход…";
+  const { error } = await supabase.auth.signInWithPassword({
+    email: String(data.get("email")).trim(),
+    password: String(data.get("password"))
+  });
+  accountMessage.textContent = error ? "Ошибка входа: " + error.message : "Вход выполнен.";
+  if (!error) userLoginForm.reset();
+});
+
+document.querySelector("#password-reset-button").addEventListener("click", async () => {
+  const email = String(userLoginForm.elements.email.value || signupForm.elements.email.value).trim();
+  if (!email) {
+    accountMessage.textContent = "Сначала укажи email в форме входа или регистрации.";
+    return;
+  }
+  accountMessage.textContent = "Отправляю ссылку для восстановления…";
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${location.origin}${location.pathname}#account`
+  });
+  accountMessage.textContent = error
+    ? "Не удалось отправить письмо: " + error.message
+    : "Если для этого адреса есть аккаунт, письмо со ссылкой для восстановления уже отправлено.";
+});
+
+profileForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const fullName = String(new FormData(profileForm).get("full_name") ?? "").trim();
+  accountMessage.textContent = "Сохраняю профиль…";
+  const { error } = await supabase.auth.updateUser({ data: { full_name: fullName } });
+  accountMessage.textContent = error ? "Не удалось сохранить профиль: " + error.message : "Профиль обновлён.";
+});
+
+passwordUpdateForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const password = String(new FormData(passwordUpdateForm).get("password") ?? "");
+  accountMessage.textContent = "Обновляю пароль…";
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) { accountMessage.textContent = "Не удалось обновить пароль: " + error.message; return; }
+  passwordUpdateForm.reset();
+  passwordUpdateForm.hidden = true;
+  accountMessage.textContent = "Пароль успешно изменён.";
+});
+
+document.querySelector("#user-logout-button").addEventListener("click", async () => {
+  const { error } = await supabase.auth.signOut();
+  accountMessage.textContent = error ? "Не удалось выйти: " + error.message : "Вы вышли из аккаунта.";
+});
+
+document.querySelector("#favorites-list").addEventListener("click", async event => {
+  const play = event.target.closest("[data-favorite-play]");
+  const remove = event.target.closest("[data-favorite-remove]");
+  if (play) {
+    const track = tracks.find(item => String(item.id) === play.dataset.favoritePlay);
+    if (track) void playTrack(track);
+  }
+  if (remove) await toggleFavorite(remove.dataset.favoriteRemove, false);
+});
+
+async function toggleFavorite(trackId, shouldAdd) {
+  if (!currentUserId) {
+    accountMessage.textContent = "Чтобы собирать избранное, войди или зарегистрируйся.";
+    location.hash = "#account";
+    return;
+  }
+  const id = String(trackId);
+  if (shouldAdd) {
+    const { error } = await supabase.from("favorite_tracks").insert({ user_id: currentUserId, track_id: id });
+    if (error && error.code !== "23505") {
+      accountMessage.textContent = "Не удалось добавить песню: " + error.message;
+      return;
+    }
+    favoriteIds.add(id);
+  } else {
+    const { error } = await supabase.from("favorite_tracks").delete().eq("user_id", currentUserId).eq("track_id", id);
+    if (error) {
+      accountMessage.textContent = "Не удалось убрать песню: " + error.message;
+      return;
+    }
+    favoriteIds.delete(id);
+  }
+  render();
+}
+
 
 async function refreshAuth() {
   const { data: { session } } = await supabase.auth.getSession();
@@ -680,7 +858,14 @@ document.querySelectorAll("[data-visualizer]").forEach(button=>button.addEventLi
 }));
 document.querySelector("#player-title").style.cursor="pointer";
 document.querySelector("#player-cover").style.cursor="pointer";
-supabase.auth.onAuthStateChange((_event, session) => { applySession(session); });
+supabase.auth.onAuthStateChange((event, session) => {
+  applySession(session);
+  if (event === "PASSWORD_RECOVERY") {
+    passwordUpdateForm.hidden = false;
+    accountMessage.textContent = "Установи новый пароль для своего аккаунта.";
+    location.hash = "#account";
+  }
+});
 await refreshAuth();
 await loadTracks();
 recordVisit();
