@@ -41,7 +41,7 @@ const loginForm = document.querySelector("#login-form");
 const logoutButton = document.querySelector("#logout-button");
 const authStatus = document.querySelector("#auth-status");
 const adminMessage = document.querySelector("#admin-message");
-const statsNavLink = document.querySelector("#stats-nav-link");
+const adminStats = document.querySelector("#admin-stats");
 const statsSection = document.querySelector("#stats");
 const statsMessage = document.querySelector("#stats-message");
 let tracks = [];
@@ -159,7 +159,7 @@ function applySession(session) {
   logoutButton.hidden = !isAdmin;
   fileInput.disabled = !isAdmin;
   document.querySelector(".dropzone").classList.toggle("admin-disabled", !isAdmin);
-  statsNavLink.hidden = !isAdmin;
+  adminStats.hidden = !isAdmin;
   statsSection.hidden = !isAdmin;
   render();
   if (isAdmin) void loadAnalytics();
@@ -382,6 +382,108 @@ function startVisualizer() {
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
+    } else if (visualizerType === "liquid") {
+      // Flowing ribbons of light respond to the low, middle and high audio bands.
+      const colors = ["#35f4e6", "#1ba9dc", "#9c78ff", "#f16fc7"];
+      for (let ribbon = 0; ribbon < colors.length; ribbon++) {
+        const bandStart = Math.floor(ribbon / colors.length * data.length);
+        const band = data.slice(bandStart, bandStart + Math.max(4, Math.floor(data.length / 4)));
+        const level = band.reduce((sum, value) => sum + value, 0) / Math.max(1, band.length) / 255;
+        ctx.beginPath();
+        for (let point = 0; point <= 80; point++) {
+          const x = point / 80 * width;
+          const wave = Math.sin(point * .105 + time * (1.1 + ribbon * .17) + ribbon * 1.7);
+          const detail = Math.sin(point * .27 - time * 1.4 + ribbon) *  .24;
+          const y = height * (.28 + ribbon * .145) + (wave + detail) * (10 + level * height * .19);
+          if (point === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = colors[ribbon];
+        ctx.lineWidth = 3 + level * 7;
+        ctx.globalAlpha = .48 + level * .42;
+        ctx.shadowColor = colors[ribbon];
+        ctx.shadowBlur = 18 + level * 25;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+      const core = ctx.createRadialGradient(width / 2, height / 2, 2, width / 2, height / 2, height * .55);
+      core.addColorStop(0, "#31e9df22");
+      core.addColorStop(1, "#31e9df00");
+      ctx.fillStyle = core;
+      ctx.fillRect(0, 0, width, height);
+    } else if (visualizerType === "dancer-girl" || visualizerType === "dancer-boy") {
+      // Stylized animated dancer silhouette, not a photorealistic character.
+      const bass = data.slice(0, 12).reduce((sum, value) => sum + value, 0) / (255 * 12);
+      const cx = width / 2;
+      const floor = height * .88;
+      const bounce = Math.sin(time * 4.2) * (4 + bass * 13);
+      const sway = Math.sin(time * 2.1) * .16;
+      const scale = Math.min(width / 270, height / 190, 1.25);
+      ctx.save();
+      ctx.translate(cx, floor + bounce);
+      ctx.scale(scale, scale);
+      ctx.translate(0, -145);
+      const glow = ctx.createRadialGradient(0, 90, 4, 0, 90, 120);
+      glow.addColorStop(0, "#28e8df55");
+      glow.addColorStop(1, "#28e8df00");
+      ctx.fillStyle = glow;
+      ctx.fillRect(-125, -35, 250, 240);
+      ctx.strokeStyle = "#55f4e8";
+      ctx.fillStyle = "#081c31";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.shadowColor = "#37e9e2";
+      ctx.shadowBlur = 18 + bass * 22;
+      const limb = (x1, y1, x2, y2, x3, y3, widthLine = 9) => {
+        ctx.lineWidth = widthLine;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineTo(x3, y3);
+        ctx.stroke();
+      };
+      const armSwing = Math.sin(time * 2.8) * .7;
+      const leftHand = [-68 - Math.sin(time * 2) * 10, 22 + Math.cos(time * 2.8) * 15];
+      const rightHand = [68 + Math.cos(time * 2.4) * 12, 10 + Math.sin(time * 2.8) * 18];
+      ctx.beginPath();
+      ctx.arc(0, -5, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.lineWidth = 11;
+      ctx.beginPath();
+      ctx.moveTo(0, 10);
+      ctx.quadraticCurveTo(sway * 22, 38, sway * 35, 70);
+      ctx.stroke();
+      limb(-3, 22, -34 + armSwing * 22, 36, leftHand[0], leftHand[1], 8);
+      limb(3, 22, 34 - armSwing * 18, 35, rightHand[0], rightHand[1], 8);
+      if (visualizerType === "dancer-girl") {
+        ctx.fillStyle = "#19aeb8";
+        ctx.beginPath();
+        ctx.moveTo(-14, 48);
+        ctx.quadraticCurveTo(0, 58, 14, 48);
+        ctx.lineTo(32, 88);
+        ctx.quadraticCurveTo(0, 98, -32, 88);
+        ctx.closePath();
+        ctx.fill();
+        limb(-10, 87, -24 + Math.sin(time * 3) * 12, 117, -40 + Math.sin(time * 2.2) * 18, 145, 8);
+        limb(10, 87, 27 + Math.cos(time * 3) * 12, 116, 43 + Math.cos(time * 2.2) * 18, 145, 8);
+      } else {
+        ctx.fillStyle = "#137b9c";
+        ctx.beginPath();
+        ctx.roundRect(-17, 47, 34, 43, 8);
+        ctx.fill();
+        limb(-9, 86, -24 + Math.sin(time * 3) * 14, 116, -35 + Math.sin(time * 2.2) * 18, 145, 10);
+        limb(9, 86, 25 + Math.cos(time * 3) * 14, 116, 39 + Math.cos(time * 2.2) * 18, 145, 10);
+      }
+      ctx.restore();
+      ctx.globalAlpha = .45 + bass * .35;
+      ctx.strokeStyle = "#45f3e5";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(cx, floor + 3, 34 + bass * 35, 7 + bass * 5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
     } else if (visualizerType === "wave") {
       const gradient = ctx.createLinearGradient(0, 0, width, 0);
       gradient.addColorStop(0, "#28e5ef");
