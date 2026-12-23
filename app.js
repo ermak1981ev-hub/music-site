@@ -174,11 +174,10 @@ logoutButton.addEventListener("click", async () => {
 });
 async function playTrack(track) {
   if (activeId === track.id) {
-    if (audio.paused) { audio.play(); void logAnalyticsEvent("play", track); }
+    if (audio.paused) audio.play();
     else audio.pause();
     return;
   }
-  void logAnalyticsEvent("play", track);
   activeId = track.id; audio.src = track.url;
   playerTitle.textContent = track.title; playerArtist.textContent = track.artist;
   playerDownload.href = publicDownloadUrl(track);
@@ -338,7 +337,12 @@ list.addEventListener("submit", async event => {
 search.addEventListener("input", render);
 audio.addEventListener("loadedmetadata", () => { totalTime.textContent = formatDuration(audio.duration); });
 audio.addEventListener("timeupdate", () => { currentTime.textContent = formatDuration(audio.currentTime); progress.value = audio.duration ? audio.currentTime / audio.duration * 100 : 0; });
-audio.addEventListener("play", () => { playToggle.textContent = "Ⅱ"; render(); });
+audio.addEventListener("play", () => {
+  playToggle.textContent = "Ⅱ";
+  const track = tracks.find(item => item.id === activeId);
+  if (track) void logAnalyticsEvent("play", track);
+  render();
+});
 audio.addEventListener("pause", () => { playToggle.textContent = "▶"; render(); });
 audio.addEventListener("ended", () => { progress.value = 0; });
 playToggle.addEventListener("click", () => audio.paused ? audio.play() : audio.pause());
