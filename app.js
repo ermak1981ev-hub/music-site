@@ -233,6 +233,7 @@ function applySession(session) {
   passwordUpdateForm.hidden = !user;
   if (user) {
     profileForm.querySelector('[name="full_name"]').value = user.user_metadata?.full_name ?? "";
+    renderProfileAvatar(user.user_metadata?.avatar_url ?? "");
     accountEmail.value = user.email ?? "";
   }
   authStatus.textContent = isAdmin ? "Администратор" : "Гость";
@@ -283,7 +284,7 @@ signupForm.addEventListener("submit", async event => {
       password: String(data.get("password")),
       options: {
         data: { full_name: String(data.get("full_name") ?? "").trim() },
-        emailRedirectTo: `${location.origin}${location.pathname}#account`
+        emailRedirectTo: `${location.origin}${location.pathname.replace(/[^/]*$/, "account.html")}`
       }
     });
     if (error) { accountMessage.textContent = "Не удалось зарегистрироваться: " + error.message; return; }
@@ -321,13 +322,7 @@ userLoginForm.addEventListener("submit", async event => {
     await refreshAuth();
     accountMessage.textContent = "Вход выполнен. Открываю личный кабинет.";
     userLoginForm.reset();
-    location.hash = "#account";
-    const accountSection = document.querySelector("#account");
-    accountSection.classList.add("account-just-opened");
-    window.setTimeout(() => {
-      accountSection.scrollIntoView({ behavior: "smooth", block: "start" });
-      accountSection.querySelector("#profile-form")?.focus({ preventScroll: true });
-    }, 120);
+    location.href = "account.html";
   } catch (error) {
     accountMessage.textContent = "Ошибка входа: " + (error?.message ?? String(error));
   } finally {
@@ -343,18 +338,65 @@ document.querySelector("#password-reset-button").addEventListener("click", async
   }
   accountMessage.textContent = "Отправляю ссылку для восстановления…";
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${location.origin}${location.pathname}#account`
+    redirectTo: `${location.origin}${location.pathname.replace(/[^/]*$/, "account.html")}`
   });
   accountMessage.textContent = error
     ? "Не удалось отправить письмо: " + error.message
     : "Если для этого адреса есть аккаунт, письмо со ссылкой для восстановления уже отправлено.";
 });
 
+
+function renderProfileAvatar(url) {
+  const image = document.querySelector("#profile-avatar-image");
+  const fallback = document.querySelector("#profile-avatar-fallback");
+  if (!image || !fallback) return;
+  image.hidden = !url;
+  fallback.hidden = Boolean(url);
+  if (url) {
+    image.src = url;
+    image.onerror = () => { image.hidden = true; fallback.hidden = false; };
+  } else image.removeAttribute("src");
+}
+
+document.querySelector("#profile-avatar-file")?.addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+  if (!file || !currentUserId) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    accountMessage.textContent = "Выбери JPG, PNG или WebP размером до 5 МБ.";
+    event.target.value = "";
+    return;
+  }
+  const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" })[file.type];
+  const path = `${currentUserId}/avatar.${extension}`;
+  accountMessage.textContent = "Загружаю фотографию…";
+  event.target.disabled = true;
+  try {
+    const { error: uploadError } = await supabase.storage.from("avatars").upload(path, file, {
+      upsert: true, contentType: file.type, cacheControl: "3600"
+    });
+    if (uploadError) throw uploadError;
+    const avatarUrl = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl + `?v=${Date.now()}`;
+    const currentUser = (await supabase.auth.getUser()).data.user;
+    const { data: updated, error: updateError } = await supabase.auth.updateUser({
+      data: { ...(currentUser?.user_metadata ?? {}), avatar_url: avatarUrl }
+    });
+    if (updateError) throw updateError;
+    renderProfileAvatar(updated.user?.user_metadata?.avatar_url ?? avatarUrl);
+    accountMessage.textContent = "Фотография профиля обновлена.";
+  } catch (error) {
+    accountMessage.textContent = "Не удалось загрузить фотографию: " + (error?.message ?? String(error)) + ". Проверь настройку хранилища avatars.";
+  } finally {
+    event.target.disabled = false;
+    event.target.value = "";
+  }
+});
+
 profileForm.addEventListener("submit", async event => {
   event.preventDefault();
   const fullName = String(new FormData(profileForm).get("full_name") ?? "").trim();
   accountMessage.textContent = "Сохраняю профиль…";
-  const { error } = await supabase.auth.updateUser({ data: { full_name: fullName } });
+  const currentUser = (await supabase.auth.getUser()).data.user;
+  const { error } = await supabase.auth.updateUser({ data: { ...(currentUser?.user_metadata ?? {}), full_name: fullName } });
   accountMessage.textContent = error ? "Не удалось сохранить профиль: " + error.message : "Профиль обновлён.";
 });
 
@@ -387,7 +429,7 @@ document.querySelector("#favorites-list").addEventListener("click", async event 
 async function toggleFavorite(trackId, shouldAdd) {
   if (!currentUserId) {
     accountMessage.textContent = "Чтобы собирать избранное, войди или зарегистрируйся.";
-    location.hash = "#account";
+    location.href = "account.html";
     return;
   }
   const id = String(trackId);
