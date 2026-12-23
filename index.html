@@ -40,7 +40,7 @@
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="Музыкальная волна, главная"><span class="brand-mark">𝄞</span><span>Музыкальная<br>волна</span></a>
-    <nav aria-label="Главная навигация"><a class="active" href="#home">⌂ <span>Главная</span></a><a href="#catalog">♫ <span>Каталог</span></a><a href="#upload">☁ <span>Загрузить</span></a><a href="#admin">♙ <span>Администратор</span></a><a href="#stats" id="stats-nav-link" hidden>▥ <span>Статистика</span></a></nav>
+    <nav aria-label="Главная навигация"><a class="active" href="#home">⌂ <span>Главная</span></a><a href="#catalog">♫ <span>Каталог</span></a><a href="#upload">☁ <span>Загрузить</span></a><a href="#admin">♙ <span>Администратор</span></a></nav>
     <a class="upload-link" href="#upload">Добавить музыку <span>＋</span></a>
   </header>
 
@@ -69,7 +69,7 @@
 
     <section class="admin-access section" id="admin"><div class="section-heading"><div><p class="eyebrow">УПРАВЛЕНИЕ</p><h2>Вход администратора</h2></div><span id="auth-status" class="catalog-hint">Гость</span></div><form id="login-form" class="admin-login"><label>Email<input name="email" type="email" autocomplete="username" required placeholder="Твой email"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required placeholder="Пароль"></label><button class="primary-button" type="submit">Войти</button></form><button id="logout-button" class="secondary-button" hidden>Выйти</button><p id="admin-message" role="status"></p></section>
 
-    <section class="stats-section section" id="stats" hidden>
+    <details class="admin-stats" id="admin-stats" hidden><summary>▥ Статистика сайта</summary>\n    <section class="stats-section section" id="stats" hidden>
       <div class="section-heading"><div><p class="eyebrow">АНАЛИТИКА</p><h2>Статистика сайта</h2></div><button id="stats-refresh" class="secondary-button" type="button">Обновить</button></div>
       <div class="stats-summary">
         <article class="stats-metric"><span>Посещения</span><strong id="stats-visits">0</strong></article>
@@ -106,7 +106,7 @@
           <button type="button" data-visualizer="orb" class="is-active">✺ 3D-шар</button>
           <button type="button" data-visualizer="bars">▥ Эквалайзер</button>
           <button type="button" data-visualizer="wave">〰 Волна</button>
-          <button type="button" data-visualizer="circle">◎ Круг</button>
+          <button type="button" data-visualizer="circle">◎ Круг</button>\n          <button type="button" data-visualizer="liquid">≈ Жидкая энергия</button>\n          <button type="button" data-visualizer="dancer-girl">♧ Танцующая девушка</button>\n          <button type="button" data-visualizer="dancer-boy">♧ Танцующий парень</button>
         </div>
       </div>
       <div class="full-player-progress"><span id="full-current-time">0:00</span><input id="full-progress" type="range" min="0" max="100" value="0" aria-label="Позиция воспроизведения"><span id="full-total-time">0:00</span></div>
@@ -121,6 +121,6 @@
     </div>
   </section>
   <audio id="audio"></audio>
-  <script type="module" src="app.js?v=20261223-8"></script>
+  <script type="module" src="app.js?v=20261223-9"></script>
 </body>
 </html>
