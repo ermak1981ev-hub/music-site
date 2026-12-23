@@ -138,7 +138,7 @@ function renderFavorites() {
   }
   favoritesList.innerHTML = favoriteTracks.map(track => {
     const cover = getTrackCover(track);
-    return `<div class="track-row favorite-row">
+    return `<div class="track-row favorite-row" data-favorite-row="${escapeHtml(track.id)}">
       <div class="track-art" data-cover="${cover.variant}">
         <span aria-hidden="true">${escapeHtml(cover.initials)}</span>
         <img class="track-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="" loading="lazy">
@@ -152,12 +152,15 @@ function renderFavorites() {
   favoritesList.querySelectorAll(".track-cover-image").forEach(img => img.addEventListener("error", () => img.remove(), { once: true }));
   favoritesList.onclick = event => {
     const remove = event.target.closest("[data-favorite-remove]");
-    const play = event.target.closest("[data-favorite-play]");
-    if (remove) void toggleFavorite(remove.dataset.favoriteRemove, false);
-    if (play) {
-      const track = tracks.find(item => String(item.id) === play.dataset.favoritePlay);
-      if (track) void playTrack(track);
+    if (remove) {
+      event.stopPropagation();
+      void toggleFavorite(remove.dataset.favoriteRemove, false);
+      return;
     }
+    const row = event.target.closest("[data-favorite-row]");
+    if (!row) return;
+    const track = tracks.find(item => String(item.id) === row.dataset.favoriteRow);
+    if (track) void playTrack(track);
   };
 }
 
@@ -432,16 +435,6 @@ document.querySelector("#back-to-account").addEventListener("click", () => {
   document.querySelector("#account-overview").hidden = false;
   document.querySelector("#account h2").textContent = "Мой личный кабинет";
   document.querySelector("#account").scrollIntoView({ behavior: "smooth", block: "start" });
-});
-
-document.querySelector("#favorites-list").addEventListener("click", async event => {
-  const play = event.target.closest("[data-favorite-play]");
-  const remove = event.target.closest("[data-favorite-remove]");
-  if (play) {
-    const track = tracks.find(item => String(item.id) === play.dataset.favoritePlay);
-    if (track) void playTrack(track);
-  }
-  if (remove) await toggleFavorite(remove.dataset.favoriteRemove, false);
 });
 
 async function toggleFavorite(trackId, shouldAdd) {
