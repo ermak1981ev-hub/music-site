@@ -2311,3 +2311,84 @@ html:not(.account-page) #account {
 /* Make the full cover area an obvious playback target. */
 .catalog .track-row .track-art { cursor: pointer; }
 .catalog .track-row .track-art:focus-visible { outline: 3px solid #8de9ff; outline-offset: 3px; }
+
+
+/* Cosmic ambience for the immersive music player */
+.now-playing-art {
+  width: min(320px, 62vw);
+}
+.now-playing-content {
+  z-index: 1;
+}
+.player-ambience {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 24%, #b8faff55 0 1px, transparent 2px),
+    radial-gradient(circle at 77% 16%, #ffffff88 0 1.2px, transparent 2.4px),
+    radial-gradient(circle at 86% 73%, #70e8ff77 0 1px, transparent 2px),
+    radial-gradient(circle at 23% 82%, #b8a0ff66 0 1px, transparent 2px),
+    radial-gradient(circle at 54% 9%, #ffffff66 0 1px, transparent 2px);
+  background-size: 190px 170px, 240px 210px, 170px 190px, 220px 180px, 280px 230px;
+  animation: playerStars 8s ease-in-out infinite alternate;
+}
+.player-ambience::before,
+.player-ambience::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(ellipse at 18% 42%, #13d8df1c, transparent 34%),
+    radial-gradient(ellipse at 82% 58%, #8e65ff22, transparent 38%),
+    radial-gradient(ellipse at 50% 92%, #19b8d51a, transparent 36%);
+  animation: playerNebula 18s ease-in-out infinite alternate;
+}
+.player-ambience::after {
+  opacity: .55;
+  transform: scale(1.15);
+  animation-duration: 24s;
+  animation-direction: alternate-reverse;
+}
+.music-float {
+  position: absolute;
+  display: block;
+  color: #8cf7f1;
+  font-size: clamp(22px, 3vw, 42px);
+  line-height: 1;
+  text-shadow: 0 0 10px #45f3e5aa, 0 0 28px #45f3e566;
+  opacity: .6;
+  animation: playerNoteFloat 9s ease-in-out infinite;
+}
+.music-float--one { left: 12%; top: 24%; animation-delay: -1s; }
+.music-float--two { right: 13%; top: 32%; color: #c2a6ff; animation-delay: -4s; animation-duration: 11s; }
+.music-float--three { left: 19%; bottom: 19%; font-size: 34px; animation-delay: -6s; animation-duration: 12s; }
+.music-float--four { right: 22%; bottom: 18%; color: #e4fbff; font-size: 27px; animation-delay: -2s; }
+.music-float--five { left: 7%; top: 62%; color: #c2a6ff; font-size: 24px; animation-delay: -7s; animation-duration: 13s; }
+.music-float--six { right: 8%; top: 68%; font-size: 19px; animation-delay: -3s; animation-duration: 10s; }
+@keyframes playerStars {
+  from { opacity: .55; background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to { opacity: 1; background-position: 28px -18px, -22px 25px, 18px 30px, -30px -16px, 14px 22px; }
+}
+@keyframes playerNebula {
+  from { transform: translate3d(-2%, 1%, 0) scale(1); }
+  to { transform: translate3d(2%, -1%, 0) scale(1.08); }
+}
+@keyframes playerNoteFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg) scale(.92); opacity: .35; }
+  50% { transform: translate3d(12px, -24px, 0) rotate(9deg) scale(1.12); opacity: .9; }
+}
+@media (max-width: 700px) {
+  .now-playing-art { width: min(230px, 62vw); }
+  .music-float { opacity: .38; font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-ambience,
+  .player-ambience::before,
+  .player-ambience::after,
+  .music-float {
+    animation: none !important;
+  }
+}
