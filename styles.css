@@ -2155,3 +2155,44 @@ html:not(.account-page) #account {
   .favorite-toggle .favorite-heart { transition:none; }
 }
 
+/* Mobile-first refinements for the immersive player. */
+@media (max-width: 480px) {
+  .now-playing {
+    align-items: start;
+    padding: max(58px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom));
+  }
+  .now-playing-content {
+    width: 100%;
+    gap: 12px;
+    padding: 8px 0 12px;
+  }
+  .now-playing-art { width: min(176px, 48vw); }
+  .now-playing-cover { border-radius: 18px; }
+  .now-playing-info h2 { font-size: clamp(21px, 6vw, 28px); }
+  .now-playing-info > p:last-child { margin-top: 5px; font-size: 12px; }
+  #audio-visualizer { height: 142px; }
+  .visualizer-hint { font-size: 7px; letter-spacing: .13em; }
+  .visualizer-choices { gap: 6px; }
+  .visualizer-choices button { min-height: 36px; padding: 7px 10px; font-size: 10px; }
+  .full-player-progress { gap: 8px; font-size: 10px; }
+  .full-player-controls { gap: clamp(7px, 2.5vw, 12px); }
+  .full-player-controls button { min-width: 42px; min-height: 42px; border-radius: 12px; }
+  .full-player-controls .full-play-button { min-width: 58px; min-height: 58px; }
+  .full-player-actions { gap: 8px; margin-top: 4px; }
+  .full-player-actions > * { min-height: 42px; }
+  .now-playing .player-download { min-height: 42px; }
+}
+@media (max-height: 680px) and (max-width: 700px) {
+  .now-playing { align-items: start; padding-top: 54px; }
+  .now-playing-content { gap: 9px; padding-top: 4px; }
+  .now-playing-art { width: min(132px, 34vw); }
+  #audio-visualizer { height: 105px; }
+  .visualizer-hint { display: none; }
+  .visualizer-choices button { min-height: 32px; padding: 6px 9px; }
+  .full-player-actions { margin-top: 0; }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  .now-playing-content { width: min(760px, 100%); }
+  .now-playing-art { width: min(120px, 26vw); }
+  #audio-visualizer { height: 92px; }
+}
