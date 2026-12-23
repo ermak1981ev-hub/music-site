@@ -81,3 +81,11 @@ test("shuffle chooses a different track when possible", async () => {
   assert.equal(getNextTrackIndex(items, 1, { shuffle: true, randomValue: 0 }), 0);
   assert.equal(getNextTrackIndex([{id:1}], 0, { shuffle: true }), -1);
 });
+
+
+test("visualizer mode accepts supported effects and falls back to the 3D orb", async () => {
+  const { getVisualizerType } = await import("./music.js");
+  assert.equal(getVisualizerType("orb"), "orb");
+  assert.equal(getVisualizerType("wave"), "wave");
+  assert.equal(getVisualizerType("unknown"), "orb");
+});
