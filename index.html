@@ -67,9 +67,9 @@
       <div class="track-list" id="track-list"><div class="empty-state"><span class="empty-icon">♫</span><h3>Здесь пока тихо</h3><p>Добавь первый аудиофайл, и он появится в твоей коллекции.</p><a href="#upload">Добавить первый трек <span>↗</span></a></div></div>
     </section>
 
-    <section class="admin-access section" id="admin"><div class="section-heading"><div><p class="eyebrow">УПРАВЛЕНИЕ</p><h2>Вход администратора</h2></div><span id="auth-status" class="catalog-hint">Гость</span></div><form id="login-form" class="admin-login"><label>Email<input name="email" type="email" autocomplete="username" required placeholder="Твой email"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required placeholder="Пароль"></label><button class="primary-button" type="submit">Войти</button></form><button id="logout-button" class="secondary-button" hidden>Выйти</button><p id="admin-message" role="status"></p></section>
-
-    <details class="admin-stats" id="admin-stats" hidden><summary>▥ Статистика сайта</summary>\n    <section class="stats-section section" id="stats" hidden>
+    <section class="admin-access section" id="admin"><div class="section-heading"><div><p class="eyebrow">УПРАВЛЕНИЕ</p><h2>Вход администратора</h2></div><span id="auth-status" class="catalog-hint">Гость</span></div><form id="login-form" class="admin-login"><label>Email<input name="email" type="email" autocomplete="username" required placeholder="Твой email"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required placeholder="Пароль"></label><button class="primary-button" type="submit">Войти</button></form><button id="logout-button" class="secondary-button" hidden>Выйти</button><p id="admin-message" role="status"></p>
+    <details class="admin-stats" id="admin-stats" hidden><summary>▥ Статистика сайта</summary>
+    <section class="stats-section section" id="stats" hidden>
       <div class="section-heading"><div><p class="eyebrow">АНАЛИТИКА</p><h2>Статистика сайта</h2></div><button id="stats-refresh" class="secondary-button" type="button">Обновить</button></div>
       <div class="stats-summary">
         <article class="stats-metric"><span>Посещения</span><strong id="stats-visits">0</strong></article>
@@ -102,7 +102,8 @@
       <div class="now-playing-info"><p class="eyebrow">СЕЙЧАС ИГРАЕТ</p><h2 id="now-playing-title">Название песни</h2><p id="now-playing-artist">Исполнитель</p></div>
       <div class="visualizer-panel">
         <canvas id="audio-visualizer" aria-label="Аудиовизуализация"></canvas>
-        <p class="visualizer-hint">ГЛУБИНА · СВЕТОВЫЕ ИМПУЛЬСЫ · ЧАСТОТНЫЙ СПЕКТР</p>\n        <div class="visualizer-choices" role="group" aria-label="Вид визуализации">
+        <p class="visualizer-hint">ГЛУБИНА · СВЕТОВЫЕ ИМПУЛЬСЫ · ЧАСТОТНЫЙ СПЕКТР</p>
+        <div class="visualizer-choices" role="group" aria-label="Вид визуализации">
           <button type="button" data-visualizer="orb" class="is-active">✺ 3D-шар</button>
           <button type="button" data-visualizer="bars">▥ Эквалайзер</button>
           <button type="button" data-visualizer="wave">〰 Волна</button>
