@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode } from "./music.js?v=20261223-9";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getCatalogPlayId } from "./music.js?v=20261223-10";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -142,7 +142,7 @@ function renderFavorites() {
   favoritesList.innerHTML = favoriteTracks.map(track => {
     const cover = getTrackCover(track);
     return `<div class="track-row favorite-row" data-favorite-row="${escapeHtml(track.id)}">
-      <div class="track-art" data-cover="${cover.variant}">
+      <div class="track-art" data-cover="${cover.variant}" data-play="${escapeHtml(track.id)}" aria-label="Открыть плеер: ${escapeHtml(track.title)}">
         <span aria-hidden="true">${escapeHtml(cover.initials)}</span>
         <img class="track-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="" loading="lazy">
         <button class="track-play" data-favorite-play="${escapeHtml(track.id)}" aria-label="Воспроизвести ${escapeHtml(track.title)}">▶</button>
@@ -925,13 +925,13 @@ fileInput.addEventListener("change", async event => {
   }
 });
 list.addEventListener("click", async event => {
-  const play = event.target.closest("[data-play]");
+  const playId = getCatalogPlayId(event.target);
   const edit = event.target.closest("[data-edit]");
   const remove = event.target.closest("[data-remove]");
   const favorite = event.target.closest("[data-favorite]");
   const cancel = event.target.closest("[data-cancel]");
   if (favorite) await toggleFavorite(favorite.dataset.favorite, !favoriteIds.has(favorite.dataset.favorite));
-  if (play) { const track = tracks.find(item => item.id === play.dataset.play); if (track) playTrack(track); }
+  if (playId) { const track = tracks.find(item => String(item.id) === String(playId)); if (track) void playTrack(track); }
   if (edit && isAdmin) { const track = tracks.find(item => item.id === edit.dataset.edit); if (track) { track.editing = !track.editing; render(); } }
   if (cancel) { const track = tracks.find(item => item.id === cancel.dataset.cancel); if (track) track.editing = false; render(); }
   if (remove && isAdmin) {
