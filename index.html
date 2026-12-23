@@ -168,6 +168,27 @@
     </div>
   </section>
   <audio id="audio"></audio>
-  <script type="module" src="app.js?v=20261223-12"></script>
+  <script>
+(() => {
+  const show = message => {
+    const target = document.querySelector("#account-message");
+    if (target) target.textContent = message;
+  };
+  window.addEventListener("error", event => {
+    const detail = event.message || event.filename || "Неизвестная ошибка";
+    show("Ошибка запуска сайта: " + detail + ". Обнови страницу и попробуй ещё раз.");
+  });
+  window.addEventListener("unhandledrejection", event => {
+    const detail = event.reason?.message || String(event.reason || "Неизвестная ошибка");
+    show("Ошибка приложения: " + detail);
+  });
+  window.setTimeout(() => {
+    if (document.documentElement.dataset.appReady !== "true") {
+      show("Не удалось запустить модуль сайта. Возможно, браузер заблокировал загрузку скрипта. Попробуй открыть сайт в Chrome.");
+    }
+  }, 8000);
+})();
+</script>
+<script type="module" src="app.js?v=20261223-13"></script>
 </body>
 </html>
