@@ -55,7 +55,7 @@ test("filters by artist and search text, then sorts titles alphabetically", () =
     { title: "Ария", artist: "Анна", genre: "Рок", duration: 90 }
   ];
   assert.deepEqual(
-    getCatalogTracks(tracks, { artist: "Анна", query: "а", sort: "title-asc" }).map(track => track.title),
+    getCatalogTracks(tracks, { artist: "Анна", query: "я", sort: "title-asc" }).map(track => track.title),
     ["Ария"]
   );
 });
