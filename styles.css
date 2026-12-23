@@ -1794,3 +1794,46 @@ body.player-open{overflow:hidden}
 @media (prefers-reduced-motion: reduce) {
   .visualizer-choices button { transition: none; }
 }
+
+
+/* Deep-sea turquoise 3D orb stage */
+.now-playing {
+  background:
+    radial-gradient(ellipse at 50% 46%, #0a3650 0%, #071d35 36%, #040d1c 76%),
+    #040d1c;
+}
+.now-playing:before {
+  opacity: .72;
+  background:
+    radial-gradient(circle at 18% 22%, #38f4e522 0 1px, transparent 2px),
+    radial-gradient(circle at 82% 68%, #16a9d455 0 1px, transparent 2px),
+    radial-gradient(ellipse at 50% 48%, #00d9ce12, transparent 54%);
+  background-size: 74px 74px, 103px 103px, auto;
+}
+#audio-visualizer {
+  height: 260px;
+  background:
+    radial-gradient(ellipse at center, #087c8730, #06142600 68%);
+  filter: saturate(1.18);
+}
+.visualizer-choices button.is-active {
+  border-color: #45f3e5;
+  background: linear-gradient(110deg, #07536a, #087f82);
+  box-shadow: 0 0 24px #12d8d055, inset 0 1px #b3fff455;
+}
+.full-player-controls .full-play-button {
+  background: linear-gradient(135deg, #45f3e5, #078f9d);
+  box-shadow: 0 0 34px #12d8d077;
+}
+@media (max-width: 600px) {
+  #audio-visualizer { height: 210px; }
+}
+
+.visualizer-hint {
+  margin: 0 0 8px;
+  color: #65dcd7;
+  text-align: center;
+  font-size: 8px;
+  letter-spacing: .2em;
+  opacity: .72;
+}
