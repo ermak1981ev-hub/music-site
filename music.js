@@ -94,3 +94,18 @@ export function getDownloadFileName(track = {}) {
 export function getCatalogView(hash = "") {
   return String(hash) === "#listen" ? "list" : "covers";
 }
+
+
+export function getNextTrackIndex(items = [], currentIndex = -1, options = {}) {
+  if (!items.length) return -1;
+  const repeatMode = ["off", "all", "one"].includes(options.repeatMode) ? options.repeatMode : "off";
+  if (repeatMode === "one" && currentIndex >= 0) return currentIndex;
+  if (options.shuffle && items.length > 1) {
+    const candidates = items.map((_, index) => index).filter(index => index !== currentIndex);
+    const randomValue = Number.isFinite(options.randomValue) ? options.randomValue : Math.random();
+    return candidates[Math.min(candidates.length - 1, Math.floor(Math.max(0, Math.min(0.999999, randomValue)) * candidates.length))];
+  }
+  const nextIndex = currentIndex + 1;
+  if (nextIndex < items.length) return nextIndex;
+  return repeatMode === "all" ? 0 : -1;
+}
