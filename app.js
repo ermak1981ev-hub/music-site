@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode } from "./music.js?v=20261223-8";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode } from "./music.js?v=20261223-8";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -10,6 +10,8 @@ const catalog = document.querySelector("#catalog");
 const catalogTitle = document.querySelector("#catalog-title");
 const catalogViewLink = document.querySelector("#catalog-view-link");
 const search = document.querySelector("#search");
+const artistFilter = document.querySelector("#artist-filter");
+const catalogSort = document.querySelector("#catalog-sort");
 const fileInput = document.querySelector("#audio-files");
 const uploadMessage = document.querySelector("#upload-message");
 const player = document.querySelector("#player");
@@ -165,11 +167,26 @@ function renderFavorites() {
   };
 }
 
+function updateArtistFilterOptions() {
+  if (!artistFilter) return;
+  const selected = artistFilter.value;
+  artistFilter.innerHTML = '<option value="">Все исполнители</option>' + getCatalogArtists(tracks)
+    .map(artist => `<option value="${escapeHtml(artist)}">${escapeHtml(artist)}</option>`).join("");
+  artistFilter.value = getCatalogArtists(tracks).includes(selected) ? selected : "";
+}
+
 function render() {
-  const visible = filterTracks(tracks, search.value);
+  updateArtistFilterOptions();
+  const visible = getCatalogTracks(tracks, {
+    query: search.value,
+    artist: artistFilter?.value ?? "",
+    sort: catalogSort?.value ?? "recent"
+  });
   document.querySelector("#track-count").textContent = `${tracks.length} ${tracks.length === 1 ? "трек" : tracks.length < 5 ? "трека" : "треков"}`;
   if (!visible.length) {
-    list.innerHTML = '<div class="empty-state"><span class="empty-icon">♫</span><h3>Здесь пока тихо</h3><p>В общей библиотеке пока нет композиций.</p></div>';
+    list.innerHTML = tracks.length
+      ? '<div class="empty-state"><span class="empty-icon">⌕</span><h3>Ничего не найдено</h3><p>Измени поисковый запрос или выбери другого исполнителя.</p></div>'
+      : '<div class="empty-state"><span class="empty-icon">♫</span><h3>Здесь пока тихо</h3><p>В общей библиотеке пока нет композиций.</p></div>';
     renderFavorites();
     return;
   }
@@ -968,6 +985,8 @@ list.addEventListener("submit", async event => {
   else { Object.assign(track, values, { editing: false }); if (activeId === track.id) { playerTitle.textContent = track.title; playerArtist.textContent = track.artist; } render(); }
 });
 search.addEventListener("input", render);
+artistFilter?.addEventListener("change", render);
+catalogSort?.addEventListener("change", render);
 audio.addEventListener("loadedmetadata",()=>{totalTime.textContent=formatDuration(audio.duration);fullTotalTime.textContent=formatDuration(audio.duration);fullProgress.value=0;});
 audio.addEventListener("timeupdate",()=>{currentTime.textContent=formatDuration(audio.currentTime);fullCurrentTime.textContent=currentTime.textContent;progress.value=audio.duration?audio.currentTime/audio.duration*100:0;fullProgress.value=progress.value;});
 audio.addEventListener("play", () => {
