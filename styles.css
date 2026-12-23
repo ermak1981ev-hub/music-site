@@ -1909,3 +1909,36 @@ body.player-open{overflow:hidden}
 .account-form .password-toggle { display:flex; align-items:center; gap:8px; width:max-content; color:#aebfdc; font-size:12px; cursor:pointer; }
 .account-form .password-toggle input { width:16px; height:16px; margin:0; accent-color:#45f3e5; }
 .account-form button:disabled { opacity:.6; cursor:wait; }
+
+
+/* Clear, touch-friendly states for the full-screen player controls. */
+.full-player-controls button {
+  min-width: 42px;
+  min-height: 42px;
+  border: 1px solid #6689c477;
+  border-radius: 12px;
+  background: #10254a;
+  color: #dce8fb;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.full-player-controls button.is-active {
+  color: #061a28;
+  border-color: #62e6d5;
+  background: linear-gradient(135deg, #62e6d5, #9af4e8);
+  box-shadow: 0 0 18px #45f3e544;
+}
+.full-player-controls .full-play-button {
+  min-width: 56px;
+  min-height: 56px;
+  border-radius: 50%;
+}
+.full-player-controls .favorite-toggle {
+  width: 44px;
+  height: 44px;
+  font-size: 23px;
+}
+@media(max-width:600px) {
+  .full-player-controls { gap: 9px; flex-wrap: wrap; justify-content: center; }
+  .full-player-controls button { min-width: 40px; min-height: 40px; }
+}
