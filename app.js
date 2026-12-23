@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds } from "./music.js?v=20261223-7";
+import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode } from "./music.js?v=20261223-7";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -30,6 +30,7 @@ const fullProgress = document.querySelector("#full-progress");
 const fullCurrentTime = document.querySelector("#full-current-time");
 const fullTotalTime = document.querySelector("#full-total-time");
 const fullPlayerDownload = document.querySelector("#full-player-download");
+const fullFavoriteToggle = document.querySelector("#full-favorite-toggle");
 const visualizerCanvas = document.querySelector("#audio-visualizer");
 let repeatMode = "off";
 let shuffleEnabled = false;
@@ -148,6 +149,15 @@ function renderFavorites() {
     </div>`;
   }).join("");
   favoritesList.querySelectorAll(".track-cover-image").forEach(img => img.addEventListener("error", () => img.remove(), { once: true }));
+  favoritesList.onclick = event => {
+    const remove = event.target.closest("[data-favorite-remove]");
+    const play = event.target.closest("[data-favorite-play]");
+    if (remove) void toggleFavorite(remove.dataset.favoriteRemove, false);
+    if (play) {
+      const track = tracks.find(item => String(item.id) === play.dataset.favoritePlay);
+      if (track) void playTrack(track);
+    }
+  };
 }
 
 function render() {
@@ -216,6 +226,7 @@ function applySession(session) {
   profileForm.hidden = !user;
   userLogoutButton.hidden = !user;
   favoritesPanel.hidden = !user;
+  passwordUpdateForm.hidden = !user;
   if (user) {
     profileForm.querySelector('[name="full_name"]').value = user.user_metadata?.full_name ?? "";
     accountEmail.value = user.email ?? "";
@@ -304,8 +315,10 @@ userLoginForm.addEventListener("submit", async event => {
       return;
     }
     await refreshAuth();
-    accountMessage.textContent = "Вход выполнен. Личный кабинет обновлён.";
+    accountMessage.textContent = "Вход выполнен. Открываю личный кабинет.";
     userLoginForm.reset();
+    location.hash = "#account";
+    requestAnimationFrame(() => document.querySelector("#account").scrollIntoView({ behavior: "smooth", block: "start" }));
   } catch (error) {
     accountMessage.textContent = "Ошибка входа: " + (error?.message ?? String(error));
   } finally {
@@ -385,6 +398,7 @@ async function toggleFavorite(trackId, shouldAdd) {
     favoriteIds.delete(id);
   }
   render();
+  updateFullFavoriteButton();
 }
 
 
@@ -408,6 +422,16 @@ logoutButton.addEventListener("click", async () => {
   await refreshAuth();
   adminMessage.textContent = "Вы вышли из панели управления.";
 });
+function updateFullFavoriteButton() {
+  if (!fullFavoriteToggle) return;
+  const isFavorite = activeId != null && favoriteIds.has(String(activeId));
+  fullFavoriteToggle.textContent = isFavorite ? "♥" : "♡";
+  fullFavoriteToggle.classList.toggle("is-favorite", isFavorite);
+  fullFavoriteToggle.setAttribute("aria-pressed", String(isFavorite));
+  fullFavoriteToggle.setAttribute("aria-label", isFavorite ? "Убрать из избранного" : "Добавить в избранное");
+  fullFavoriteToggle.title = isFavorite ? "Убрать из избранного" : "Добавить в избранное";
+}
+
 function updateNowPlaying(track) {
   nowPlayingTitle.textContent = track.title;
   nowPlayingArtist.textContent = track.artist;
@@ -417,6 +441,7 @@ function updateNowPlaying(track) {
   nowPlayingCover.querySelector("img").addEventListener("error", event => event.currentTarget.remove(), { once: true });
   fullPlayerDownload.href = publicDownloadUrl(track);
   fullPlayerDownload.download = getDownloadFileName(track);
+  updateFullFavoriteButton();
 }
 function openFullPlayer() {
   const track = tracks.find(item => item.id === activeId);
@@ -702,9 +727,13 @@ function playRelativeTrack(direction) {
 }
 function updatePlaybackButtons() {
   fullPlayToggle.textContent=audio.paused?"▶":"Ⅱ"; playToggle.textContent=audio.paused?"▶":"Ⅱ";
-  document.querySelector("#shuffle-toggle").classList.toggle("is-active",shuffleEnabled);
+  const shuffleButton = document.querySelector("#shuffle-toggle");
+  shuffleButton.classList.toggle("is-active",shuffleEnabled);
+  shuffleButton.setAttribute("aria-pressed", String(shuffleEnabled));
+  shuffleButton.title = shuffleEnabled ? "Случайный порядок включён" : "Случайный порядок выключен";
   const button=document.querySelector("#repeat-toggle");
   button.classList.toggle("is-active",repeatMode!=="off");
+  button.setAttribute("aria-pressed", String(repeatMode !== "off"));
   const label={off:"выключен",all:"всего списка",one:"одной песни"}[repeatMode];
   button.setAttribute("aria-label","Повтор: "+label);button.title="Повтор: "+label;
 }
@@ -880,8 +909,12 @@ document.querySelector("#player-cover").addEventListener("click",openFullPlayer)
 document.querySelector("#full-play-toggle").addEventListener("click",()=>audio.paused?audio.play():audio.pause());
 document.querySelector("#previous-track").addEventListener("click",()=>{if(audio.currentTime>3){audio.currentTime=0;return;}playRelativeTrack(-1);});
 document.querySelector("#next-track").addEventListener("click",()=>playRelativeTrack(1));
-document.querySelector("#shuffle-toggle").addEventListener("click",event=>{shuffleEnabled=!shuffleEnabled;event.currentTarget.classList.toggle("is-active",shuffleEnabled);});
-document.querySelector("#repeat-toggle").addEventListener("click",()=>{repeatMode=({off:"all",all:"one",one:"off"})[repeatMode];updatePlaybackButtons();});
+document.querySelector("#shuffle-toggle").addEventListener("click",()=>{shuffleEnabled=!shuffleEnabled;updatePlaybackButtons();});
+document.querySelector("#repeat-toggle").addEventListener("click",()=>{repeatMode=getNextRepeatMode(repeatMode);updatePlaybackButtons();});
+fullFavoriteToggle.addEventListener("click", () => {
+  if (activeId == null) return;
+  void toggleFavorite(activeId, !favoriteIds.has(String(activeId)));
+});
 document.querySelectorAll("[data-visualizer]").forEach(button=>button.addEventListener("click",()=>{
   visualizerType=getVisualizerType(button.dataset.visualizer);
   document.querySelectorAll("[data-visualizer]").forEach(item=>item.classList.toggle("is-active",item===button));
