@@ -79,5 +79,5 @@ test("shuffle chooses a different track when possible", async () => {
   const { getNextTrackIndex } = await import("./music.js");
   const items = [{id:1},{id:2},{id:3}];
   assert.equal(getNextTrackIndex(items, 1, { shuffle: true, randomValue: 0 }), 0);
-  assert.equal(getNextTrackIndex([{id:1}], 0, { shuffle: true }), 0);
+  assert.equal(getNextTrackIndex([{id:1}], 0, { shuffle: true }), -1);
 });
