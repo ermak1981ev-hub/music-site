@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261223-6">
+  <link rel="stylesheet" href="styles.css?v=20261223-7">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -158,11 +158,12 @@
       </div>
       <div class="full-player-progress"><span id="full-current-time">0:00</span><input id="full-progress" type="range" min="0" max="100" value="0" aria-label="Позиция воспроизведения"><span id="full-total-time">0:00</span></div>
       <div class="full-player-controls">
-        <button id="shuffle-toggle" type="button" aria-label="Перемешать" title="Перемешать">⇄</button>
+        <button id="shuffle-toggle" type="button" aria-label="Перемешать" title="Случайный порядок выключен" aria-pressed="false">⇄</button>
         <button id="previous-track" type="button" aria-label="Предыдущая песня">|◀</button>
         <button id="full-play-toggle" class="full-play-button" type="button" aria-label="Пауза">Ⅱ</button>
         <button id="next-track" type="button" aria-label="Следующая песня">▶|</button>
-        <button id="repeat-toggle" type="button" aria-label="Повтор выключен" title="Повтор выключен">↻</button>
+        <button id="repeat-toggle" type="button" aria-label="Повтор выключен" title="Повтор выключен" aria-pressed="false">↻</button>
+        <button id="full-favorite-toggle" class="favorite-toggle" type="button" aria-label="Добавить в избранное" title="Добавить в избранное" aria-pressed="false">♡</button>
       </div>
       <a id="full-player-download" class="player-download" href="#" download><span aria-hidden="true">↓</span> Скачать песню</a>
     </div>
@@ -189,6 +190,6 @@
   }, 8000);
 })();
 </script>
-<script type="module" src="app.js?v=20261223-14"></script>
+<script type="module" src="app.js?v=20261223-15"></script>
 </body>
 </html>
