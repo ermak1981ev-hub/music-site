@@ -34,13 +34,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261223-5">
+  <link rel="stylesheet" href="styles.css?v=20261223-6">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="Музыкальная волна, главная"><span class="brand-mark">𝄞</span><span>Музыкальная<br>волна</span></a>
-    <nav aria-label="Главная навигация"><a class="active" href="#home">⌂ <span>Главная</span></a><a href="#catalog">♫ <span>Каталог</span></a><a href="#upload">☁ <span>Загрузить</span></a><a href="#admin">♙ <span>Администратор</span></a></nav>
+    <nav aria-label="Главная навигация"><a class="active" href="#home">⌂ <span>Главная</span></a><a href="#catalog">♫ <span>Каталог</span></a><a href="#upload">☁ <span>Загрузить</span></a><a href="#account">♡ <span>Личный кабинет</span></a><a href="#admin">♙ <span>Администратор</span></a></nav>
     <a class="upload-link" href="#upload">Добавить музыку <span>＋</span></a>
   </header>
 
@@ -65,6 +65,49 @@
         <span class="track-count" id="track-count">0 треков</span>
       </div>
       <div class="track-list" id="track-list"><div class="empty-state"><span class="empty-icon">♫</span><h3>Здесь пока тихо</h3><p>Добавь первый аудиофайл, и он появится в твоей коллекции.</p><a href="#upload">Добавить первый трек <span>↗</span></a></div></div>
+    </section>
+
+
+    <section class="account-section section" id="account">
+      <div class="section-heading">
+        <div><p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h2>Личный кабинет</h2></div>
+        <span id="account-status" class="catalog-hint">Гость</span>
+      </div>
+      <div class="account-card">
+        <div class="account-auth-grid">
+          <form id="signup-form" class="account-form">
+            <h3>Регистрация</h3>
+            <label>Как тебя называть<input name="full_name" type="text" maxlength="80" autocomplete="name" placeholder="Имя (необязательно)"></label>
+            <label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required placeholder="Твоя электронная почта"></label>
+            <label>Пароль<input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Не менее 8 символов"></label>
+            <button class="primary-button" type="submit">Создать аккаунт</button>
+          </form>
+          <form id="user-login-form" class="account-form">
+            <h3>Уже зарегистрированы?</h3>
+            <label>Email<input name="email" type="email" autocomplete="username" required placeholder="Твоя электронная почта"></label>
+            <label>Пароль<input name="password" type="password" autocomplete="current-password" required placeholder="Пароль"></label>
+            <button class="primary-button" type="submit">Войти</button>
+            <button id="password-reset-button" class="text-button" type="button">Забыли пароль?</button>
+          </form>
+        </div>
+        <form id="profile-form" class="account-form account-profile" hidden>
+          <h3>Мой профиль</h3>
+          <label>Имя<input name="full_name" type="text" maxlength="80" autocomplete="name" placeholder="Как к тебе обращаться"></label>
+          <label>Email<input id="account-email" type="email" disabled></label>
+          <button class="secondary-button" type="submit">Сохранить профиль</button>
+        </form>
+        <form id="password-update-form" class="account-form account-profile" hidden>
+          <h3>Новый пароль</h3>
+          <label>Новый пароль<input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Не менее 8 символов"></label>
+          <button class="primary-button" type="submit">Обновить пароль</button>
+        </form>
+        <div class="account-actions"><button id="user-logout-button" class="secondary-button" type="button" hidden>Выйти из аккаунта</button></div>
+        <p id="account-message" class="account-message" role="status" aria-live="polite"></p>
+        <section id="favorites-panel" class="favorites-panel" hidden>
+          <div class="section-heading"><div><p class="eyebrow">ТВОЙ ВЫБОР</p><h3>Избранные песни</h3></div><span id="favorites-count" class="catalog-hint">0 песен</span></div>
+          <div id="favorites-list" class="track-list favorites-list"></div>
+        </section>
+      </div>
     </section>
 
     <section class="admin-access section" id="admin"><div class="section-heading"><div><p class="eyebrow">УПРАВЛЕНИЕ</p><h2>Вход администратора</h2></div><span id="auth-status" class="catalog-hint">Гость</span></div><form id="login-form" class="admin-login"><label>Email<input name="email" type="email" autocomplete="username" required placeholder="Твой email"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required placeholder="Пароль"></label><button class="primary-button" type="submit">Войти</button></form><button id="logout-button" class="secondary-button" hidden>Выйти</button><p id="admin-message" role="status"></p>
@@ -125,6 +168,6 @@
     </div>
   </section>
   <audio id="audio"></audio>
-  <script type="module" src="app.js?v=20261223-11"></script>
+  <script type="module" src="app.js?v=20261223-12"></script>
 </body>
 </html>
