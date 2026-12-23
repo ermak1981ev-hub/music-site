@@ -115,3 +115,18 @@ export function getVisualizerType(value) {
   const allowed = ["bars", "wave", "circle", "orb"];
   return allowed.includes(String(value)) ? String(value) : "orb";
 }
+
+
+export function getOrbPalette(name = "deep-sea") {
+  const palettes = {
+    "deep-sea": {
+      background: "#061426",
+      deep: "#062b43",
+      teal: "#00b9bd",
+      cyan: "#45f3e5",
+      mint: "#b3fff4",
+      glow: "#12d8d0"
+    }
+  };
+  return palettes[name] ?? palettes["deep-sea"];
+}
