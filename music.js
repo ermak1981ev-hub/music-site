@@ -137,3 +137,8 @@ export function getFavoriteTrackIds(rows = []) {
     .map(row => String(row?.track_id ?? "").trim())
     .filter(Boolean));
 }
+
+
+export function getNextRepeatMode(mode) {
+  return ({ off: "all", all: "one", one: "off" })[mode] ?? "all";
+}
