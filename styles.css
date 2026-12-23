@@ -2116,7 +2116,7 @@ html:not(.account-page) #account {
   font-weight:900;
   line-height:1;
   letter-spacing:-2px;
-  transform:translateY(-1px) scaleX(1.16) scaleY(1.06);
+  transform:translateY(0) scaleX(1.48) scaleY(.82);
   transform-origin:center;
   -webkit-text-stroke:.35px currentColor;
   text-shadow:
@@ -2149,7 +2149,7 @@ html:not(.account-page) #account {
   pointer-events:none;
 }
 .favorite-toggle:hover .favorite-heart {
-  transform:translateY(-1px) scaleX(1.2) scaleY(1.1);
+  transform:translateY(0) scaleX(1.52) scaleY(.86);
 }
 @media(prefers-reduced-motion:reduce) {
   .favorite-toggle .favorite-heart { transition:none; }
