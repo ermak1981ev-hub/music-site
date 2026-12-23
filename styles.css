@@ -1903,3 +1903,9 @@ body.player-open{overflow:hidden}
   .favorite-row .track-duration { font-size:10px; }
   .favorite-row .favorite-toggle,.track-row .favorite-toggle { width:32px; height:32px; font-size:18px; }
 }
+
+
+/* Accessible password visibility control */
+.account-form .password-toggle { display:flex; align-items:center; gap:8px; width:max-content; color:#aebfdc; font-size:12px; cursor:pointer; }
+.account-form .password-toggle input { width:16px; height:16px; margin:0; accent-color:#45f3e5; }
+.account-form button:disabled { opacity:.6; cursor:wait; }
