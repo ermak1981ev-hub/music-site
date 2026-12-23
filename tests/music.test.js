@@ -118,7 +118,7 @@ test("syncs the full-player background with the selected visualizer", async () =
   const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
   const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
   assert.match(app, /nowPlaying\.dataset\.visualizer\s*=\s*visualizerType/);
-  assert.match(app, /nowPlaying\.dataset\.visualizer\s*=\s*getVisualizerType\(button\.dataset\.visualizer\)/);
+  assert.match(app, /visualizerType=getVisualizerType\(button\.dataset\.visualizer\);\s*nowPlaying\.dataset\.visualizer\s*=\s*visualizerType/);
   for (const mode of ["orb", "bars", "wave", "circle", "liquid"]) {
     assert.match(css, new RegExp(String.raw`\.now-playing\[data-visualizer=["']${mode}["']\]`));
   }
