@@ -2196,3 +2196,42 @@ html:not(.account-page) #account {
   .now-playing-art { width: min(120px, 26vw); }
   #audio-visualizer { height: 92px; }
 }
+
+
+/* Catalog filtering and sorting controls */
+.catalog-tools {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:22px 0 18px;
+}
+.catalog-control {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:220px;
+  color:#9fb3d0;
+  font-size:12px;
+}
+.catalog-control select {
+  min-width:0;
+  flex:1;
+  min-height:42px;
+  padding:0 34px 0 13px;
+  border:1px solid #8eaaff35;
+  border-radius:12px;
+  outline:none;
+  background:#111b30;
+  color:#e5efff;
+  font:inherit;
+  cursor:pointer;
+}
+.catalog-control select:focus-visible {
+  border-color:#62e6d5;
+  box-shadow:0 0 0 3px #62e6d522;
+}
+@media(max-width:600px) {
+  .catalog-tools { display:grid; grid-template-columns:1fr; gap:9px; margin:16px 0; }
+  .catalog-control { min-width:0; justify-content:space-between; }
+  .catalog-control select { max-width:72%; }
+}
