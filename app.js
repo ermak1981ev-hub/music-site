@@ -1017,6 +1017,11 @@ supabase.auth.onAuthStateChange((event, session) => {
 updatePlaybackButtons();
 // Signal that the module loaded and its event handlers are ready.
 document.documentElement.dataset.appReady = "true";
-await refreshAuth();
+try {
+  await refreshAuth();
+} catch (error) {
+  console.error("Не удалось восстановить сессию пользователя:", error);
+  if (adminMessage) adminMessage.textContent = "Не удалось проверить вход: " + (error?.message ?? String(error));
+}
 await loadTracks();
 recordVisit();
