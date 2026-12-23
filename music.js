@@ -35,6 +35,10 @@ export function getCatalogTracks(items = [], options = {}) {
   return result;
 }
 
+export function getCatalogPlayId(target) {
+  return target?.closest?.("[data-play]")?.dataset?.play ?? null;
+}
+
 export function formatDuration(seconds) {
   const safeSeconds = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
   const minutes = Math.floor(safeSeconds / 60);
