@@ -382,7 +382,7 @@ function startVisualizer() {
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
-    }    } else if (visualizerType === "wave") {
+    } else if (visualizerType === "wave") {
       const gradient = ctx.createLinearGradient(0, 0, width, 0);
       gradient.addColorStop(0, "#28e5ef");
       gradient.addColorStop(.5, "#9478ff");
