@@ -309,43 +309,58 @@ function startVisualizer() {
       ctx.globalAlpha = 1;
       ctx.shadowBlur = 0;
 
-      // Volumetric sphere with dark ocean core and turquoise highlights.
-      const sphere = ctx.createRadialGradient(cx - radius * .4, cy - radius * .48, radius * .04, cx, cy, radius * 1.14);
-      sphere.addColorStop(0, palette.mint);
-      sphere.addColorStop(.12, palette.cyan);
-      sphere.addColorStop(.34, palette.teal);
-      sphere.addColorStop(.7, palette.deep);
-      sphere.addColorStop(1, palette.background);
-      ctx.shadowColor = palette.glow;
-      ctx.shadowBlur = 34 + energy * 48;
+      // Brushed-steel sphere with cool chrome reflections and a deep graphite core.
+      const sphere = ctx.createRadialGradient(cx - radius * .43, cy - radius * .5, radius * .025, cx + radius * .08, cy + radius * .12, radius * 1.18);
+      sphere.addColorStop(0, "#ffffff");
+      sphere.addColorStop(.09, "#dce7ef");
+      sphere.addColorStop(.2, "#8399a9");
+      sphere.addColorStop(.32, "#f4f8fb");
+      sphere.addColorStop(.43, "#657b8d");
+      sphere.addColorStop(.57, "#c3d0d9");
+      sphere.addColorStop(.72, "#34495b");
+      sphere.addColorStop(.88, "#182a3a");
+      sphere.addColorStop(1, "#080f1b");
+      ctx.shadowColor = "#9eb8c8";
+      ctx.shadowBlur = 38 + energy * 50;
       ctx.fillStyle = sphere;
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowBlur = 0;
 
-      // Curved luminous bands create the illusion of a rotating 3D surface.
+      // Fine brushed-metal grain and curved chrome bands.
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, radius * .99, 0, Math.PI * 2);
       ctx.clip();
-      for (let band = -4; band <= 4; band++) {
-        const offset = band * radius * .2;
+      for (let band = -6; band <= 6; band++) {
+        const offset = band * radius * .15;
         const widthAtBand = radius * Math.sqrt(Math.max(.08, 1 - (offset / radius) ** 2));
         ctx.beginPath();
-        ctx.ellipse(cx + Math.sin(time * .55 + band) * radius * .08, cy + offset, widthAtBand, radius * (.035 + energy * .035), time * .35 + band * .18, 0, Math.PI * 2);
-        ctx.strokeStyle = band % 2 ? palette.mint + "88" : palette.cyan + "bb";
-        ctx.lineWidth = band === 0 ? 2.1 : 1.1;
-        ctx.shadowColor = palette.cyan;
-        ctx.shadowBlur = 8;
+        ctx.ellipse(cx + Math.sin(time * .48 + band) * radius * .055, cy + offset, widthAtBand, radius * (.012 + energy * .018), time * .28 + band * .12, 0, Math.PI * 2);
+        ctx.strokeStyle = band % 2 ? "#ffffff80" : "#172b3caa";
+        ctx.lineWidth = band === 0 ? 2.4 : 1.15;
+        ctx.shadowColor = "#dceaf4";
+        ctx.shadowBlur = 5 + energy * 8;
         ctx.stroke();
       }
-      // A moving specular highlight adds a glass-like finish.
-      const shine = ctx.createRadialGradient(cx - radius * .42, cy - radius * .48, 1, cx - radius * .32, cy - radius * .4, radius * .65);
-      shine.addColorStop(0, "#ffffff88");
-      shine.addColorStop(.28, palette.mint + "35");
+      // Rotating cool-white specular streaks give the surface a polished chrome finish.
+      const shine = ctx.createLinearGradient(cx - radius, cy - radius * .55, cx + radius * .72, cy + radius * .45);
+      shine.addColorStop(0, "#ffffff00");
+      shine.addColorStop(.28, "#ffffff22");
+      shine.addColorStop(.42, "#ffffff9c");
+      shine.addColorStop(.5, "#d9f1ff18");
+      shine.addColorStop(.68, "#ffffff45");
       shine.addColorStop(1, "#ffffff00");
+      ctx.globalAlpha = .48 + energy * .25;
       ctx.fillStyle = shine;
+      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+      ctx.globalAlpha = 1;
+      const specular = ctx.createRadialGradient(cx - radius * .42, cy - radius * .5, 1, cx - radius * .3, cy - radius * .38, radius * .62);
+      specular.addColorStop(0, "#ffffffcc");
+      specular.addColorStop(.24, "#e9f5ff66");
+      specular.addColorStop(1, "#ffffff00");
+      ctx.fillStyle = specular;
       ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
       ctx.restore();
 
@@ -412,75 +427,155 @@ function startVisualizer() {
       ctx.fillStyle = core;
       ctx.fillRect(0, 0, width, height);
     } else if (visualizerType === "dancer-girl" || visualizerType === "dancer-boy") {
-      // Stylized animated dancer silhouette, not a photorealistic character.
+      // Refined full-body character illustration with natural proportions and smooth dance motion.
       const bass = data.slice(0, 12).reduce((sum, value) => sum + value, 0) / (255 * 12);
       const cx = width / 2;
-      const floor = height * .88;
-      const bounce = Math.sin(time * 4.2) * (4 + bass * 13);
-      const sway = Math.sin(time * 2.1) * .16;
-      const scale = Math.min(width / 270, height / 190, 1.25);
+      const floor = height * .91;
+      const scale = Math.min(width / 330, height / 265, 1.28);
+      const beat = Math.sin(time * 2.7);
+      const bounce = Math.sin(time * 5.4) * (2.5 + bass * 6);
+      const sway = Math.sin(time * 1.8) * 5;
+      const girl = visualizerType === "dancer-girl";
+      const skin = ctx.createLinearGradient(-30, 0, 25, 0);
+      skin.addColorStop(0, "#a85f48");
+      skin.addColorStop(.45, "#f0bd9d");
+      skin.addColorStop(1, "#b9755d");
+      const outfit = ctx.createLinearGradient(-35, 0, 35, 0);
+      outfit.addColorStop(0, girl ? "#713f9c" : "#155a85");
+      outfit.addColorStop(.5, girl ? "#d18ce8" : "#55a9c8");
+      outfit.addColorStop(1, girl ? "#6b398d" : "#123d65");
+      const limb = (a, b, c, d, thickness, color, highlight = "#ffffff55") => {
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = color;
+        ctx.lineWidth = thickness;
+        ctx.beginPath();
+        ctx.moveTo(a, b);
+        ctx.quadraticCurveTo((a + c) / 2 + sway * .12, (b + d) / 2, c, d);
+        ctx.stroke();
+        ctx.strokeStyle = highlight;
+        ctx.lineWidth = Math.max(1, thickness * .16);
+        ctx.beginPath();
+        ctx.moveTo(a - thickness * .18, b - thickness * .16);
+        ctx.quadraticCurveTo((a + c) / 2, (b + d) / 2 - 2, c - thickness * .12, d - thickness * .1);
+        ctx.stroke();
+      };
       ctx.save();
       ctx.translate(cx, floor + bounce);
       ctx.scale(scale, scale);
-      ctx.translate(0, -145);
-      const glow = ctx.createRadialGradient(0, 90, 4, 0, 90, 120);
-      glow.addColorStop(0, "#28e8df55");
-      glow.addColorStop(1, "#28e8df00");
-      ctx.fillStyle = glow;
-      ctx.fillRect(-125, -35, 250, 240);
-      ctx.strokeStyle = "#55f4e8";
-      ctx.fillStyle = "#081c31";
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.shadowColor = "#37e9e2";
-      ctx.shadowBlur = 18 + bass * 22;
-      const limb = (x1, y1, x2, y2, x3, y3, widthLine = 9) => {
-        ctx.lineWidth = widthLine;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.lineTo(x3, y3);
-        ctx.stroke();
-      };
-      const armSwing = Math.sin(time * 2.8) * .7;
-      const leftHand = [-68 - Math.sin(time * 2) * 10, 22 + Math.cos(time * 2.8) * 15];
-      const rightHand = [68 + Math.cos(time * 2.4) * 12, 10 + Math.sin(time * 2.8) * 18];
+      ctx.translate(0, -232);
+      const halo = ctx.createRadialGradient(0, 112, 8, 0, 112, 145);
+      halo.addColorStop(0, "#50e9e355");
+      halo.addColorStop(1, "#50e9e300");
+      ctx.fillStyle = halo;
+      ctx.fillRect(-150, -15, 300, 270);
+
+      // Back leg and shoe.
+      const step = Math.sin(time * 2.7 + 1.3);
+      limb(-8, 148, -27 + step * 13, 188, -38 + step * 18, 218, 13, skin);
+      limb(-38 + step * 18, 218, -53 + step * 18, 220, -61 + step * 18, 216, 7, girl ? "#f0c9ed" : "#182a3b");
+      // Front leg.
+      limb(8, 148, 18 - step * 15, 190, 27 - step * 18, 218, 14, skin);
+      limb(27 - step * 18, 218, 39 - step * 18, 221, 47 - step * 18, 216, 7, girl ? "#f0c9ed" : "#182a3b");
+
+      // Neck and torso, with shoulders, waist and garment silhouette.
+      ctx.fillStyle = skin;
       ctx.beginPath();
-      ctx.arc(0, -5, 13, 0, Math.PI * 2);
+      ctx.roundRect(-8, 30, 16, 22, 6);
       ctx.fill();
-      ctx.stroke();
-      ctx.lineWidth = 11;
+      ctx.fillStyle = outfit;
       ctx.beginPath();
-      ctx.moveTo(0, 10);
-      ctx.quadraticCurveTo(sway * 22, 38, sway * 35, 70);
+      ctx.moveTo(-13, 48);
+      ctx.quadraticCurveTo(-29, 48, -34, 65);
+      ctx.lineTo(-25, 119);
+      ctx.quadraticCurveTo(0, 130, 25, 119);
+      ctx.lineTo(34, 65);
+      ctx.quadraticCurveTo(28, 48, 13, 48);
+      ctx.quadraticCurveTo(0, 58, -13, 48);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff55";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-19, 62);
+      ctx.quadraticCurveTo(0, 74, 19, 62);
       ctx.stroke();
-      limb(-3, 22, -34 + armSwing * 22, 36, leftHand[0], leftHand[1], 8);
-      limb(3, 22, 34 - armSwing * 18, 35, rightHand[0], rightHand[1], 8);
-      if (visualizerType === "dancer-girl") {
-        ctx.fillStyle = "#19aeb8";
+      if (girl) {
+        ctx.fillStyle = "#9c4c79";
         ctx.beginPath();
-        ctx.moveTo(-14, 48);
-        ctx.quadraticCurveTo(0, 58, 14, 48);
-        ctx.lineTo(32, 88);
-        ctx.quadraticCurveTo(0, 98, -32, 88);
+        ctx.moveTo(-24, 115);
+        ctx.quadraticCurveTo(0, 128, 24, 115);
+        ctx.lineTo(39, 157);
+        ctx.quadraticCurveTo(0, 169, -39, 157);
         ctx.closePath();
         ctx.fill();
-        limb(-10, 87, -24 + Math.sin(time * 3) * 12, 117, -40 + Math.sin(time * 2.2) * 18, 145, 8);
-        limb(10, 87, 27 + Math.cos(time * 3) * 12, 116, 43 + Math.cos(time * 2.2) * 18, 145, 8);
-      } else {
-        ctx.fillStyle = "#137b9c";
+        ctx.strokeStyle = "#f6c7ef99";
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(-17, 47, 34, 43, 8);
+        ctx.moveTo(-27, 124);
+        ctx.quadraticCurveTo(0, 139, 27, 124);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#152d49";
+        ctx.beginPath();
+        ctx.moveTo(-24, 119);
+        ctx.lineTo(24, 119);
+        ctx.lineTo(19, 157);
+        ctx.lineTo(-19, 157);
+        ctx.closePath();
         ctx.fill();
-        limb(-9, 86, -24 + Math.sin(time * 3) * 14, 116, -35 + Math.sin(time * 2.2) * 18, 145, 10);
-        limb(9, 86, 25 + Math.cos(time * 3) * 14, 116, 39 + Math.cos(time * 2.2) * 18, 145, 10);
       }
-      ctx.restore();
-      ctx.globalAlpha = .45 + bass * .35;
-      ctx.strokeStyle = "#45f3e5";
+
+      // Arms bend naturally at the elbows and follow the rhythm.
+      const armLift = Math.sin(time * 2.2) * 17;
+      limb(-29, 60, -54 - armLift * .3, 82 + armLift * .35, -62 - armLift, 49 + armLift, 11, skin);
+      limb(-62 - armLift, 49 + armLift, -66 - armLift, 40 + armLift, -61 - armLift, 35 + armLift, 7, skin);
+      limb(29, 60, 52 + armLift * .25, 79 - armLift * .3, 61 + armLift, 45 - armLift, 11, skin);
+      limb(61 + armLift, 45 - armLift, 68 + armLift, 37 - armLift, 73 + armLift, 42 - armLift, 7, skin);
+
+      // Head, ears, facial features and hair.
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.ellipse(0, 8, 17, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#563b36";
+      ctx.beginPath();
+      ctx.ellipse(-6, 4, 2, 2.7, 0, 0, Math.PI * 2);
+      ctx.ellipse(6, 4, 2, 2.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#8f514b";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.ellipse(cx, floor + 3, 34 + bass * 35, 7 + bass * 5, 0, 0, Math.PI * 2);
+      ctx.arc(0, 12, 4, .15, Math.PI - .15);
+      ctx.stroke();
+      ctx.fillStyle = girl ? "#38233e" : "#252b35";
+      ctx.beginPath();
+      ctx.moveTo(-17, 3);
+      ctx.quadraticCurveTo(-20, -20, 0, -17);
+      ctx.quadraticCurveTo(19, -17, 17, 5);
+      ctx.quadraticCurveTo(8, -5, 4, -8);
+      ctx.quadraticCurveTo(-5, 0, -17, 3);
+      ctx.fill();
+      if (girl) {
+        ctx.beginPath();
+        ctx.moveTo(13, -4);
+        ctx.quadraticCurveTo(34, 9 + beat * 5, 25, 35 + beat * 8);
+        ctx.quadraticCurveTo(18, 43 + beat * 8, 15, 26);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-13, -2, 5, 0, Math.PI * 2);
+        ctx.fillStyle = "#e7b66d";
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Soft stage reflection beneath the dancer.
+      ctx.globalAlpha = .38 + bass * .38;
+      ctx.strokeStyle = "#9ff8ef";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(cx, floor + 2, 43 + bass * 22, 6 + bass * 3, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.globalAlpha = 1;
       ctx.shadowBlur = 0;
