@@ -2392,3 +2392,43 @@ html:not(.account-page) #account {
     animation: none !important;
   }
 }
+
+
+/* High-visibility cosmic player overrides */
+.now-playing-art {
+  width: min(360px, 72vw) !important;
+}
+.player-ambience {
+  z-index: 0;
+  opacity: 1 !important;
+  background:
+    radial-gradient(circle at 8% 18%, #e9ffff 0 1.5px, transparent 3px),
+    radial-gradient(circle at 22% 72%, #8dfbff 0 1.5px, transparent 3px),
+    radial-gradient(circle at 38% 32%, #ffffff 0 1.2px, transparent 2.8px),
+    radial-gradient(circle at 58% 82%, #d9c6ff 0 1.7px, transparent 3.2px),
+    radial-gradient(circle at 76% 20%, #ffffff 0 1.5px, transparent 3px),
+    radial-gradient(circle at 91% 61%, #8dfbff 0 1.4px, transparent 3px),
+    radial-gradient(ellipse at 16% 38%, #13d8df35, transparent 38%),
+    radial-gradient(ellipse at 84% 62%, #8e65ff38, transparent 42%);
+  background-size: 170px 150px, 210px 190px, 190px 170px, 230px 210px, 180px 160px, 220px 200px, 100% 100%, 100% 100%;
+}
+.music-float {
+  z-index: 1;
+  opacity: .9 !important;
+  font-size: clamp(34px, 4.5vw, 54px) !important;
+  text-shadow: 0 0 12px #45f3e5dd, 0 0 36px #45f3e5aa, 0 0 58px #8e65ff77;
+}
+.music-float--two,
+.music-float--five { color: #d4c0ff; }
+.music-float--four,
+.music-float--six { color: #f2ffff; }
+@media (max-width: 700px) {
+  .now-playing-art { width: min(250px, 62vw) !important; }
+  .music-float { font-size: 28px !important; opacity: .72 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-ambience,
+  .player-ambience::before,
+  .player-ambience::after,
+  .music-float { animation: none !important; }
+}
