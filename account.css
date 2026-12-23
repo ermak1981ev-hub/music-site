@@ -1,0 +1,23 @@
+.account-page main > section:not(#account),.account-page .hero,.account-page .catalog,.account-page .admin-access,.account-page .upload-section,.account-page .about,.account-page footer { display:none!important; }
+.account-page main { min-height:calc(100vh - 170px); }
+.account-page .topbar { max-width:1100px; }
+.account-page .topbar nav { gap:24px; }
+.account-page .account-section { display:block; max-width:1050px; min-height:calc(100vh - 190px); padding-top:55px; padding-bottom:70px; }
+.account-page .account-section>.section-heading { align-items:center; margin-bottom:24px; }
+.account-page .account-section>.section-heading h2 { font-size:clamp(34px,5vw,48px); }
+.account-page .account-card { padding:clamp(20px,4vw,38px); border:1px solid #6689c455; border-radius:24px; background:linear-gradient(145deg,#142440ee,#0b172cee 65%,#171b3a); box-shadow:0 24px 80px #0005; }
+.account-page .account-auth-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:30px; }
+.account-page .account-form { display:grid; gap:16px; }
+.account-page .account-form label { display:grid; gap:8px; color:#b7c6df; font-size:12px; }
+.account-page .account-form label>input { width:100%; min-width:0; padding:14px 15px; border:1px solid #8eaaff38; border-radius:10px; background:#071326; color:#f3f6ff; font:inherit; }
+.account-page .account-profile { max-width:100%; }
+.account-page .profile-identity { display:flex; align-items:center; gap:22px; padding:18px 0 26px; border-bottom:1px solid #8eaaff2c; }
+.account-page .profile-avatar { width:116px; height:116px; flex:0 0 116px; display:grid; place-items:center; overflow:hidden; border-radius:50%; border:2px solid #62e6d5; background:linear-gradient(135deg,#1e5270,#4b4784); color:#8df1e7; font-size:42px; box-shadow:0 0 35px #62e6d533; }
+.account-page .profile-avatar img { width:100%; height:100%; object-fit:cover; }
+.account-page .profile-avatar-controls { display:grid; gap:9px; }
+.account-page .profile-avatar-controls small { max-width:420px; color:#98a9c5; line-height:1.6; }
+.account-page .avatar-upload-button { display:inline-flex!important; width:max-content; padding:10px 16px; border:1px solid #62e6d577; border-radius:24px; color:#83eee4!important; cursor:pointer; }
+.account-page .account-profile:not([hidden]) { max-width:none; }
+.account-page .favorites-panel { margin-top:32px; }
+.account-page .account-actions { display:flex; justify-content:flex-end; }
+@media(max-width:700px) { .account-page .account-auth-grid { grid-template-columns:1fr; } .account-page .account-section { padding:35px 16px 60px; } .account-page .profile-avatar { width:88px;height:88px;flex-basis:88px; } .account-page .profile-identity { gap:15px; } .account-page .topbar { padding:0 16px; } .account-page .topbar nav { display:flex; gap:10px; } .account-page .upload-link { display:none; } }
