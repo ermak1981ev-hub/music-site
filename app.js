@@ -201,6 +201,7 @@ async function loadFavorites(userId) {
   }
   favoriteIds = getFavoriteTrackIds(data);
   render();
+  updateFullFavoriteButton();
 }
 
 function applySession(session) {
