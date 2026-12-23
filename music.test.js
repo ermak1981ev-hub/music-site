@@ -89,3 +89,17 @@ test("visualizer mode accepts supported effects and falls back to the 3D orb", a
   assert.equal(getVisualizerType("wave"), "wave");
   assert.equal(getVisualizerType("unknown"), "orb");
 });
+
+
+test("3D orb palette defaults to deep navy and turquoise", async () => {
+  const { getOrbPalette } = await import("./music.js");
+  assert.deepEqual(getOrbPalette(), {
+    background: "#061426",
+    deep: "#062b43",
+    teal: "#00b9bd",
+    cyan: "#45f3e5",
+    mint: "#b3fff4",
+    glow: "#12d8d0"
+  });
+  assert.deepEqual(getOrbPalette("unknown"), getOrbPalette());
+});
