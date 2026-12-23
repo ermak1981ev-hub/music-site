@@ -296,7 +296,7 @@ document.querySelector("#stats-refresh").addEventListener("click", () => void lo
 
 const signupForm = document.querySelector("#signup-form");
 const userLoginForm = document.querySelector("#user-login-form");
-const profileForm = document.querySelector("#profile-details-form");
+const profileForm = document.querySelector("#profile-details-form") ?? document.querySelector("#profile-form");
 const passwordUpdateForm = document.querySelector("#password-update-form");
 const accountMessage = document.querySelector("#account-message");
 
