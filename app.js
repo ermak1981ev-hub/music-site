@@ -982,6 +982,8 @@ supabase.auth.onAuthStateChange((event, session) => {
   }
 });
 updatePlaybackButtons();
+// Signal that the module loaded and its event handlers are ready.
+document.documentElement.dataset.appReady = "true";
 await refreshAuth();
 await loadTracks();
 recordVisit();
