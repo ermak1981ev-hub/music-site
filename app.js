@@ -131,7 +131,8 @@ function renderFavorites() {
   if (!favoritesList) return;
   const favoriteTracks = tracks.filter(track => favoriteIds.has(String(track.id)));
   document.querySelector("#favorites-count").textContent = `${favoriteTracks.length} ${favoriteTracks.length === 1 ? "песня" : favoriteTracks.length < 5 ? "песни" : "песен"}`;
-  document.querySelector("#favorites-entry-count").textContent = `${favoriteTracks.length} ${favoriteTracks.length === 1 ? "песня" : favoriteTracks.length < 5 ? "песни" : "песен"}`;
+  const favoritesEntryCount = document.querySelector("#favorites-entry-count");
+  if (favoritesEntryCount) favoritesEntryCount.textContent = `${favoriteTracks.length} ${favoriteTracks.length === 1 ? "песня" : favoriteTracks.length < 5 ? "песни" : "песен"}`;
   if (!favoriteTracks.length) {
     favoritesList.innerHTML = '<div class="empty-state"><span class="empty-icon">♡</span><h3>Пока ничего не добавлено</h3><p>Нажимай на сердечко возле песни в каталоге, и она появится здесь.</p><a href="#catalog">Перейти в каталог ↗</a></div>';
     return;
@@ -241,7 +242,7 @@ function applySession(session) {
   const accountAuthGrid = document.querySelector(".account-auth-grid");
   const signupForm = document.querySelector("#signup-form");
   const userLoginForm = document.querySelector("#user-login-form");
-  const profileForm = document.querySelector("#profile-details-form");
+  const profileForm = document.querySelector("#profile-details-form") ?? document.querySelector("#profile-form");
 const profileAvatarForm = document.querySelector("#profile-form");
   const accountEmail = document.querySelector("#account-email");
   const userLogoutButton = document.querySelector("#user-logout-button");
@@ -253,14 +254,15 @@ const profileAvatarForm = document.querySelector("#profile-form");
   signupForm.hidden = Boolean(user);
   userLoginForm.hidden = Boolean(user);
   document.querySelector("#password-reset-button").hidden = Boolean(user);
-  accountOverview.hidden = !user;
+  if (accountOverview) accountOverview.hidden = !user;
   profileAvatarForm.hidden = !user;
   profileForm.hidden = !user;
   userLogoutButton.hidden = !user;
   favoritesPanel.hidden = true;
   passwordUpdateForm.hidden = !user;
   if (user) {
-    profileForm.querySelector('[name="full_name"]').value = user.user_metadata?.full_name ?? "";
+    const profileNameInput = profileForm?.querySelector('[name="full_name"]');
+    if (profileNameInput) profileNameInput.value = user.user_metadata?.full_name ?? "";
     renderProfileAvatar(user.user_metadata?.avatar_url ?? "");
     accountEmail.value = user.email ?? "";
   }
@@ -419,7 +421,7 @@ document.querySelector("#profile-avatar-file")?.addEventListener("change", async
   }
 });
 
-profileForm.addEventListener("submit", async event => {
+profileForm?.addEventListener("submit", async event => {
   event.preventDefault();
   const fullName = String(new FormData(profileForm).get("full_name") ?? "").trim();
   accountMessage.textContent = "Сохраняю профиль…";
@@ -444,13 +446,13 @@ document.querySelector("#user-logout-button").addEventListener("click", async ()
   accountMessage.textContent = error ? "Не удалось выйти: " + error.message : "Вы вышли из аккаунта.";
 });
 
-document.querySelector("#open-favorites").addEventListener("click", () => {
+document.querySelector("#open-favorites")?.addEventListener("click", () => {
   document.querySelector("#account-overview").hidden = true;
   document.querySelector("#favorites-panel").hidden = false;
   document.querySelector("#account h2").textContent = "Избранные песни";
   document.querySelector("#favorites-panel").scrollIntoView({ behavior: "smooth", block: "start" });
 });
-document.querySelector("#back-to-account").addEventListener("click", () => {
+document.querySelector("#back-to-account")?.addEventListener("click", () => {
   document.querySelector("#favorites-panel").hidden = true;
   document.querySelector("#account-overview").hidden = false;
   document.querySelector("#account h2").textContent = "Мой личный кабинет";
