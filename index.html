@@ -48,7 +48,7 @@
     <section class="hero" id="home">
       <div class="hero-copy">
         <p class="hero-slogan">Музыка — это волна,<br>которая всегда с вами...</p>
-        <a class="primary-button" href="#catalog">Слушать музыку <span>▶</span></a>
+        <a class="primary-button" href="#listen">Слушать музыку <span>▶</span></a>
       </div>
       <div class="hero-art" aria-label="Виниловая пластинка и наушники">
         <img class="headphones-art" src="covers/hero-banner.svg?v=20261221-4" alt="Виниловая пластинка и большие наушники в неоновом свете">
@@ -56,9 +56,11 @@
       <div class="hero-bottom"><span>ТВОЯ МУЗЫКА. ТВОЁ НАСТРОЕНИЕ.</span><span>ПРОСТРАНСТВО ДЛЯ ЗВУКА <b>✳</b></span></div>
     </section>
 
+    <span id="listen" class="anchor-target" aria-hidden="true"></span>
     <section class="catalog section" id="catalog">
       <div class="section-heading">
-        <div class="catalog-title"><p class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</p><h2>Каталог треков</h2></div>
+        <div class="catalog-title"><p class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</p><h2 id="catalog-title">Каталог треков</h2></div>
+        <a id="catalog-view-link" class="secondary-button catalog-view-link" href="#catalog" hidden>Обложки</a>
         <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Поиск по названию или исполнителю..." aria-label="Поиск по каталогу"></label>
         <span class="track-count" id="track-count">0 треков</span>
       </div>
@@ -94,6 +96,6 @@
   <footer><a class="brand" href="#"><span class="brand-mark">♫</span> МУЗЫКАЛЬНАЯ ВОЛНА</a><span>ТВОЁ ПРОСТРАНСТВО. ТВОЙ ЗВУК.</span><span>© 2026</span></footer>
   <div class="player" id="player" hidden><div class="player-track"><div class="player-cover" id="player-cover" aria-hidden="true">♫</div><div><strong id="player-title">Название трека</strong><span id="player-artist">Исполнитель</span></div></div><div class="player-controls"><button id="play-toggle" aria-label="Пауза">Ⅱ</button><div class="progress-wrap"><span id="current-time">0:00</span><input id="progress" type="range" min="0" max="100" value="0" aria-label="Позиция воспроизведения"><span id="total-time">0:00</span></div><a id="player-download" class="player-download" href="#" download aria-label="Скачать текущую песню"><span aria-hidden="true">↓</span> Скачать</a></div><button class="close-player" id="close-player" aria-label="Закрыть плеер">×</button></div>
   <audio id="audio"></audio>
-  <script type="module" src="app.js?v=20261223-2"></script>
+  <script type="module" src="app.js?v=20261223-3"></script>
 </body>
 </html>
