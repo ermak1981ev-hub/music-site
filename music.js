@@ -112,7 +112,7 @@ export function getNextTrackIndex(items = [], currentIndex = -1, options = {}) {
 
 
 export function getVisualizerType(value) {
-  const allowed = ["bars", "wave", "circle", "orb"];
+  const allowed = ["bars", "wave", "circle", "orb", "liquid", "dancer-girl", "dancer-boy"];
   return allowed.includes(String(value)) ? String(value) : "orb";
 }
 
