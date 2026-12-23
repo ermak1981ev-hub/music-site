@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261223-3">
+  <link rel="stylesheet" href="styles.css?v=20261223-4">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -103,9 +103,10 @@
       <div class="visualizer-panel">
         <canvas id="audio-visualizer" aria-label="Аудиовизуализация"></canvas>
         <div class="visualizer-choices" role="group" aria-label="Вид визуализации">
-          <button type="button" data-visualizer="bars" class="is-active">Эквалайзер</button>
-          <button type="button" data-visualizer="wave">Волна</button>
-          <button type="button" data-visualizer="circle">Круг</button>
+          <button type="button" data-visualizer="orb" class="is-active">✺ 3D-шар</button>
+          <button type="button" data-visualizer="bars">▥ Эквалайзер</button>
+          <button type="button" data-visualizer="wave">〰 Волна</button>
+          <button type="button" data-visualizer="circle">◎ Круг</button>
         </div>
       </div>
       <div class="full-player-progress"><span id="full-current-time">0:00</span><input id="full-progress" type="range" min="0" max="100" value="0" aria-label="Позиция воспроизведения"><span id="full-total-time">0:00</span></div>
@@ -120,6 +121,6 @@
     </div>
   </section>
   <audio id="audio"></audio>
-  <script type="module" src="app.js?v=20261223-5"></script>
+  <script type="module" src="app.js?v=20261223-6"></script>
 </body>
 </html>
