@@ -88,8 +88,8 @@ test("visualizer mode accepts supported effects and falls back to the 3D orb", a
   assert.equal(getVisualizerType("orb"), "orb");
   assert.equal(getVisualizerType("wave"), "wave");
   assert.equal(getVisualizerType("liquid"), "liquid");
-  assert.equal(getVisualizerType("dancer-girl"), "dancer-girl");
-  assert.equal(getVisualizerType("dancer-boy"), "dancer-boy");
+  assert.equal(getVisualizerType("dancer-girl"), "orb");
+  assert.equal(getVisualizerType("dancer-boy"), "orb");
   assert.equal(getVisualizerType("unknown"), "orb");
 });
 
