@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName } from "./music.js?v=20261222-1";
+import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const audio = document.querySelector("#audio");
@@ -21,9 +22,68 @@ const loginForm = document.querySelector("#login-form");
 const logoutButton = document.querySelector("#logout-button");
 const authStatus = document.querySelector("#auth-status");
 const adminMessage = document.querySelector("#admin-message");
+const statsNavLink = document.querySelector("#stats-nav-link");
+const statsSection = document.querySelector("#stats");
+const statsMessage = document.querySelector("#stats-message");
 let tracks = [];
 let activeId = null;
 let isAdmin = false;
+const visitorId = getVisitorId();
+
+function getVisitorId() {
+  try {
+    const saved = localStorage.getItem("music-site-visitor-id");
+    if (saved) return saved;
+    const created = crypto.randomUUID();
+    localStorage.setItem("music-site-visitor-id", created);
+    return created;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+
+async function logAnalyticsEvent(eventType, track = null) {
+  try {
+    await supabase.from("site_events").insert({
+      event_type: eventType,
+      visitor_id: visitorId,
+      track_id: track?.id == null ? null : String(track.id),
+      track_title: track?.title == null ? null : String(track.title).slice(0, 120),
+      page_path: location.pathname.slice(0, 255)
+    });
+  } catch {
+    // Analytics must never interrupt listening if tracking is unavailable.
+  }
+}
+
+function recordVisit() {
+  try {
+    if (sessionStorage.getItem("music-site-visit-recorded")) return;
+    sessionStorage.setItem("music-site-visit-recorded", "1");
+  } catch {
+    // Continue without session-based de-duplication if storage is blocked.
+  }
+  void logAnalyticsEvent("page_view");
+}
+
+function renderAnalytics(summary) {
+  document.querySelector("#stats-visits").textContent = summary.visits.toLocaleString("ru-RU");
+  document.querySelector("#stats-unique").textContent = summary.uniqueVisitors.toLocaleString("ru-RU");
+  document.querySelector("#stats-plays").textContent = summary.plays.toLocaleString("ru-RU");
+  document.querySelector("#stats-downloads").textContent = summary.downloads.toLocaleString("ru-RU");
+
+  const maxValue = Math.max(1, ...summary.daily.flatMap(day => [day.visits, day.plays, day.downloads]));
+  document.querySelector("#stats-daily").innerHTML = summary.daily.map(day => {
+    const label = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(day.date + "T00:00:00Z"));
+    const bar = (name, value) => '<span class="stats-bar-row"><span>' + name + ': <b>' + value + '</b></span><i><em style="width:' + (value / maxValue * 100) + '%"></em></i></span>';
+    return '<div class="stats-day"><strong>' + label + '</strong><div>' + bar("Визиты", day.visits) + bar("Слушали", day.plays) + bar("Скачали", day.downloads) + '</div></div>';
+  }).join("");
+
+  const rows = summary.topTracks.slice(0, 10);
+  document.querySelector("#stats-track-rows").innerHTML = rows.length
+    ? rows.map(track => '<tr><td>' + escapeHtml(track.title) + '</td><td>' + track.plays + '</td><td>' + track.downloads + '</td></tr>').join("")
+    : '<tr><td colspan="3">Пока нет прослушиваний и скачиваний.</td></tr>';
+}
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -70,8 +130,29 @@ function applySession(session) {
   logoutButton.hidden = !isAdmin;
   fileInput.disabled = !isAdmin;
   document.querySelector(".dropzone").classList.toggle("admin-disabled", !isAdmin);
+  statsNavLink.hidden = !isAdmin;
+  statsSection.hidden = !isAdmin;
   render();
+  if (isAdmin) void loadAnalytics();
 }
+
+async function loadAnalytics() {
+  if (!isAdmin) return;
+  statsMessage.textContent = "Загружаю статистику…";
+  const { data, error } = await supabase.from("site_events")
+    .select("event_type, visitor_id, track_id, track_title, created_at")
+    .order("created_at", { ascending: false })
+    .limit(10000);
+  if (error) {
+    statsMessage.textContent = "Не удалось загрузить статистику. Проверь настройку Supabase: " + error.message;
+    return;
+  }
+  renderAnalytics(summarizeAnalytics(data));
+  statsMessage.textContent = data.length === 10000 ? "Показаны последние 10 000 событий." : "Данные обновлены.";
+}
+
+document.querySelector("#stats-refresh").addEventListener("click", () => void loadAnalytics());
+
 async function refreshAuth() {
   const { data: { session } } = await supabase.auth.getSession();
   applySession(session);
@@ -92,7 +173,12 @@ logoutButton.addEventListener("click", async () => {
   adminMessage.textContent = "Вы вышли из панели управления.";
 });
 async function playTrack(track) {
-  if (activeId === track.id) { audio.paused ? audio.play() : audio.pause(); return; }
+  if (activeId === track.id) {
+    if (audio.paused) { audio.play(); void logAnalyticsEvent("play", track); }
+    else audio.pause();
+    return;
+  }
+  void logAnalyticsEvent("play", track);
   activeId = track.id; audio.src = track.url;
   playerTitle.textContent = track.title; playerArtist.textContent = track.artist;
   playerDownload.href = publicDownloadUrl(track);
@@ -105,6 +191,11 @@ async function playTrack(track) {
   audio.play().catch(() => { playerTitle.textContent = "Не удалось воспроизвести файл"; });
   render();
 }
+playerDownload.addEventListener("click", () => {
+  const track = tracks.find(item => item.id === activeId);
+  if (track) void logAnalyticsEvent("download", track);
+});
+
 fileInput.addEventListener("change", async event => {
   const files = Array.from(event.target.files ?? []);
   if (!files.length) return;
@@ -256,3 +347,4 @@ document.querySelector("#close-player").addEventListener("click", () => { audio.
 supabase.auth.onAuthStateChange((_event, session) => { applySession(session); });
 await refreshAuth();
 await loadTracks();
+recordVisit();
