@@ -131,6 +131,7 @@ function renderFavorites() {
   if (!favoritesList) return;
   const favoriteTracks = tracks.filter(track => favoriteIds.has(String(track.id)));
   document.querySelector("#favorites-count").textContent = `${favoriteTracks.length} ${favoriteTracks.length === 1 ? "песня" : favoriteTracks.length < 5 ? "песни" : "песен"}`;
+  document.querySelector("#favorites-entry-count").textContent = `${favoriteTracks.length} ${favoriteTracks.length === 1 ? "песня" : favoriteTracks.length < 5 ? "песни" : "песен"}`;
   if (!favoriteTracks.length) {
     favoritesList.innerHTML = '<div class="empty-state"><span class="empty-icon">♡</span><h3>Пока ничего не добавлено</h3><p>Нажимай на сердечко возле песни в каталоге, и она появится здесь.</p><a href="#catalog">Перейти в каталог ↗</a></div>';
     return;
@@ -217,19 +218,23 @@ function applySession(session) {
   const accountAuthGrid = document.querySelector(".account-auth-grid");
   const signupForm = document.querySelector("#signup-form");
   const userLoginForm = document.querySelector("#user-login-form");
-  const profileForm = document.querySelector("#profile-form");
+  const profileForm = document.querySelector("#profile-details-form");
+const profileAvatarForm = document.querySelector("#profile-form");
   const accountEmail = document.querySelector("#account-email");
   const userLogoutButton = document.querySelector("#user-logout-button");
   const favoritesPanel = document.querySelector("#favorites-panel");
+  const accountOverview = document.querySelector("#account-overview");
   accountStatus.textContent = user ? (user.app_metadata?.role === "admin" ? "Администратор" : "Вы вошли") : "Гость";
   document.querySelector("#account h2").textContent = user ? "Мой личный кабинет" : "Личный кабинет";
   accountAuthGrid.hidden = Boolean(user);
   signupForm.hidden = Boolean(user);
   userLoginForm.hidden = Boolean(user);
   document.querySelector("#password-reset-button").hidden = Boolean(user);
+  accountOverview.hidden = !user;
+  profileAvatarForm.hidden = !user;
   profileForm.hidden = !user;
   userLogoutButton.hidden = !user;
-  favoritesPanel.hidden = !user;
+  favoritesPanel.hidden = true;
   passwordUpdateForm.hidden = !user;
   if (user) {
     profileForm.querySelector('[name="full_name"]').value = user.user_metadata?.full_name ?? "";
@@ -414,6 +419,19 @@ passwordUpdateForm.addEventListener("submit", async event => {
 document.querySelector("#user-logout-button").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
   accountMessage.textContent = error ? "Не удалось выйти: " + error.message : "Вы вышли из аккаунта.";
+});
+
+document.querySelector("#open-favorites").addEventListener("click", () => {
+  document.querySelector("#account-overview").hidden = true;
+  document.querySelector("#favorites-panel").hidden = false;
+  document.querySelector("#account h2").textContent = "Избранные песни";
+  document.querySelector("#favorites-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+document.querySelector("#back-to-account").addEventListener("click", () => {
+  document.querySelector("#favorites-panel").hidden = true;
+  document.querySelector("#account-overview").hidden = false;
+  document.querySelector("#account h2").textContent = "Мой личный кабинет";
+  document.querySelector("#account").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
 document.querySelector("#favorites-list").addEventListener("click", async event => {
