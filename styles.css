@@ -2106,3 +2106,52 @@ html:not(.account-page) #account {
   .favorite-toggle,.favorite-toggle .favorite-heart { transition:none; }
   .favorite-toggle.is-favorite .favorite-heart { animation:none; }
 }
+
+/* Fuller, dimensional metallic heart for favorites */
+.favorite-toggle .favorite-heart {
+  position:relative;
+  display:inline-block;
+  font-family:Arial,sans-serif;
+  font-size:25px;
+  font-weight:900;
+  line-height:1;
+  letter-spacing:-2px;
+  transform:translateY(-1px) scaleX(1.16) scaleY(1.06);
+  transform-origin:center;
+  -webkit-text-stroke:.35px currentColor;
+  text-shadow:
+    0 1px 0 #ffffff70,
+    0 2px 1px #7a173d,
+    0 4px 3px #260b1b,
+    0 0 8px #ff8eb866;
+  transition:transform .22s ease,filter .22s ease;
+}
+.favorite-toggle.is-favorite .favorite-heart {
+  color:#fff0f5;
+  background:linear-gradient(155deg,#fff8fc 0%,#ffd6e6 19%,#ff8fb9 38%,#e94383 62%,#a91e59 82%,#f7a8c8 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  -webkit-text-stroke:.55px #ffd5e5;
+  filter:drop-shadow(0 1px 0 #fff7) drop-shadow(0 3px 2px #6e123b) drop-shadow(0 5px 4px #170817);
+}
+.favorite-toggle.is-favorite .favorite-heart::after {
+  content:"";
+  position:absolute;
+  left:19%;
+  top:14%;
+  width:28%;
+  height:15%;
+  border-radius:50%;
+  background:linear-gradient(90deg,#ffffff00,#ffffffd9,#ffffff20);
+  filter:blur(.35px);
+  transform:rotate(-35deg);
+  pointer-events:none;
+}
+.favorite-toggle:hover .favorite-heart {
+  transform:translateY(-1px) scaleX(1.2) scaleY(1.1);
+}
+@media(prefers-reduced-motion:reduce) {
+  .favorite-toggle .favorite-heart { transition:none; }
+}
+
