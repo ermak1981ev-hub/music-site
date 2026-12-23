@@ -9,6 +9,32 @@ export function filterTracks(items, query) {
   );
 }
 
+
+export function getCatalogArtists(items = []) {
+  return [...new Set(items
+    .map(track => String(track?.artist ?? "").trim())
+    .filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "ru", { sensitivity: "base", numeric: true }));
+}
+
+export function getCatalogTracks(items = [], options = {}) {
+  const artist = String(options.artist ?? "").trim().toLocaleLowerCase();
+  const filtered = filterTracks(items, options.query).filter(track =>
+    !artist || String(track.artist ?? "").trim().toLocaleLowerCase() === artist
+  );
+  const sort = String(options.sort ?? "recent");
+  if (sort === "recent") return filtered;
+  const result = [...filtered];
+  const compareText = (a, b) => String(a ?? "").localeCompare(String(b ?? ""), "ru", {
+    sensitivity: "base",
+    numeric: true
+  });
+  if (sort === "title-asc") result.sort((a, b) => compareText(a.title, b.title));
+  else if (sort === "title-desc") result.sort((a, b) => compareText(b.title, a.title));
+  else if (sort === "artist-asc") result.sort((a, b) => compareText(a.artist, b.artist) || compareText(a.title, b.title));
+  return result;
+}
+
 export function formatDuration(seconds) {
   const safeSeconds = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
   const minutes = Math.floor(safeSeconds / 60);
