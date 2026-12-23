@@ -372,7 +372,8 @@ loginForm.addEventListener("submit", async event => {
   adminMessage.textContent = "Выполняется вход…";
   const { error } = await supabase.auth.signInWithPassword({ email: data.get("email"), password: data.get("password") });
   if (error) { adminMessage.textContent = "Ошибка входа: " + error.message; return; }
-  await refreshAuth();
+  document.documentElement.dataset.appReady = "true";
+await refreshAuth();
   await loadTracks();
   adminMessage.textContent = isAdmin ? "Вход выполнен." : "У этой учётной записи нет прав администратора.";
 });
