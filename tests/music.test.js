@@ -89,3 +89,15 @@ test("publishes catalog click fixes under a fresh app module URL", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /app\.js\?v=20261223-28/);
 });
+
+
+test("adds animated cosmic ambience and a larger cover to the full player", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(html, /class="player-ambience" aria-hidden="true"/);
+  assert.match(html, /class="music-float music-float--one"/);
+  assert.match(css, /\.player-ambience/);
+  assert.match(css, /@keyframes playerNoteFloat/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.match(css, /\.now-playing-art\s*\{[^}]*width:\s*min\(320px,\s*62vw\)/s);
+});
