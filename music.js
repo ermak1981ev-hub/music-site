@@ -109,3 +109,9 @@ export function getNextTrackIndex(items = [], currentIndex = -1, options = {}) {
   if (nextIndex < items.length) return nextIndex;
   return repeatMode === "all" ? 0 : -1;
 }
+
+
+export function getVisualizerType(value) {
+  const allowed = ["bars", "wave", "circle", "orb"];
+  return allowed.includes(String(value)) ? String(value) : "orb";
+}
