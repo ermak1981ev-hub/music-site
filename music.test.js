@@ -106,3 +106,10 @@ test("3D orb palette defaults to deep navy and turquoise", async () => {
   });
   assert.deepEqual(getOrbPalette("unknown"), getOrbPalette());
 });
+
+
+test("favorite track IDs are normalized and ignore missing values", async () => {
+  const { getFavoriteTrackIds } = await import("./music.js");
+  assert.deepEqual(getFavoriteTrackIds([{ track_id: 12 }, { track_id: "song-2" }, { track_id: null }, {}]), new Set(["12", "song-2"]));
+  assert.deepEqual(getFavoriteTrackIds(null), new Set());
+});
