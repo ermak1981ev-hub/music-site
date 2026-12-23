@@ -89,3 +89,8 @@ export function getDownloadFileName(track = {}) {
     .replace(/[. ]+$/g, "");
   return `${safeName || "song"}${extension}`;
 }
+
+
+export function getCatalogView(hash = "") {
+  return String(hash) === "#listen" ? "list" : "covers";
+}
