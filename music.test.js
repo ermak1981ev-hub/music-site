@@ -64,3 +64,20 @@ test("catalog view follows the selected hash route", async () => {
   assert.equal(getCatalogView("#catalog"), "covers");
   assert.equal(getCatalogView(""), "covers");
 });
+
+
+test("next track respects repeat modes", async () => {
+  const { getNextTrackIndex } = await import("./music.js");
+  const items = [{id:1},{id:2},{id:3}];
+  assert.equal(getNextTrackIndex(items, 0, { repeatMode: "off" }), 1);
+  assert.equal(getNextTrackIndex(items, 2, { repeatMode: "off" }), -1);
+  assert.equal(getNextTrackIndex(items, 2, { repeatMode: "all" }), 0);
+  assert.equal(getNextTrackIndex(items, 1, { repeatMode: "one" }), 1);
+});
+
+test("shuffle chooses a different track when possible", async () => {
+  const { getNextTrackIndex } = await import("./music.js");
+  const items = [{id:1},{id:2},{id:3}];
+  assert.equal(getNextTrackIndex(items, 1, { shuffle: true, randomValue: 0 }), 0);
+  assert.equal(getNextTrackIndex([{id:1}], 0, { shuffle: true }), 0);
+});
