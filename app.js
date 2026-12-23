@@ -190,11 +190,31 @@ function render() {
   list.querySelectorAll(".track-cover-image").forEach(img => img.addEventListener("error", () => img.remove(), { once: true }));
   renderFavorites();
 }
+function showTrackLoadError(error) {
+  const message = error?.message ?? String(error);
+  console.error("Не удалось загрузить каталог Supabase:", error);
+  document.querySelector("#track-count").textContent = "Ошибка загрузки";
+  list.innerHTML = '<div class="empty-state"><span class="empty-icon">!</span><h3>Не удалось загрузить каталог</h3><p class="track-load-error"></p><p>Обнови страницу позже. Песни в базе данных не удалены.</p></div>';
+  list.querySelector(".track-load-error").textContent = message;
+  if (adminMessage) adminMessage.textContent = "Не удалось загрузить библиотеку: " + message;
+}
+
 async function loadTracks() {
-  const { data, error } = await supabase.from("music_tracks").select("*").order("created_at", { ascending: false });
-  if (error) { adminMessage.textContent = "Не удалось загрузить библиотеку: " + error.message; return; }
-  tracks = data.map(row => ({ ...row, url: publicUrl(row.storage_path) }));
-  render();
+  try {
+    const { data, error } = await supabase.from("music_tracks").select("*").order("created_at", { ascending: false });
+    if (error) {
+      showTrackLoadError(error);
+      return;
+    }
+    if (!Array.isArray(data)) {
+      showTrackLoadError(new Error("Supabase вернул неожиданный ответ вместо списка композиций."));
+      return;
+    }
+    tracks = data.map(row => ({ ...row, url: publicUrl(row.storage_path) }));
+    render();
+  } catch (error) {
+    showTrackLoadError(error);
+  }
 }
 async function loadFavorites(userId) {
   const { data, error } = await supabase.from("favorite_tracks").select("track_id").eq("user_id", userId);
