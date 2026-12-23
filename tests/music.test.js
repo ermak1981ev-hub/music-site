@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getCatalogArtists, getCatalogTracks } from "../music.js";
+import { getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getCatalogArtists, getCatalogTracks, getCatalogPlayId } from "../music.js";
 
 test("accepts an M4A file when Android provides no MIME type", () => {
   assert.deepEqual(
@@ -63,4 +63,17 @@ test("filters by artist and search text, then sorts titles alphabetically", () =
 test("keeps the newest-first source order for the default recent sort", () => {
   const tracks = [{ title: "Старый" }, { title: "Новый" }];
   assert.deepEqual(getCatalogTracks(tracks).map(track => track.title), ["Старый", "Новый"]);
+});
+
+
+test("resolves a track click from anywhere inside its cover", () => {
+  const cover = { dataset: { play: "track-42" } };
+  const target = { closest: selector => selector === "[data-play]" ? cover : null };
+  assert.equal(getCatalogPlayId(target), "track-42");
+});
+
+test("keeps the explicit play button working inside a cover", () => {
+  const playButton = { dataset: { play: "track-7" } };
+  const target = { closest: selector => selector === "[data-play]" ? playButton : null };
+  assert.equal(getCatalogPlayId(target), "track-7");
 });
