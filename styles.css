@@ -1837,3 +1837,22 @@ body.player-open{overflow:hidden}
   letter-spacing: .2em;
   opacity: .72;
 }
+
+
+/* Analytics lives inside the administrator area, not in visitor navigation. */
+.admin-stats { max-width: 1200px; margin: 16px auto 0; padding: 0 24px; }
+.admin-stats[hidden] { display: none !important; }
+.admin-stats > summary {
+  display: inline-flex; align-items: center; gap: 10px; padding: 12px 17px;
+  border: 1px solid #6689c477; border-radius: 12px; color: #c9e8f2;
+  background: linear-gradient(145deg,#10254a,#08152e); cursor: pointer;
+  font-size: 14px; font-weight: 650; list-style: none;
+}
+.admin-stats > summary::-webkit-details-marker { display:none; }
+.admin-stats > summary:after { content: "⌄"; color: #45f3e5; font-size: 18px; }
+.admin-stats[open] > summary:after { content: "⌃"; }
+.admin-stats .stats-section { padding: 22px 0 12px; }
+@media(max-width:700px) { .admin-stats { padding: 0 16px; } }
+
+.visualizer-choices button[data-visualizer="liquid"],
+.visualizer-choices button[data-visualizer^="dancer"] { border-color:#3edbd566; }
