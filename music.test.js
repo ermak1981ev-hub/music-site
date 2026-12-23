@@ -87,6 +87,9 @@ test("visualizer mode accepts supported effects and falls back to the 3D orb", a
   const { getVisualizerType } = await import("./music.js");
   assert.equal(getVisualizerType("orb"), "orb");
   assert.equal(getVisualizerType("wave"), "wave");
+  assert.equal(getVisualizerType("liquid"), "liquid");
+  assert.equal(getVisualizerType("dancer-girl"), "dancer-girl");
+  assert.equal(getVisualizerType("dancer-boy"), "dancer-boy");
   assert.equal(getVisualizerType("unknown"), "orb");
 });
 
