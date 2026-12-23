@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType } from "./music.js?v=20261223-4";
+import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette } from "./music.js?v=20261223-5";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -259,72 +259,130 @@ function startVisualizer() {
     const time = performance.now() / 1000;
     ctx.clearRect(0, 0, width, height);
     if (visualizerType === "orb") {
+      const palette = getOrbPalette();
       const cx = width / 2, cy = height / 2;
-      const radius = Math.min(width * .22, height * .34) * (1 + energy * .12);
-      const glow = ctx.createRadialGradient(cx, cy, radius * .12, cx, cy, radius * 2.25);
-      glow.addColorStop(0, "#36eaff55");
-      glow.addColorStop(.48, "#7c4dff20");
-      glow.addColorStop(1, "#07152b00");
+      const baseRadius = Math.min(width * .19, height * .31);
+      const radius = baseRadius * (1 + energy * .2);
+      const glow = ctx.createRadialGradient(cx, cy, radius * .15, cx, cy, radius * 2.8);
+      glow.addColorStop(0, palette.glow + "55");
+      glow.addColorStop(.42, palette.teal + "24");
+      glow.addColorStop(1, "#06142600");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
-      for (let ring = 0; ring < 3; ring++) {
+
+      // Wide, slowly rotating electromagnetic rings.
+      for (let ring = 0; ring < 4; ring++) {
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(time * (ring % 2 ? -.18 : .13) + ring * 1.1);
-        ctx.strokeStyle = ["#39eaff88", "#a879ff77", "#ff62d866"][ring];
-        ctx.lineWidth = ring === 0 ? 1.8 : 1;
+        ctx.rotate(time * (ring % 2 ? -.22 : .16) + ring * .72);
         ctx.beginPath();
-        ctx.ellipse(0, 0, radius * (1.45 + ring * .28), radius * (.48 + ring * .09), 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, radius * (1.5 + ring * .2), radius * (.48 + ring * .055), 0, 0, Math.PI * 2);
+        ctx.strokeStyle = [palette.cyan + "aa", palette.teal + "88", palette.mint + "66", "#1686b866"][ring];
+        ctx.lineWidth = ring === 0 ? 2 : 1;
+        ctx.shadowColor = palette.cyan;
+        ctx.shadowBlur = 12 + energy * 18;
         ctx.stroke();
         ctx.restore();
       }
-      const sphere = ctx.createRadialGradient(cx - radius * .38, cy - radius * .48, radius * .05, cx, cy, radius * 1.12);
-      sphere.addColorStop(0, "#eaffff");
-      sphere.addColorStop(.18, "#68f3ff");
-      sphere.addColorStop(.48, "#398bff");
-      sphere.addColorStop(.78, "#6136c8");
-      sphere.addColorStop(1, "#170d43");
-      ctx.shadowColor = "#40dfff";
-      ctx.shadowBlur = 28 + energy * 35;
+
+      // Radial frequency meter: each point jumps according to its own audio band.
+      for (let i = 0; i < 112; i++) {
+        const angle = i / 112 * Math.PI * 2 + time * .12;
+        const band = data[Math.floor(i / 112 * data.length)] / 255;
+        const heightBar = 5 + band * (13 + Math.min(width, height) * .085);
+        const inner = radius * 1.23;
+        const outer = inner + heightBar;
+        const x1 = cx + Math.cos(angle) * inner;
+        const y1 = cy + Math.sin(angle) * inner;
+        const x2 = cx + Math.cos(angle) * outer;
+        const y2 = cy + Math.sin(angle) * outer;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = i % 5 === 0 ? palette.mint : palette.cyan;
+        ctx.globalAlpha = .48 + band * .52;
+        ctx.lineWidth = i % 4 === 0 ? 2.5 : 1.4;
+        ctx.shadowColor = palette.cyan;
+        ctx.shadowBlur = 7 + band * 12;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+
+      // Volumetric sphere with dark ocean core and turquoise highlights.
+      const sphere = ctx.createRadialGradient(cx - radius * .4, cy - radius * .48, radius * .04, cx, cy, radius * 1.14);
+      sphere.addColorStop(0, palette.mint);
+      sphere.addColorStop(.12, palette.cyan);
+      sphere.addColorStop(.34, palette.teal);
+      sphere.addColorStop(.7, palette.deep);
+      sphere.addColorStop(1, palette.background);
+      ctx.shadowColor = palette.glow;
+      ctx.shadowBlur = 34 + energy * 48;
       ctx.fillStyle = sphere;
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowBlur = 0;
+
+      // Curved luminous bands create the illusion of a rotating 3D surface.
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, radius * .99, 0, Math.PI * 2);
       ctx.clip();
-      for (let band = -2; band <= 2; band++) {
-        const y = cy + band * radius * .31;
+      for (let band = -4; band <= 4; band++) {
+        const offset = band * radius * .2;
+        const widthAtBand = radius * Math.sqrt(Math.max(.08, 1 - (offset / radius) ** 2));
         ctx.beginPath();
-        ctx.ellipse(cx, y, radius * Math.sqrt(Math.max(.12, 1 - (band * .29) ** 2)), radius * (.12 + energy * .08), time * .45 + band, 0, Math.PI * 2);
-        ctx.strokeStyle = band % 2 ? "#d7a7ff66" : "#c4ffff99";
-        ctx.lineWidth = 1.2;
+        ctx.ellipse(cx + Math.sin(time * .55 + band) * radius * .08, cy + offset, widthAtBand, radius * (.035 + energy * .035), time * .35 + band * .18, 0, Math.PI * 2);
+        ctx.strokeStyle = band % 2 ? palette.mint + "88" : palette.cyan + "bb";
+        ctx.lineWidth = band === 0 ? 2.1 : 1.1;
+        ctx.shadowColor = palette.cyan;
+        ctx.shadowBlur = 8;
         ctx.stroke();
       }
+      // A moving specular highlight adds a glass-like finish.
+      const shine = ctx.createRadialGradient(cx - radius * .42, cy - radius * .48, 1, cx - radius * .32, cy - radius * .4, radius * .65);
+      shine.addColorStop(0, "#ffffff88");
+      shine.addColorStop(.28, palette.mint + "35");
+      shine.addColorStop(1, "#ffffff00");
+      ctx.fillStyle = shine;
+      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
       ctx.restore();
-      for (let i = 0; i < 34; i++) {
-        const angle = time * (.25 + (i % 5) * .035) + i * 2.399;
-        const distance = radius * (1.55 + (i % 7) * .12 + energy * .35);
-        const x = cx + Math.cos(angle) * distance;
-        const y = cy + Math.sin(angle) * distance * .52;
-        const pulse = 1.2 + (data[i % data.length] / 255) * 2.8;
+
+      // Orbiting particles form a second, independent audio level display.
+      for (let i = 0; i < 56; i++) {
+        const bandIndex = (i * 7) % data.length;
+        const band = data[bandIndex] / 255;
+        const orbit = radius * (1.62 + (i % 6) * .11 + band * .22);
+        const angle = time * (.18 + (i % 7) * .025) + i * 2.399;
+        const x = cx + Math.cos(angle) * orbit;
+        const y = cy + Math.sin(angle) * orbit * .58;
+        const particleSize = 1.1 + band * 3.8;
         ctx.beginPath();
-        ctx.arc(x, y, pulse, 0, Math.PI * 2);
-        ctx.fillStyle = i % 3 ? "#67eaffcc" : "#d99bff";
-        ctx.shadowColor = ctx.fillStyle;
-        ctx.shadowBlur = 9;
+        ctx.arc(x, y, particleSize, 0, Math.PI * 2);
+        ctx.fillStyle = i % 4 === 0 ? palette.mint : palette.cyan;
+        ctx.globalAlpha = .38 + band * .62;
+        ctx.shadowColor = palette.cyan;
+        ctx.shadowBlur = 8 + band * 12;
         ctx.fill();
-        ctx.shadowBlur = 0;
       }
-      const pulseRadius = radius * (1.7 + energy * .8 + Math.sin(time * 2) * .04);
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, pulseRadius, pulseRadius * .55, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = "#55eaff55";
-      ctx.lineWidth = 1 + energy * 2;
-      ctx.stroke();
-    } else if (visualizerType === "wave") {
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+
+      // Concentric shockwaves expand with the low-frequency energy.
+      const bass = data.slice(0, Math.max(4, Math.floor(data.length * .18))).reduce((sum, value) => sum + value, 0) / (255 * Math.max(4, Math.floor(data.length * .18)));
+      for (let wave = 0; wave < 3; wave++) {
+        const phase = (time * (.32 + bass * .22) + wave / 3) % 1;
+        const waveRadius = radius * (1.55 + phase * (1.25 + bass * .7));
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, waveRadius, waveRadius * .55, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = palette.cyan;
+        ctx.globalAlpha = (1 - phase) * (.18 + bass * .38);
+        ctx.lineWidth = 1 + bass * 2;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }    } else if (visualizerType === "wave") {
       const gradient = ctx.createLinearGradient(0, 0, width, 0);
       gradient.addColorStop(0, "#28e5ef");
       gradient.addColorStop(.5, "#9478ff");
