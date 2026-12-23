@@ -113,3 +113,12 @@ test("favorite track IDs are normalized and ignore missing values", async () => 
   assert.deepEqual(getFavoriteTrackIds([{ track_id: 12 }, { track_id: "song-2" }, { track_id: null }, {}]), new Set(["12", "song-2"]));
   assert.deepEqual(getFavoriteTrackIds(null), new Set());
 });
+
+
+test("repeat button cycles through off, all, one and back to off", async () => {
+  const { getNextRepeatMode } = await import("./music.js");
+  assert.equal(getNextRepeatMode("off"), "all");
+  assert.equal(getNextRepeatMode("all"), "one");
+  assert.equal(getNextRepeatMode("one"), "off");
+  assert.equal(getNextRepeatMode("unknown"), "all");
+});
