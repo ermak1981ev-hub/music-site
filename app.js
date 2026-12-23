@@ -1,11 +1,14 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName } from "./music.js?v=20261222-1";
+import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView } from "./music.js?v=20261222-1";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const audio = document.querySelector("#audio");
 const list = document.querySelector("#track-list");
+const catalog = document.querySelector("#catalog");
+const catalogTitle = document.querySelector("#catalog-title");
+const catalogViewLink = document.querySelector("#catalog-view-link");
 const search = document.querySelector("#search");
 const fileInput = document.querySelector("#audio-files");
 const uploadMessage = document.querySelector("#upload-message");
@@ -84,6 +87,16 @@ function renderAnalytics(summary) {
     ? rows.map(track => '<tr><td>' + escapeHtml(track.title) + '</td><td>' + track.plays + '</td><td>' + track.downloads + '</td></tr>').join("")
     : '<tr><td colspan="3">Пока нет прослушиваний и скачиваний.</td></tr>';
 }
+
+function updateCatalogView() {
+  const view = getCatalogView(location.hash);
+  catalog.classList.toggle("compact-view", view === "list");
+  catalogTitle.textContent = view === "list" ? "Список композиций" : "Каталог треков";
+  catalogViewLink.hidden = view !== "list";
+}
+
+window.addEventListener("hashchange", updateCatalogView);
+updateCatalogView();
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
