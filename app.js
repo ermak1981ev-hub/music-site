@@ -214,6 +214,7 @@ function applySession(session) {
     if (currentUserId) void loadFavorites(currentUserId);
   }
   const accountStatus = document.querySelector("#account-status");
+  const accountAuthGrid = document.querySelector(".account-auth-grid");
   const signupForm = document.querySelector("#signup-form");
   const userLoginForm = document.querySelector("#user-login-form");
   const profileForm = document.querySelector("#profile-form");
@@ -222,6 +223,7 @@ function applySession(session) {
   const favoritesPanel = document.querySelector("#favorites-panel");
   accountStatus.textContent = user ? (user.app_metadata?.role === "admin" ? "Администратор" : "Вы вошли") : "Гость";
   document.querySelector("#account h2").textContent = user ? "Мой личный кабинет" : "Личный кабинет";
+  accountAuthGrid.hidden = Boolean(user);
   signupForm.hidden = Boolean(user);
   userLoginForm.hidden = Boolean(user);
   document.querySelector("#password-reset-button").hidden = Boolean(user);
@@ -320,7 +322,12 @@ userLoginForm.addEventListener("submit", async event => {
     accountMessage.textContent = "Вход выполнен. Открываю личный кабинет.";
     userLoginForm.reset();
     location.hash = "#account";
-    requestAnimationFrame(() => document.querySelector("#account").scrollIntoView({ behavior: "smooth", block: "start" }));
+    const accountSection = document.querySelector("#account");
+    accountSection.classList.add("account-just-opened");
+    window.setTimeout(() => {
+      accountSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      accountSection.querySelector("#profile-form")?.focus({ preventScroll: true });
+    }, 120);
   } catch (error) {
     accountMessage.textContent = "Ошибка входа: " + (error?.message ?? String(error));
   } finally {
@@ -427,7 +434,7 @@ logoutButton.addEventListener("click", async () => {
 function updateFullFavoriteButton() {
   if (!fullFavoriteToggle) return;
   const isFavorite = activeId != null && favoriteIds.has(String(activeId));
-  fullFavoriteToggle.textContent = isFavorite ? "♥" : "♡";
+  fullFavoriteToggle.textContent = isFavorite ? "♥ В избранном" : "♡ В избранное";
   fullFavoriteToggle.classList.toggle("is-favorite", isFavorite);
   fullFavoriteToggle.setAttribute("aria-pressed", String(isFavorite));
   fullFavoriteToggle.setAttribute("aria-label", isFavorite ? "Убрать из избранного" : "Добавить в избранное");
