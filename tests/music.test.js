@@ -101,3 +101,14 @@ test("adds animated cosmic ambience and a larger cover to the full player", asyn
   assert.match(css, /prefers-reduced-motion: reduce/);
   assert.match(css, /\.now-playing-art\s*\{[^}]*width:\s*min\(320px,\s*62vw\)/s);
 });
+
+
+test("keeps the cosmic player effects visible above legacy responsive styles", async () => {
+  const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  const visibilityFix = css.slice(css.lastIndexOf("/* High-visibility cosmic player overrides */"));
+  assert.match(visibilityFix, /\.now-playing-art\s*\{[^}]*width:\s*min\(360px,\s*72vw\)\s*!important/s);
+  assert.match(visibilityFix, /\.music-float\s*\{[^}]*opacity:\s*\.9\s*!important/s);
+  assert.match(visibilityFix, /\.player-ambience\s*\{[^}]*z-index:\s*0/s);
+  assert.match(visibilityFix, /text-shadow:[^;]*0 0 36px/s);
+  assert.match(visibilityFix, /@media\s*\(max-width:\s*700px\)[\s\S]*?\.now-playing-art\s*\{[^}]*width:\s*min\(250px,\s*62vw\)\s*!important/s);
+});
