@@ -554,6 +554,7 @@ function openFullPlayer() {
   const track = tracks.find(item => item.id === activeId);
   if (!track) return;
   updateNowPlaying(track);
+  nowPlaying.dataset.visualizer = visualizerType;
   nowPlaying.hidden = false;
   document.body.classList.add("player-open");
   startVisualizer();
@@ -1026,6 +1027,7 @@ fullFavoriteToggle.addEventListener("click", () => {
 });
 document.querySelectorAll("[data-visualizer]").forEach(button=>button.addEventListener("click",()=>{
   visualizerType=getVisualizerType(button.dataset.visualizer);
+  nowPlaying.dataset.visualizer = visualizerType;
   document.querySelectorAll("[data-visualizer]").forEach(item=>item.classList.toggle("is-active",item===button));
   if(!nowPlaying.hidden)startVisualizer();
 }));

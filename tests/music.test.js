@@ -87,7 +87,7 @@ test("renders the main catalog cover as a play target", async () => {
 
 test("publishes catalog click fixes under a fresh app module URL", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(html, /app\.js\?v=20261223-28/);
+  assert.match(html, /app\.js\?v=20261223-29/);
 });
 
 
@@ -111,4 +111,15 @@ test("keeps the cosmic player effects visible above legacy responsive styles", a
   assert.match(visibilityFix, /\.player-ambience\s*\{[^}]*z-index:\s*0/s);
   assert.match(visibilityFix, /text-shadow:[^;]*0 0 36px/s);
   assert.match(visibilityFix, /@media\s*\(max-width:\s*700px\)[\s\S]*?\.now-playing-art\s*\{[^}]*width:\s*min\(250px,\s*62vw\)\s*!important/s);
+});
+
+
+test("syncs the full-player background with the selected visualizer", async () => {
+  const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(app, /nowPlaying\.dataset\.visualizer\s*=\s*visualizerType/);
+  assert.match(app, /visualizerType=getVisualizerType\(button\.dataset\.visualizer\);\s*nowPlaying\.dataset\.visualizer\s*=\s*visualizerType/);
+  for (const mode of ["orb", "bars", "wave", "circle", "liquid"]) {
+    assert.match(css, new RegExp(String.raw`\.now-playing\[data-visualizer=["']${mode}["']\]`));
+  }
 });

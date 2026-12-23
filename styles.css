@@ -2432,3 +2432,44 @@ html:not(.account-page) #account {
   .player-ambience::after,
   .music-float { animation: none !important; }
 }
+
+
+/* Distinct cinematic stages for each audio visualization */
+.now-playing {
+  transition: background-color .7s ease;
+}
+.now-playing[data-visualizer="orb"] {
+  background:
+    radial-gradient(ellipse at 50% 43%, #0b5268 0%, #092746 34%, #050b1b 78%),
+    #050b1b;
+}
+.now-playing[data-visualizer="bars"] {
+  background:
+    radial-gradient(ellipse at 50% 8%, #124b80 0%, transparent 48%),
+    radial-gradient(ellipse at 12% 85%, #087b6d55 0%, transparent 42%),
+    linear-gradient(145deg, #06152c 0%, #071b35 48%, #030a1b 100%);
+}
+.now-playing[data-visualizer="wave"] {
+  background:
+    radial-gradient(ellipse at 50% 48%, #263c85 0%, transparent 48%),
+    radial-gradient(ellipse at 12% 22%, #087e9277 0%, transparent 42%),
+    radial-gradient(ellipse at 88% 78%, #873b9a66 0%, transparent 44%),
+    linear-gradient(135deg, #07182e 0%, #10163b 52%, #160d2b 100%);
+}
+.now-playing[data-visualizer="circle"] {
+  background:
+    radial-gradient(circle at 50% 46%, #6b3b7755 0%, transparent 38%),
+    radial-gradient(ellipse at 15% 18%, #a35c3977 0%, transparent 42%),
+    radial-gradient(ellipse at 88% 82%, #583d9a77 0%, transparent 44%),
+    linear-gradient(145deg, #25152c 0%, #17152f 48%, #080d20 100%);
+}
+.now-playing[data-visualizer="liquid"] {
+  background:
+    radial-gradient(ellipse at 50% 40%, #5532a477 0%, transparent 44%),
+    radial-gradient(ellipse at 12% 78%, #087f9277 0%, transparent 42%),
+    radial-gradient(ellipse at 88% 18%, #b53c8a66 0%, transparent 40%),
+    linear-gradient(135deg, #0b1230 0%, #21133d 52%, #071629 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .now-playing { transition: none; }
+}
