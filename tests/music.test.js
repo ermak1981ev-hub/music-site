@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage } from "../music.js";
+import { getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getCatalogArtists, getCatalogTracks } from "../music.js";
 
 test("accepts an M4A file when Android provides no MIME type", () => {
   assert.deepEqual(
@@ -39,4 +39,28 @@ test("forces the normalized MIME type onto the uploaded Blob", () => {
   const original = new Blob(["audio data"], { type: "audio/x-m4a" });
   const uploadBody = createAudioUploadBody(original, "audio/mp4");
   assert.equal(uploadBody.type, "audio/mp4");
+});
+
+
+test("lists unique artists in Russian alphabetical order", () => {
+  assert.deepEqual(getCatalogArtists([
+    { artist: "Яна" }, { artist: "Анна" }, { artist: "Анна" }, { artist: "" }
+  ]), ["Анна", "Яна"]);
+});
+
+test("filters by artist and search text, then sorts titles alphabetically", () => {
+  const tracks = [
+    { title: "Ветер", artist: "Анна", genre: "Поп", duration: 120 },
+    { title: "Альбом", artist: "Борис", genre: "Рок", duration: 180 },
+    { title: "Ария", artist: "Анна", genre: "Рок", duration: 90 }
+  ];
+  assert.deepEqual(
+    getCatalogTracks(tracks, { artist: "Анна", query: "а", sort: "title-asc" }).map(track => track.title),
+    ["Ария"]
+  );
+});
+
+test("keeps the newest-first source order for the default recent sort", () => {
+  const tracks = [{ title: "Старый" }, { title: "Новый" }];
+  assert.deepEqual(getCatalogTracks(tracks).map(track => track.title), ["Старый", "Новый"]);
 });
