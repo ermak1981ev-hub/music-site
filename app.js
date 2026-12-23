@@ -193,7 +193,7 @@ function render() {
   list.innerHTML = visible.map(track => {
     const cover = getTrackCover(track);
     return `<div class="track-row">
-      <div class="track-art" data-cover="${cover.variant}">
+      <div class="track-art" data-cover="${cover.variant}" data-play="${escapeHtml(track.id)}">
         <span aria-hidden="true">${escapeHtml(cover.initials)}</span>
         <img class="track-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="" loading="lazy">
         <button class="track-play" data-play="${track.id}" aria-label="Воспроизвести ${escapeHtml(track.title)}">${activeId === track.id && !audio.paused ? "Ⅱ" : "▶"}</button>
