@@ -2306,3 +2306,8 @@ html:not(.account-page) #account {
   .catalog.compact-view .catalog-duration { gap:3px; padding:4px 5px; font-size:9px; }
   .catalog.compact-view .duration-clock { font-size:12px; }
 }
+
+
+/* Make the full cover area an obvious playback target. */
+.catalog .track-row .track-art { cursor: pointer; }
+.catalog .track-row .track-art:focus-visible { outline: 3px solid #8de9ff; outline-offset: 3px; }
