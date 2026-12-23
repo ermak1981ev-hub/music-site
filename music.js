@@ -130,3 +130,10 @@ export function getOrbPalette(name = "deep-sea") {
   };
   return palettes[name] ?? palettes["deep-sea"];
 }
+
+
+export function getFavoriteTrackIds(rows = []) {
+  return new Set((Array.isArray(rows) ? rows : [])
+    .map(row => String(row?.track_id ?? "").trim())
+    .filter(Boolean));
+}
