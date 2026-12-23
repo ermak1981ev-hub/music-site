@@ -195,24 +195,31 @@
   <script>
 (() => {
   const show = message => {
-    const target = document.querySelector("#account-message");
-    if (target) target.textContent = message;
+    const target = document.querySelector("#track-list");
+    if (target) {
+      target.innerHTML = '<div class="empty-state"><span class="empty-icon">!</span><h3>Не удалось запустить музыкальный каталог</h3><p class="track-load-error"></p><p>Сами песни в базе не удалены. Передай мне текст этой ошибки.</p></div>';
+      target.querySelector(".track-load-error").textContent = message;
+    }
+    const count = document.querySelector("#track-count");
+    if (count) count.textContent = "Ошибка запуска";
+    const accountMessage = document.querySelector("#account-message");
+    if (accountMessage) accountMessage.textContent = message;
   };
   window.addEventListener("error", event => {
-    const detail = event.message || event.filename || "Неизвестная ошибка";
-    show("Ошибка запуска сайта: " + detail + ". Обнови страницу и попробуй ещё раз.");
-  });
+    const detail = event.message || event.target?.src || event.filename || "Неизвестная ошибка загрузки скрипта";
+    show("Ошибка запуска сайта: " + detail);
+  }, true);
   window.addEventListener("unhandledrejection", event => {
     const detail = event.reason?.message || String(event.reason || "Неизвестная ошибка");
     show("Ошибка приложения: " + detail);
   });
   window.setTimeout(() => {
     if (document.documentElement.dataset.appReady !== "true") {
-      show("Не удалось запустить модуль сайта. Возможно, браузер заблокировал загрузку скрипта. Попробуй открыть сайт в Chrome.");
+      show("Модуль app.js не запустился за 8 секунд. Вероятно, браузер не загрузил один из скриптов или внешний модуль.");
     }
   }, 8000);
 })();
 </script>
-<script type="module" src="app.js?v=20261223-21"></script>
+<script type="module" src="app.js?v=20261223-22"></script>
 </body>
 </html>
