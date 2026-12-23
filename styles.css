@@ -1655,3 +1655,5 @@ footer { padding-bottom:130px; }
   .stats-columns { grid-template-columns:1fr; }
   .stats-panel { padding:15px; }
 }
+
+.stats-note { color:#91a8cc; font-size:12px; line-height:1.5; }
