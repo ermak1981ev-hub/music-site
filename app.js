@@ -134,7 +134,7 @@ function renderFavorites() {
   const favoritesEntryCount = document.querySelector("#favorites-entry-count");
   if (favoritesEntryCount) favoritesEntryCount.textContent = `${favoriteTracks.length} ${favoriteTracks.length === 1 ? "песня" : favoriteTracks.length < 5 ? "песни" : "песен"}`;
   if (!favoriteTracks.length) {
-    favoritesList.innerHTML = '<div class="empty-state"><span class="empty-icon">♡</span><h3>Пока ничего не добавлено</h3><p>Нажимай на сердечко возле песни в каталоге, и она появится здесь.</p><a href="#catalog">Перейти в каталог ↗</a></div>';
+    favoritesList.innerHTML = '<div class="empty-state"><span class="empty-icon">♡</span><h3>Пока ничего не добавлено</h3><p>Нажимай на сердечко возле песни в каталоге, и она появится здесь.</p><a href="index.html#catalog">Перейти в каталог ↗</a></div>';
     return;
   }
   favoritesList.innerHTML = favoriteTracks.map(track => {
