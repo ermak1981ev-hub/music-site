@@ -254,24 +254,35 @@ const profileForm = document.querySelector("#profile-form");
 const passwordUpdateForm = document.querySelector("#password-update-form");
 const accountMessage = document.querySelector("#account-message");
 
+document.addEventListener("change", event => { const toggle = event.target.closest("[data-password-toggle]"); if (!toggle) return; const input = toggle.closest("label")?.querySelector('input[type="password"], input[type="text"]'); if (input) input.type = toggle.checked ? "text" : "password"; });
+
 signupForm.addEventListener("submit", async event => {
   event.preventDefault();
   const data = new FormData(signupForm);
   accountMessage.textContent = "Создаю аккаунт…";
-  const { data: result, error } = await supabase.auth.signUp({
-    email: String(data.get("email")).trim(),
-    password: String(data.get("password")),
-    options: {
-      data: { full_name: String(data.get("full_name") ?? "").trim() },
-      emailRedirectTo: `${location.origin}${location.pathname}#account`
+  const submitButton = signupForm.querySelector('[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    const { data: result, error } = await supabase.auth.signUp({
+      email: String(data.get("email")).trim(),
+      password: String(data.get("password")),
+      options: {
+        data: { full_name: String(data.get("full_name") ?? "").trim() },
+        emailRedirectTo: `${location.origin}${location.pathname}#account`
+      }
+    });
+    if (error) { accountMessage.textContent = "Не удалось зарегистрироваться: " + error.message; return; }
+    if (result.session) {
+      accountMessage.textContent = "Аккаунт создан. Добро пожаловать!";
+      signupForm.reset();
+      await refreshAuth();
+    } else {
+      accountMessage.textContent = "Запрос регистрации принят. Проверь почту и подтверди адрес. Если письмо не пришло, проверим настройки отправки.";
     }
-  });
-  if (error) { accountMessage.textContent = "Не удалось зарегистрироваться: " + error.message; return; }
-  if (result.session) {
-    accountMessage.textContent = "Аккаунт создан. Добро пожаловать!";
-    signupForm.reset();
-  } else {
-    accountMessage.textContent = "Почти готово. Проверь почту и перейди по ссылке подтверждения, чтобы активировать аккаунт.";
+  } catch (error) {
+    accountMessage.textContent = "Ошибка регистрации: " + (error?.message ?? String(error));
+  } finally {
+    submitButton.disabled = false;
   }
 });
 
@@ -279,12 +290,27 @@ userLoginForm.addEventListener("submit", async event => {
   event.preventDefault();
   const data = new FormData(userLoginForm);
   accountMessage.textContent = "Выполняется вход…";
-  const { error } = await supabase.auth.signInWithPassword({
-    email: String(data.get("email")).trim(),
-    password: String(data.get("password"))
-  });
-  accountMessage.textContent = error ? "Ошибка входа: " + error.message : "Вход выполнен.";
-  if (!error) userLoginForm.reset();
+  const submitButton = userLoginForm.querySelector('[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    const { error } = await supabase.auth.signInWithPassword({
+      email: String(data.get("email")).trim(),
+      password: String(data.get("password"))
+    });
+    if (error) {
+      accountMessage.textContent = error.message === "Email not confirmed"
+        ? "Вход не выполнен: адрес ещё не подтверждён в Supabase. Проверь статус пользователя в Authentication → Users."
+        : "Ошибка входа: " + error.message;
+      return;
+    }
+    await refreshAuth();
+    accountMessage.textContent = "Вход выполнен. Личный кабинет обновлён.";
+    userLoginForm.reset();
+  } catch (error) {
+    accountMessage.textContent = "Ошибка входа: " + (error?.message ?? String(error));
+  } finally {
+    submitButton.disabled = false;
+  }
 });
 
 document.querySelector("#password-reset-button").addEventListener("click", async () => {
