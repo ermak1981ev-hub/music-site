@@ -1942,3 +1942,68 @@ body.player-open{overflow:hidden}
   .full-player-controls { gap: 9px; flex-wrap: wrap; justify-content: center; }
   .full-player-controls button { min-width: 40px; min-height: 40px; }
 }
+
+
+/* Explicitly honor hidden on elements whose component styles set display:grid/flex. */
+.account-section [hidden],
+.account-section .account-form[hidden],
+.account-section .account-auth-grid[hidden],
+.account-section .favorites-panel[hidden] {
+  display: none !important;
+}
+.account-section .account-profile:not([hidden]) {
+  display: grid;
+  max-width: 620px;
+  margin: 18px 0 0;
+  padding: 20px;
+  border: 1px solid #45f3e566;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #102b4b, #091a31);
+}
+.account-section .account-profile h3 {
+  font-size: 19px;
+  color: #e8f4ff;
+}
+.account-section .account-actions {
+  margin-top: 18px;
+}
+.account-section .account-just-opened .account-card {
+  animation: accountReveal .55s ease-out;
+}
+@keyframes accountReveal {
+  from { border-color: #45f3e5; box-shadow: 0 0 0 3px #45f3e522, 0 12px 28px #0004; }
+  to { border-color: #41659a99; box-shadow: 0 12px 28px #0004; }
+}
+.full-player-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+.full-player-actions .full-favorite-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: auto;
+  min-width: 154px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid #ff8db5aa;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #46213c, #241b3c);
+  color: #ffd7e6;
+  font-size: 14px;
+  font-weight: 700;
+}
+.full-player-actions .full-favorite-action.is-favorite {
+  border-color: #ff8db5;
+  background: linear-gradient(135deg, #8c315d, #51264f);
+  color: #fff;
+}
+.full-player-actions .full-favorite-action span {
+  font-size: 21px;
+  line-height: 1;
+}
