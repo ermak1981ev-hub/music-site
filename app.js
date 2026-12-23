@@ -283,7 +283,7 @@ async function playTrack(track, forceRestart = false) {
     if (audio.paused) audio.play(); else audio.pause();
     openFullPlayer(); return;
   }
-  activeId=track.id; audio.src=track.url;
+  activeId=track.id; audio.crossOrigin="anonymous"; audio.src=track.url;
   playerTitle.textContent=track.title; playerArtist.textContent=track.artist;
   playerDownload.href=publicDownloadUrl(track); playerDownload.download=getDownloadFileName(track);
   const cover=getTrackCover(track);
@@ -466,6 +466,7 @@ audio.addEventListener("play", () => {
 audio.addEventListener("pause",()=>{updatePlaybackButtons();render();});
 audio.addEventListener("ended",()=>{
   progress.value=0;
+  updatePlaybackButtons();
   if(repeatMode==="one"){audio.currentTime=0;void audio.play();}
   else playRelativeTrack(1);
 });
