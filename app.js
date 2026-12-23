@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView } from "./music.js?v=20261223-2";
+import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex } from "./music.js?v=20261223-2";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -21,6 +21,22 @@ const playerTitle = document.querySelector("#player-title");
 const playerArtist = document.querySelector("#player-artist");
 const playerCover = document.querySelector("#player-cover");
 const playerDownload = document.querySelector("#player-download");
+const nowPlaying = document.querySelector("#now-playing");
+const nowPlayingCover = document.querySelector("#now-playing-cover");
+const nowPlayingTitle = document.querySelector("#now-playing-title");
+const nowPlayingArtist = document.querySelector("#now-playing-artist");
+const fullPlayToggle = document.querySelector("#full-play-toggle");
+const fullProgress = document.querySelector("#full-progress");
+const fullCurrentTime = document.querySelector("#full-current-time");
+const fullTotalTime = document.querySelector("#full-total-time");
+const fullPlayerDownload = document.querySelector("#full-player-download");
+const visualizerCanvas = document.querySelector("#audio-visualizer");
+let repeatMode = "off";
+let shuffleEnabled = false;
+let visualizerType = "bars";
+let audioContext = null;
+let analyser = null;
+let visualizerFrame = 0;
 const loginForm = document.querySelector("#login-form");
 const logoutButton = document.querySelector("#logout-button");
 const authStatus = document.querySelector("#auth-status");
@@ -185,23 +201,114 @@ logoutButton.addEventListener("click", async () => {
   await refreshAuth();
   adminMessage.textContent = "Вы вышли из панели управления.";
 });
-async function playTrack(track) {
-  if (activeId === track.id) {
-    if (audio.paused) audio.play();
-    else audio.pause();
-    return;
-  }
-  activeId = track.id; audio.src = track.url;
-  playerTitle.textContent = track.title; playerArtist.textContent = track.artist;
-  playerDownload.href = publicDownloadUrl(track);
-  playerDownload.download = getDownloadFileName(track);
+function updateNowPlaying(track) {
+  nowPlayingTitle.textContent = track.title;
+  nowPlayingArtist.textContent = track.artist;
   const cover = getTrackCover(track);
-  playerCover.dataset.cover = cover.variant;
-  playerCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img class="player-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="">`;
-  playerCover.querySelector("img").addEventListener("error", event => event.currentTarget.remove(), { once: true });
-  player.hidden = false;
-  audio.play().catch(() => { playerTitle.textContent = "Не удалось воспроизвести файл"; });
+  nowPlayingCover.dataset.cover = cover.variant;
+  nowPlayingCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img src="${publicUrl(getTrackCoverPath(track))}" alt="">`;
+  nowPlayingCover.querySelector("img").addEventListener("error", event => event.currentTarget.remove(), { once: true });
+  fullPlayerDownload.href = publicDownloadUrl(track);
+  fullPlayerDownload.download = getDownloadFileName(track);
+}
+function openFullPlayer() {
+  const track = tracks.find(item => item.id === activeId);
+  if (!track) return;
+  updateNowPlaying(track);
+  nowPlaying.hidden = false;
+  document.body.classList.add("player-open");
+  startVisualizer();
+}
+function closeFullPlayer() {
+  nowPlaying.hidden = true;
+  document.body.classList.remove("player-open");
+  cancelAnimationFrame(visualizerFrame);
+  visualizerFrame = 0;
+}
+function setupAnalyser() {
+  if (analyser) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  audioContext = new AudioContextClass();
+  analyser = audioContext.createAnalyser();
+  analyser.fftSize = 256;
+  const source = audioContext.createMediaElementSource(audio);
+  source.connect(analyser);
+  analyser.connect(audioContext.destination);
+}
+function startVisualizer() {
+  if (visualizerFrame) cancelAnimationFrame(visualizerFrame);
+  try {
+    setupAnalyser();
+    if (audioContext?.state === "suspended") void audioContext.resume();
+  } catch (error) { console.warn("Audio visualizer is unavailable:", error); }
+  const canvas = visualizerCanvas;
+  const ctx = canvas.getContext("2d");
+  const draw = () => {
+    if (nowPlaying.hidden) { visualizerFrame = 0; return; }
+    const width = Math.max(1, canvas.clientWidth), height = Math.max(1, canvas.clientHeight);
+    if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+    const data = new Uint8Array(analyser?.frequencyBinCount || 64);
+    if (analyser) analyser.getByteFrequencyData(data); else data.fill(18);
+    ctx.clearRect(0, 0, width, height);
+    ctx.strokeStyle = "#62e6d5"; ctx.fillStyle = "#62e6d5"; ctx.lineWidth = 2;
+    if (visualizerType === "wave") {
+      ctx.beginPath();
+      for (let i=0;i<data.length;i++) {
+        const x=i/(data.length-1)*width;
+        const y=height/2-(data[i]/255)*height*.42*Math.sin(i*.22+performance.now()/500);
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    } else if (visualizerType === "circle") {
+      const radius=Math.min(width,height)*.22,cx=width/2,cy=height/2;
+      for(let i=0;i<64;i++){
+        const angle=i/64*Math.PI*2,length=8+(data[i]/255)*Math.min(width,height)*.22;
+        ctx.beginPath();ctx.moveTo(cx+Math.cos(angle)*radius,cy+Math.sin(angle)*radius);
+        ctx.lineTo(cx+Math.cos(angle)*(radius+length),cy+Math.sin(angle)*(radius+length));ctx.stroke();
+      }
+    } else {
+      const gap=4,count=48,barWidth=Math.max(2,(width-gap*(count-1))/count);
+      for(let i=0;i<count;i++){
+        const value=data[Math.floor(i/count*data.length)]/255,barHeight=Math.max(3,value*height*.85);
+        ctx.fillRect(i*(barWidth+gap),(height-barHeight)/2,barWidth,barHeight);
+      }
+    }
+    visualizerFrame=requestAnimationFrame(draw);
+  };
+  draw();
+}
+async function playTrack(track, forceRestart = false) {
+  if (activeId === track.id && !forceRestart) {
+    if (audio.paused) audio.play(); else audio.pause();
+    openFullPlayer(); return;
+  }
+  activeId=track.id; audio.src=track.url;
+  playerTitle.textContent=track.title; playerArtist.textContent=track.artist;
+  playerDownload.href=publicDownloadUrl(track); playerDownload.download=getDownloadFileName(track);
+  const cover=getTrackCover(track);
+  playerCover.dataset.cover=cover.variant;
+  playerCover.innerHTML=`<span>${escapeHtml(cover.initials)}</span><img class="player-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="">`;
+  playerCover.querySelector("img").addEventListener("error",event=>event.currentTarget.remove(),{once:true});
+  player.hidden=false; openFullPlayer();
+  audio.play().catch(()=>{playerTitle.textContent="Не удалось воспроизвести файл";});
   render();
+}
+function playRelativeTrack(direction) {
+  const currentIndex=tracks.findIndex(item=>item.id===activeId);
+  if(currentIndex<0||!tracks.length)return;
+  let nextIndex;
+  if(direction<0) nextIndex=currentIndex>0?currentIndex-1:(repeatMode==="all"?tracks.length-1:0);
+  else nextIndex=getNextTrackIndex(tracks,currentIndex,{repeatMode,shuffle:shuffleEnabled});
+  if(nextIndex>=0&&tracks[nextIndex])void playTrack(tracks[nextIndex],true);
+}
+function updatePlaybackButtons() {
+  fullPlayToggle.textContent=audio.paused?"▶":"Ⅱ"; playToggle.textContent=audio.paused?"▶":"Ⅱ";
+  document.querySelector("#shuffle-toggle").classList.toggle("is-active",shuffleEnabled);
+  const button=document.querySelector("#repeat-toggle");
+  button.classList.toggle("is-active",repeatMode!=="off");
+  const label={off:"выключен",all:"всего списка",one:"одной песни"}[repeatMode];
+  button.setAttribute("aria-label","Повтор: "+label);button.title="Повтор: "+label;
 }
 playerDownload.addEventListener("click", () => {
   const track = tracks.find(item => item.id === activeId);
@@ -348,19 +455,39 @@ list.addEventListener("submit", async event => {
   else { Object.assign(track, values, { editing: false }); if (activeId === track.id) { playerTitle.textContent = track.title; playerArtist.textContent = track.artist; } render(); }
 });
 search.addEventListener("input", render);
-audio.addEventListener("loadedmetadata", () => { totalTime.textContent = formatDuration(audio.duration); });
-audio.addEventListener("timeupdate", () => { currentTime.textContent = formatDuration(audio.currentTime); progress.value = audio.duration ? audio.currentTime / audio.duration * 100 : 0; });
+audio.addEventListener("loadedmetadata",()=>{totalTime.textContent=formatDuration(audio.duration);fullTotalTime.textContent=formatDuration(audio.duration);fullProgress.value=0;});
+audio.addEventListener("timeupdate",()=>{currentTime.textContent=formatDuration(audio.currentTime);fullCurrentTime.textContent=currentTime.textContent;progress.value=audio.duration?audio.currentTime/audio.duration*100:0;fullProgress.value=progress.value;});
 audio.addEventListener("play", () => {
-  playToggle.textContent = "Ⅱ";
+  updatePlaybackButtons();
   const track = tracks.find(item => item.id === activeId);
   if (track) void logAnalyticsEvent("play", track);
   render();
 });
-audio.addEventListener("pause", () => { playToggle.textContent = "▶"; render(); });
-audio.addEventListener("ended", () => { progress.value = 0; });
+audio.addEventListener("pause",()=>{updatePlaybackButtons();render();});
+audio.addEventListener("ended",()=>{
+  progress.value=0;
+  if(repeatMode==="one"){audio.currentTime=0;void audio.play();}
+  else playRelativeTrack(1);
+});
 playToggle.addEventListener("click", () => audio.paused ? audio.play() : audio.pause());
-progress.addEventListener("input", () => { if (audio.duration) audio.currentTime = Number(progress.value) / 100 * audio.duration; });
-document.querySelector("#close-player").addEventListener("click", () => { audio.pause(); player.hidden = true; });
+progress.addEventListener("input",()=>{if(audio.duration)audio.currentTime=Number(progress.value)/100*audio.duration;});
+fullProgress.addEventListener("input",()=>{if(audio.duration)audio.currentTime=Number(fullProgress.value)/100*audio.duration;});
+document.querySelector("#close-player").addEventListener("click",()=>{audio.pause();player.hidden=true;closeFullPlayer();});
+document.querySelector("#now-playing-close").addEventListener("click",closeFullPlayer);
+document.querySelector("#player-title").addEventListener("click",openFullPlayer);
+document.querySelector("#player-cover").addEventListener("click",openFullPlayer);
+document.querySelector("#full-play-toggle").addEventListener("click",()=>audio.paused?audio.play():audio.pause());
+document.querySelector("#previous-track").addEventListener("click",()=>{if(audio.currentTime>3){audio.currentTime=0;return;}playRelativeTrack(-1);});
+document.querySelector("#next-track").addEventListener("click",()=>playRelativeTrack(1));
+document.querySelector("#shuffle-toggle").addEventListener("click",event=>{shuffleEnabled=!shuffleEnabled;event.currentTarget.classList.toggle("is-active",shuffleEnabled);});
+document.querySelector("#repeat-toggle").addEventListener("click",()=>{repeatMode=({off:"all",all:"one",one:"off"})[repeatMode];updatePlaybackButtons();});
+document.querySelectorAll("[data-visualizer]").forEach(button=>button.addEventListener("click",()=>{
+  visualizerType=button.dataset.visualizer;
+  document.querySelectorAll("[data-visualizer]").forEach(item=>item.classList.toggle("is-active",item===button));
+  if(!nowPlaying.hidden)startVisualizer();
+}));
+document.querySelector("#player-title").style.cursor="pointer";
+document.querySelector("#player-cover").style.cursor="pointer";
 supabase.auth.onAuthStateChange((_event, session) => { applySession(session); });
 await refreshAuth();
 await loadTracks();
