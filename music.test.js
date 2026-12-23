@@ -57,3 +57,10 @@ test("download filename removes filesystem-invalid characters", async () => {
   const { getDownloadFileName } = await import("./music.js");
   assert.equal(getDownloadFileName({ artist: "A/B", title: "Rain: Again?", storage_path: "abc/song.wav" }), "A_B - Rain_ Again_.wav");
 });
+
+test("catalog view follows the selected hash route", async () => {
+  const { getCatalogView } = await import("./music.js");
+  assert.equal(getCatalogView("#listen"), "list");
+  assert.equal(getCatalogView("#catalog"), "covers");
+  assert.equal(getCatalogView(""), "covers");
+});
