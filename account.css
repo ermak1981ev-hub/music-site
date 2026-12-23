@@ -21,3 +21,22 @@
 .account-page .favorites-panel { margin-top:32px; }
 .account-page .account-actions { display:flex; justify-content:flex-end; }
 @media(max-width:700px) { .account-page .account-auth-grid { grid-template-columns:1fr; } .account-page .account-section { padding:35px 16px 60px; } .account-page .profile-avatar { width:88px;height:88px;flex-basis:88px; } .account-page .profile-identity { gap:15px; } .account-page .topbar { padding:0 16px; } .account-page .topbar nav { display:flex; gap:10px; } .account-page .upload-link { display:none; } }
+
+.account-page .account-overview { display:grid; gap:24px; }
+.account-page .account-overview[hidden] { display:none!important; }
+.account-page .favorites-entry { width:100%; display:flex; align-items:center; gap:16px; padding:22px 24px; border:1px solid #62e6d577; border-radius:18px; background:linear-gradient(110deg,#123452,#18284b 65%,#20234a); color:#f3f6ff; text-align:left; cursor:pointer; box-shadow:0 12px 32px #0003; transition:transform .2s,border-color .2s,box-shadow .2s; }
+.account-page .favorites-entry:hover { transform:translateY(-2px); border-color:#8df1e7; box-shadow:0 16px 36px #0005; }
+.account-page .favorites-entry-icon { width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#62e6d522;color:#83eee4;font-size:30px; }
+.account-page .favorites-entry-copy { display:grid;gap:5px; }
+.account-page .favorites-entry-copy strong { font-size:18px; }
+.account-page .favorites-entry-copy small { color:#a9bad4;font-size:12px; }
+.account-page .favorites-entry-count { margin-left:auto;color:#83eee4;font-size:13px;white-space:nowrap; }
+.account-page .favorites-entry-arrow { color:#83eee4;font-size:30px;line-height:1; }
+.account-page .account-settings { border-top:1px solid #8eaaff2c;padding-top:18px; }
+.account-page .account-settings summary { color:#aebed8;cursor:pointer;font-size:14px;padding:8px 0; }
+.account-page .account-settings[open] { display:grid;gap:20px; }
+.account-page .account-settings .account-profile { max-width:100%; }
+.account-page .favorites-panel { margin-top:0; }
+.account-page .favorites-back { margin-bottom:22px; }
+.account-page #profile-form { margin-bottom:0; }
+@media(max-width:600px) { .account-page .favorites-entry { padding:17px;gap:11px; } .account-page .favorites-entry-icon { width:42px;height:42px;flex-basis:42px; } .account-page .favorites-entry-copy strong { font-size:16px; } .account-page .favorites-entry-count { font-size:11px; } }
