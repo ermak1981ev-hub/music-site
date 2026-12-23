@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getCatalogArtists, getCatalogTracks, getCatalogPlayId } from "../music.js";
@@ -81,4 +82,10 @@ test("keeps the explicit play button working inside a cover", () => {
 test("renders the main catalog cover as a play target", async () => {
   const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
   assert.match(app, /<div class="track-art" data-cover="\$\{cover\.variant\}" data-play="\$\{escapeHtml\(track\.id\)\}">/);
+});
+
+
+test("publishes catalog click fixes under a fresh app module URL", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /app\.js\?v=20261223-28/);
 });
