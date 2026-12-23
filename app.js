@@ -146,7 +146,7 @@ function renderFavorites() {
       </div>
       <div class="track-meta"><strong>${escapeHtml(track.title)}</strong><span>${escapeHtml(track.artist)}</span></div>
       <span class="track-duration">${formatDuration(track.duration)}</span>
-      <button class="favorite-toggle is-favorite" data-favorite-remove="${escapeHtml(track.id)}" aria-label="Убрать из избранного" title="Убрать из избранного">♥</button>
+      <button class="favorite-toggle is-favorite" data-favorite-remove="${escapeHtml(track.id)}" aria-label="Убрать из избранного" title="Убрать из избранного"><span class="favorite-heart" aria-hidden="true">♥</span></button>
     </div>`;
   }).join("");
   favoritesList.querySelectorAll(".track-cover-image").forEach(img => img.addEventListener("error", () => img.remove(), { once: true }));
@@ -182,7 +182,7 @@ function render() {
       </div>
       <div class="track-meta"><strong>${escapeHtml(track.title)}</strong><span>${escapeHtml(track.artist)}${track.genre ? " · " + escapeHtml(track.genre) : ""}</span></div>
       <span class="track-duration">${formatDuration(track.duration)}</span>
-      <button class="favorite-toggle ${favoriteIds.has(String(track.id)) ? "is-favorite" : ""}" data-favorite="${escapeHtml(track.id)}" aria-label="${favoriteIds.has(String(track.id)) ? "Убрать из избранного" : "Добавить в избранное"}" title="${favoriteIds.has(String(track.id)) ? "Убрать из избранного" : "Добавить в избранное"}">${favoriteIds.has(String(track.id)) ? "♥" : "♡"}</button>
+      <button class="favorite-toggle ${favoriteIds.has(String(track.id)) ? "is-favorite" : ""}" data-favorite="${escapeHtml(track.id)}" aria-label="${favoriteIds.has(String(track.id)) ? "Убрать из избранного" : "Добавить в избранное"}" title="${favoriteIds.has(String(track.id)) ? "Убрать из избранного" : "Добавить в избранное"}"><span class="favorite-heart" aria-hidden="true">${favoriteIds.has(String(track.id)) ? "♥" : "♡"}</span></button>
       ${isAdmin ? `<button class="edit-track" data-edit="${track.id}" aria-label="Редактировать">✎</button><button class="remove-track" data-remove="${track.id}" aria-label="Удалить">×</button>` : ""}
       ${isAdmin && track.editing ? `<form class="track-editor" data-edit-form="${track.id}"><label>Название<input name="title" maxlength="120" required value="${escapeHtml(track.title)}"></label><label>Исполнитель<input name="artist" maxlength="120" value="${escapeHtml(track.artist)}"></label><label>Жанр<input name="genre" maxlength="60" value="${escapeHtml(track.genre)}"></label><label class="cover-upload">Обложка песни<input type="file" accept="image/jpeg,image/png,image/webp" data-cover-upload="${track.id}"><small>JPG, PNG или WebP, до 5 МБ</small></label><div class="editor-actions"><button type="submit">Сохранить</button><button type="button" data-cancel="${track.id}">Отмена</button></div></form>` : ""}
     </div>`;
