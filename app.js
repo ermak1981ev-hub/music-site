@@ -155,6 +155,7 @@ function render() {
   document.querySelector("#track-count").textContent = `${tracks.length} ${tracks.length === 1 ? "трек" : tracks.length < 5 ? "трека" : "треков"}`;
   if (!visible.length) {
     list.innerHTML = '<div class="empty-state"><span class="empty-icon">♫</span><h3>Здесь пока тихо</h3><p>В общей библиотеке пока нет композиций.</p></div>';
+    renderFavorites();
     return;
   }
   list.innerHTML = visible.map(track => {
@@ -194,6 +195,7 @@ async function loadFavorites(userId) {
 
 function applySession(session) {
   const user = session?.user ?? null;
+  isAdmin = user?.app_metadata?.role === "admin";
   const nextUserId = user?.id ?? null;
   if (nextUserId !== currentUserId) {
     currentUserId = nextUserId;
@@ -215,7 +217,7 @@ function applySession(session) {
   userLogoutButton.hidden = !user;
   favoritesPanel.hidden = !user;
   if (user) {
-    profileForm.elements.full_name.value = user.user_metadata?.full_name ?? "";
+    profileForm.querySelector('[name="full_name"]').value = user.user_metadata?.full_name ?? "";
     accountEmail.value = user.email ?? "";
   }
   authStatus.textContent = isAdmin ? "Администратор" : "Гость";
@@ -763,7 +765,9 @@ list.addEventListener("click", async event => {
   const play = event.target.closest("[data-play]");
   const edit = event.target.closest("[data-edit]");
   const remove = event.target.closest("[data-remove]");
+  const favorite = event.target.closest("[data-favorite]");
   const cancel = event.target.closest("[data-cancel]");
+  if (favorite) await toggleFavorite(favorite.dataset.favorite, !favoriteIds.has(favorite.dataset.favorite));
   if (play) { const track = tracks.find(item => item.id === play.dataset.play); if (track) playTrack(track); }
   if (edit && isAdmin) { const track = tracks.find(item => item.id === edit.dataset.edit); if (track) { track.editing = !track.editing; render(); } }
   if (cancel) { const track = tracks.find(item => item.id === cancel.dataset.cancel); if (track) track.editing = false; render(); }
