@@ -2007,3 +2007,9 @@ body.player-open{overflow:hidden}
   font-size: 21px;
   line-height: 1;
 }
+
+
+/* The public homepage links to the dedicated account page; keep account UI only on account.html. */
+html:not(.account-page) #account {
+  display: none !important;
+}
