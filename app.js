@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex } from "./music.js?v=20261223-3";
+import { filterTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType } from "./music.js?v=20261223-4";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -33,7 +33,7 @@ const fullPlayerDownload = document.querySelector("#full-player-download");
 const visualizerCanvas = document.querySelector("#audio-visualizer");
 let repeatMode = "off";
 let shuffleEnabled = false;
-let visualizerType = "bars";
+let visualizerType = "orb";
 let audioContext = null;
 let analyser = null;
 let visualizerFrame = 0;
@@ -247,34 +247,123 @@ function startVisualizer() {
   const draw = () => {
     if (nowPlaying.hidden) { visualizerFrame = 0; return; }
     const width = Math.max(1, canvas.clientWidth), height = Math.max(1, canvas.clientHeight);
-    if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     const data = new Uint8Array(analyser?.frequencyBinCount || 64);
     if (analyser) analyser.getByteFrequencyData(data); else data.fill(18);
+    const energy = data.reduce((sum, value) => sum + value, 0) / Math.max(1, data.length) / 255;
+    const time = performance.now() / 1000;
     ctx.clearRect(0, 0, width, height);
-    ctx.strokeStyle = "#62e6d5"; ctx.fillStyle = "#62e6d5"; ctx.lineWidth = 2;
-    if (visualizerType === "wave") {
+    if (visualizerType === "orb") {
+      const cx = width / 2, cy = height / 2;
+      const radius = Math.min(width * .22, height * .34) * (1 + energy * .12);
+      const glow = ctx.createRadialGradient(cx, cy, radius * .12, cx, cy, radius * 2.25);
+      glow.addColorStop(0, "#36eaff55");
+      glow.addColorStop(.48, "#7c4dff20");
+      glow.addColorStop(1, "#07152b00");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+      for (let ring = 0; ring < 3; ring++) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(time * (ring % 2 ? -.18 : .13) + ring * 1.1);
+        ctx.strokeStyle = ["#39eaff88", "#a879ff77", "#ff62d866"][ring];
+        ctx.lineWidth = ring === 0 ? 1.8 : 1;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radius * (1.45 + ring * .28), radius * (.48 + ring * .09), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      const sphere = ctx.createRadialGradient(cx - radius * .38, cy - radius * .48, radius * .05, cx, cy, radius * 1.12);
+      sphere.addColorStop(0, "#eaffff");
+      sphere.addColorStop(.18, "#68f3ff");
+      sphere.addColorStop(.48, "#398bff");
+      sphere.addColorStop(.78, "#6136c8");
+      sphere.addColorStop(1, "#170d43");
+      ctx.shadowColor = "#40dfff";
+      ctx.shadowBlur = 28 + energy * 35;
+      ctx.fillStyle = sphere;
       ctx.beginPath();
-      for (let i=0;i<data.length;i++) {
-        const x=i/(data.length-1)*width;
-        const y=height/2-(data[i]/255)*height*.42*Math.sin(i*.22+performance.now()/500);
-        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * .99, 0, Math.PI * 2);
+      ctx.clip();
+      for (let band = -2; band <= 2; band++) {
+        const y = cy + band * radius * .31;
+        ctx.beginPath();
+        ctx.ellipse(cx, y, radius * Math.sqrt(Math.max(.12, 1 - (band * .29) ** 2)), radius * (.12 + energy * .08), time * .45 + band, 0, Math.PI * 2);
+        ctx.strokeStyle = band % 2 ? "#d7a7ff66" : "#c4ffff99";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      ctx.restore();
+      for (let i = 0; i < 34; i++) {
+        const angle = time * (.25 + (i % 5) * .035) + i * 2.399;
+        const distance = radius * (1.55 + (i % 7) * .12 + energy * .35);
+        const x = cx + Math.cos(angle) * distance;
+        const y = cy + Math.sin(angle) * distance * .52;
+        const pulse = 1.2 + (data[i % data.length] / 255) * 2.8;
+        ctx.beginPath();
+        ctx.arc(x, y, pulse, 0, Math.PI * 2);
+        ctx.fillStyle = i % 3 ? "#67eaffcc" : "#d99bff";
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 9;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      const pulseRadius = radius * (1.7 + energy * .8 + Math.sin(time * 2) * .04);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, pulseRadius, pulseRadius * .55, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = "#55eaff55";
+      ctx.lineWidth = 1 + energy * 2;
+      ctx.stroke();
+    } else if (visualizerType === "wave") {
+      const gradient = ctx.createLinearGradient(0, 0, width, 0);
+      gradient.addColorStop(0, "#28e5ef");
+      gradient.addColorStop(.5, "#9478ff");
+      gradient.addColorStop(1, "#ff65c8");
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = "#6d8cff";
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      for (let i = 0; i < data.length; i++) {
+        const x = i / (data.length - 1) * width;
+        const y = height / 2 - (data[i] / 255) * height * .42 * Math.sin(i * .22 + time * 2);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
+      ctx.shadowBlur = 0;
     } else if (visualizerType === "circle") {
-      const radius=Math.min(width,height)*.22,cx=width/2,cy=height/2;
-      for(let i=0;i<64;i++){
-        const angle=i/64*Math.PI*2,length=8+(data[i]/255)*Math.min(width,height)*.22;
-        ctx.beginPath();ctx.moveTo(cx+Math.cos(angle)*radius,cy+Math.sin(angle)*radius);
-        ctx.lineTo(cx+Math.cos(angle)*(radius+length),cy+Math.sin(angle)*(radius+length));ctx.stroke();
+      const radius = Math.min(width, height) * .22, cx = width / 2, cy = height / 2;
+      for (let i = 0; i < 64; i++) {
+        const angle = i / 64 * Math.PI * 2, length = 8 + (data[i] / 255) * Math.min(width, height) * .22;
+        ctx.strokeStyle = i % 2 ? "#28e5ef" : "#b17aff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+        ctx.lineTo(cx + Math.cos(angle) * (radius + length), cy + Math.sin(angle) * (radius + length));
+        ctx.stroke();
       }
     } else {
-      const gap=4,count=48,barWidth=Math.max(2,(width-gap*(count-1))/count);
-      for(let i=0;i<count;i++){
-        const value=data[Math.floor(i/count*data.length)]/255,barHeight=Math.max(3,value*height*.85);
-        ctx.fillRect(i*(barWidth+gap),(height-barHeight)/2,barWidth,barHeight);
+      const gap = 4, count = 48, barWidth = Math.max(2, (width - gap * (count - 1)) / count);
+      for (let i = 0; i < count; i++) {
+        const value = data[Math.floor(i / count * data.length)] / 255, barHeight = Math.max(3, value * height * .85);
+        const gradient = ctx.createLinearGradient(0, height / 2 - barHeight / 2, 0, height / 2 + barHeight / 2);
+        gradient.addColorStop(0, "#28e5ef");
+        gradient.addColorStop(1, "#a477ff");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(i * (barWidth + gap), (height - barHeight) / 2, barWidth, barHeight);
       }
     }
-    visualizerFrame=requestAnimationFrame(draw);
+    visualizerFrame = requestAnimationFrame(draw);
   };
   draw();
 }
@@ -483,7 +572,7 @@ document.querySelector("#next-track").addEventListener("click",()=>playRelativeT
 document.querySelector("#shuffle-toggle").addEventListener("click",event=>{shuffleEnabled=!shuffleEnabled;event.currentTarget.classList.toggle("is-active",shuffleEnabled);});
 document.querySelector("#repeat-toggle").addEventListener("click",()=>{repeatMode=({off:"all",all:"one",one:"off"})[repeatMode];updatePlaybackButtons();});
 document.querySelectorAll("[data-visualizer]").forEach(button=>button.addEventListener("click",()=>{
-  visualizerType=button.dataset.visualizer;
+  visualizerType=getVisualizerType(button.dataset.visualizer);
   document.querySelectorAll("[data-visualizer]").forEach(item=>item.classList.toggle("is-active",item===button));
   if(!nowPlaying.hidden)startVisualizer();
 }));
