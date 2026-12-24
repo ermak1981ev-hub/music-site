@@ -283,6 +283,10 @@ function applySession(session) {
     if (currentUserId) void loadFavorites(currentUserId);
   }
   const accountStatus = document.querySelector("#account-status");
+  const userWelcome = document.querySelector("#user-welcome");
+  const userDashboardEmail = document.querySelector("#user-dashboard-email");
+  if (userWelcome) userWelcome.hidden = !user;
+  if (userDashboardEmail) userDashboardEmail.textContent = user?.email ?? "";
   const accountAuthGrid = document.querySelector(".account-auth-grid");
   const signupForm = document.querySelector("#signup-form");
   const userLoginForm = document.querySelector("#user-login-form");
