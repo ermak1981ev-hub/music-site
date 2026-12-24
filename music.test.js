@@ -253,3 +253,14 @@ test("cover image URLs receive a changing cache-busting version", async () => {
   assert.equal(getVersionedCoverUrl("https://cdn.example/cover.gif?token=x", 456), "https://cdn.example/cover.gif?token=x&v=456");
   assert.equal(getVersionedCoverUrl("", 123), "");
 });
+
+test("uploaded track count uses correct Russian singular, paucal and plural forms", async () => {
+  const { formatTrackCount } = await import("./music.js");
+  assert.equal(formatTrackCount(0), "0 композиций");
+  assert.equal(formatTrackCount(1), "1 композиция");
+  assert.equal(formatTrackCount(2), "2 композиции");
+  assert.equal(formatTrackCount(5), "5 композиций");
+  assert.equal(formatTrackCount(21), "21 композиция");
+  assert.equal(formatTrackCount(24), "24 композиции");
+  assert.equal(formatTrackCount(11), "11 композиций");
+});
