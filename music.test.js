@@ -149,3 +149,11 @@ test("cover glow ray lengths stay audio-reactive and within the requested range"
   assert.deepEqual(getCoverGlowRayLengths([0, 64, 128, 255], 4, 32), [0, 8, 16, 32]);
   assert.deepEqual(getCoverGlowRayLengths([], 3, 20), [0, 0, 0]);
 });
+
+
+test("cover corona creates soft audio-reactive flares rather than long rigid rays", async () => {
+  const { getCoverCoronaFlare } = await import("./music.js");
+  assert.deepEqual(getCoverCoronaFlare(0, 1, 20), { length: 2, spread: 1.5, opacity: 0.08 });
+  assert.deepEqual(getCoverCoronaFlare(1, 1, 20), { length: 22, spread: 7, opacity: 0.9 });
+  assert.equal(getCoverCoronaFlare(0.5, 0, 20).opacity, 0);
+});
