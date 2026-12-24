@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion, getCoverBeatPulse } from "./music.js?v=20261224-13";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion, getCoverBeatPulse } from "./music.js?v=20261224-14";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -562,6 +562,8 @@ function updateNowPlaying(track) {
   coverPersonGlowCanvas = null;
   coverMaskImage = null;
   coverMaskPromise = null;
+  coverAudioBeat = 0;
+  coverAudioBassPrevious = 0;
   nowPlayingCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img src="${publicUrl(getTrackCoverPath(track))}" alt="">${shouldAnimateCoverInterior(track.title) ? '<canvas class="cover-interior-visual" id="cover-interior-visual" aria-hidden="true"></canvas>' : ""}`;
   const coverImage = nowPlayingCover.querySelector("img");
   coverImage.addEventListener("load", () => { if (shouldAnimateCoverInterior(track.title)) void prepareCoverPersonMask(); }, { once: true });
