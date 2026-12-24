@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getImageUploadInfo, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion, getCoverBeatPulse, getCoverArtworkLevels } from "./music.js?v=20261224-17";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getImageUploadInfo, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion, getCoverBeatPulse, getCoverArtworkLevels, getVersionedCoverUrl } from "./music.js?v=20261224-18";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -49,6 +49,7 @@ let visualizerType = "orb";
 let audioContext = null;
 let analyser = null;
 let visualizerFrame = 0;
+let coverCacheVersion = Date.now();
 let coverPersonGlowCanvas = null;
 let coverMaskImage = null;
 let coverMaskPromise = null;
@@ -139,6 +140,9 @@ function escapeHtml(value) {
 function publicUrl(path) {
   return supabase.storage.from("music").getPublicUrl(path).data.publicUrl;
 }
+function coverUrl(track) {
+  return getVersionedCoverUrl(publicUrl(getTrackCoverPath(track)), coverCacheVersion);
+}
 function publicDownloadUrl(track) {
   return `${publicUrl(track.storage_path)}?download=${encodeURIComponent(getDownloadFileName(track))}`;
 }
@@ -158,7 +162,7 @@ function renderFavorites() {
     return `<div class="track-row favorite-row" data-favorite-row="${escapeHtml(track.id)}">
       <div class="track-art" data-cover="${cover.variant}" data-play="${escapeHtml(track.id)}" aria-label="Открыть плеер: ${escapeHtml(track.title)}">
         <span aria-hidden="true">${escapeHtml(cover.initials)}</span>
-        <img class="track-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="" loading="lazy">
+        <img class="track-cover-image" src="${coverUrl(track)}" alt="" loading="lazy">
         <button class="track-play" data-favorite-play="${escapeHtml(track.id)}" aria-label="Воспроизвести ${escapeHtml(track.title)}">▶</button>
       </div>
       <div class="track-meta"><strong>${escapeHtml(track.title)}</strong><span>${escapeHtml(track.artist)}</span></div>
@@ -209,7 +213,7 @@ function render() {
     return `<div class="track-row">
       <div class="track-art" data-cover="${cover.variant}" data-play="${escapeHtml(track.id)}">
         <span aria-hidden="true">${escapeHtml(cover.initials)}</span>
-        <img class="track-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="" loading="lazy">
+        <img class="track-cover-image" src="${coverUrl(track)}" alt="" loading="lazy">
         <button class="track-play" data-play="${track.id}" aria-label="Воспроизвести ${escapeHtml(track.title)}">${activeId === track.id && !audio.paused ? "Ⅱ" : "▶"}</button>
       </div>
       <div class="track-meta">
@@ -564,7 +568,7 @@ function updateNowPlaying(track) {
   coverMaskPromise = null;
   coverAudioBeat = 0;
   coverAudioBassPrevious = 0;
-  nowPlayingCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img src="${publicUrl(getTrackCoverPath(track))}" alt="">${shouldAnimateCoverInterior(track.title) ? '<canvas class="cover-interior-visual" id="cover-interior-visual" aria-hidden="true"></canvas>' : ""}`;
+  nowPlayingCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img src="${coverUrl(track)}" alt="">${shouldAnimateCoverInterior(track.title) ? '<canvas class="cover-interior-visual" id="cover-interior-visual" aria-hidden="true"></canvas>' : ""}`;
   const coverImage = nowPlayingCover.querySelector("img");
   coverImage.addEventListener("load", () => { if (shouldAnimateCoverInterior(track.title)) void prepareCoverPersonMask(); }, { once: true });
   coverImage.addEventListener("error", event => event.currentTarget.remove(), { once: true });
@@ -1100,7 +1104,7 @@ async function playTrack(track, forceRestart = false) {
   playerDownload.href=publicDownloadUrl(track); playerDownload.download=getDownloadFileName(track);
   const cover=getTrackCover(track);
   playerCover.dataset.cover=cover.variant;
-  playerCover.innerHTML=`<span>${escapeHtml(cover.initials)}</span><img class="player-cover-image" src="${publicUrl(getTrackCoverPath(track))}" alt="">`;
+  playerCover.innerHTML=`<span>${escapeHtml(cover.initials)}</span><img class="player-cover-image" src="${coverUrl(track)}" alt="">`;
   playerCover.querySelector("img").addEventListener("error",event=>event.currentTarget.remove(),{once:true});
   player.hidden=false; openFullPlayer();
   audio.play().catch(()=>{playerTitle.textContent="Не удалось воспроизвести файл";});
@@ -1254,10 +1258,11 @@ list.addEventListener("change", async event => {
     adminMessage.textContent = "Не удалось загрузить обложку: " + error.message + ". Возможно, в настройках хранилища нужно разрешить изображения JPG, PNG, WebP и GIF.";
     return;
   }
+  coverCacheVersion = Date.now();
   adminMessage.textContent = `Обложка для «${track.title}» обновлена.`;
   if (activeId === track.id) {
     const cover = getTrackCover(track);
-    playerCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img class="player-cover-image" src="${publicUrl(path)}?v=${Date.now()}" alt="">`;
+    playerCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img class="player-cover-image" src="${coverUrl(track)}" alt="">`;
     playerCover.querySelector("img").addEventListener("error", event => event.currentTarget.remove(), { once: true });
   }
   render();
