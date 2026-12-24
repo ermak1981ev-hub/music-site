@@ -539,9 +539,12 @@ loginForm.addEventListener("submit", async event => {
   const { error } = await supabase.auth.signInWithPassword({ email: data.get("email"), password: data.get("password") });
   if (error) { adminMessage.textContent = "Ошибка входа: " + error.message; return; }
   document.documentElement.dataset.appReady = "true";
-await refreshAuth();
-  await loadTracks();
-  adminMessage.textContent = isAdmin ? "Вход выполнен." : "У этой учётной записи нет прав администратора.";
+  await refreshAuth();
+  if (!isAdmin) {
+    adminMessage.textContent = "У этой учётной записи нет прав администратора.";
+    return;
+  }
+  location.href = "admin.html";
 });
 logoutButton.addEventListener("click", async () => {
   await supabase.auth.signOut();
