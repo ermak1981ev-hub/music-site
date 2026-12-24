@@ -158,6 +158,16 @@ export function getCoverGlowSamples(frequencyData = [], sampleCount = 72) {
 }
 
 
+export function getCoverGlowSideLevels(frequencyData = []) {
+  const samples = getCoverGlowSamples(frequencyData, 64);
+  const groupSize = samples.length / 4;
+  return Array.from({ length: 4 }, (_, side) => {
+    const values = samples.slice(side * groupSize, (side + 1) * groupSize);
+    return values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
+  });
+}
+
+
 export function getOrbPalette(name = "deep-sea") {
   const palettes = {
     "deep-sea": {
