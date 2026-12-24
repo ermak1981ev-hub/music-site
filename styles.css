@@ -2502,7 +2502,7 @@ html:not(.account-page) #account {
   }
 }
 
-/* Audio-reactive light equalizer tracing the album-cover perimeter. */
+/* Soft solar-corona flares around the rounded album-cover perimeter. */
 .now-playing-art {
   position: relative;
   isolation: isolate;
@@ -2512,10 +2512,10 @@ html:not(.account-page) #account {
 }
 .cover-audio-glow {
   position: absolute;
-  inset: -22px;
+  inset: -34px;
   z-index: 2;
-  width: calc(100% + 44px);
-  height: calc(100% + 44px);
+  width: calc(100% + 68px);
+  height: calc(100% + 68px);
   overflow: visible;
   pointer-events: none;
 }
