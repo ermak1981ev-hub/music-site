@@ -167,6 +167,12 @@ export function getCoverGlowSideLevels(frequencyData = []) {
   });
 }
 
+export function getCoverGlowRayLengths(frequencyData = [], rayCount = 48, maxLength = 22) {
+  const count = Math.max(1, Math.min(256, Math.floor(Number(rayCount) || 48)));
+  const length = Math.max(0, Number(maxLength) || 0);
+  return getCoverGlowSamples(frequencyData, count).map(level => level * length);
+}
+
 
 export function getOrbPalette(name = "deep-sea") {
   const palettes = {
