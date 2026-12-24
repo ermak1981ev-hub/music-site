@@ -231,3 +231,8 @@ export function getSolarProminence(level = 0, pulse = 1, maxHeight = 36) {
     opacity: Math.max(0, Math.min(1, (audio * .84 + .08) * beat))
   };
 }
+
+
+export function shouldUseWomanSilhouetteGlow(title) {
+  return String(title || "").trim().toLocaleLowerCase("ru-RU") === "меня птицы рвут изнутри";
+}
