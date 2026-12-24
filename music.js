@@ -298,3 +298,11 @@ export function getCoverArtworkLevels(motion = {}) {
 export function shouldAnimateCoverInterior(title) {
   return String(title || "").trim().toLocaleLowerCase("ru-RU") === "меня птицы рвут изнутри";
 }
+
+
+export function getVersionedCoverUrl(url, version) {
+  const value = String(url ?? "");
+  if (!value) return "";
+  const separator = value.includes("?") ? "&" : "?";
+  return `${value}${separator}v=${encodeURIComponent(String(version ?? ""))}`;
+}
