@@ -195,6 +195,10 @@
     if (accountMessage) accountMessage.textContent = message;
   };
   window.addEventListener("error", event => {
+    // Missing optional cover art is expected: the catalog already has a built-in fallback.
+    // Do not let failed image/media requests overwrite the whole catalog with a startup error.
+    const resourceTag = event.target?.tagName;
+    if (["IMG", "AUDIO", "VIDEO", "SOURCE"].includes(resourceTag)) return;
     const detail = event.message || event.target?.src || event.filename || "Неизвестная ошибка загрузки скрипта";
     show("Ошибка запуска сайта: " + detail);
   }, true);
@@ -209,6 +213,6 @@
   }, 8000);
 })();
 </script>
-<script type="module" src="app.js?v=20261223-29"></script>
+<script type="module" src="app.js?v=20261224-1"></script>
 </body>
 </html>
