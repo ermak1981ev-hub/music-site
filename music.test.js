@@ -136,3 +136,10 @@ test("cover glow samples follow the audio spectrum around the artwork", async ()
   assert.deepEqual(getCoverGlowSamples([], 3), [0, 0, 0]);
   assert.deepEqual(getCoverGlowSamples([255], 2), [1, 1]);
 });
+
+test("cover glow side levels create four smooth audio-reactive regions", async () => {
+  const { getCoverGlowSideLevels } = await import("./music.js");
+  assert.deepEqual(getCoverGlowSideLevels([255, 255, 0, 0]), [1, 1, 0, 0]);
+  assert.deepEqual(getCoverGlowSideLevels([]), [0, 0, 0, 0]);
+  assert.deepEqual(getCoverGlowSideLevels([128]), [128 / 255, 128 / 255, 128 / 255, 128 / 255]);
+});
