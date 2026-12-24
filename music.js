@@ -231,6 +231,26 @@ export function getCoverPersonMaskAlpha(values) {
   );
 }
 
+
+export function getCoverAudioMotion(frequencyData = []) {
+  const values = Array.from(frequencyData ?? [], value =>
+    Math.max(0, Math.min(255, Number(value) || 0)) / 255
+  );
+  const average = (start, end) => {
+    const range = values.slice(start, Math.min(end, values.length));
+    return range.length ? range.reduce((sum, value) => sum + value, 0) / range.length : 0;
+  };
+  const bass = average(2, 10);
+  const mids = average(10, 29);
+  const highs = average(29, 61);
+  return {
+    bass,
+    mids,
+    highs,
+    beat: Math.max(0, Math.min(1, bass * .72 + mids * .28))
+  };
+}
+
 export function shouldAnimateCoverInterior(title) {
   return String(title || "").trim().toLocaleLowerCase("ru-RU") === "меня птицы рвут изнутри";
 }
