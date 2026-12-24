@@ -218,3 +218,30 @@ test("cover artwork audio levels emphasize bird pulses and keep every value boun
   const levels = getCoverArtworkLevels({ bass: 9, mids: -2, highs: 4, beat: 8 });
   assert.ok(Object.values(levels).every(value => value >= 0 && value <= 1));
 });
+
+
+test("cover uploads accept GIF alongside JPEG, PNG and WebP", async () => {
+  const { getImageUploadInfo } = await import("./music.js");
+  assert.deepEqual(getImageUploadInfo({ name: "cover.gif", type: "image/gif" }), {
+    supported: true, contentType: "image/gif"
+  });
+  assert.deepEqual(getImageUploadInfo({ name: "cover.png", type: "image/png" }), {
+    supported: true, contentType: "image/png"
+  });
+  assert.deepEqual(getImageUploadInfo({ name: "cover.jpg", type: "image/jpeg" }), {
+    supported: true, contentType: "image/jpeg"
+  });
+  assert.deepEqual(getImageUploadInfo({ name: "cover.webp", type: "image/webp" }), {
+    supported: true, contentType: "image/webp"
+  });
+  assert.deepEqual(getImageUploadInfo({ name: "cover.svg", type: "image/svg+xml" }), {
+    supported: false, contentType: ""
+  });
+});
+
+test("cover upload type can be identified by extension when browser MIME type is empty", async () => {
+  const { getImageUploadInfo } = await import("./music.js");
+  assert.deepEqual(getImageUploadInfo({ name: "animated.GIF", type: "" }), {
+    supported: true, contentType: "image/gif"
+  });
+});
