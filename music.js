@@ -240,15 +240,25 @@ export function getCoverAudioMotion(frequencyData = []) {
     const range = values.slice(start, Math.min(end, values.length));
     return range.length ? range.reduce((sum, value) => sum + value, 0) / range.length : 0;
   };
-  const bass = average(2, 10);
-  const mids = average(10, 29);
-  const highs = average(29, 61);
+  // app.js uses fftSize=256: 128 bins at roughly 172 Hz per bin.
+  const bass = average(0, 2);
+  const mids = average(2, 18);
+  const highs = average(18, 70);
   return {
     bass,
     mids,
     highs,
     beat: Math.max(0, Math.min(1, bass * .72 + mids * .28))
   };
+}
+
+
+export function getCoverBeatPulse(currentBass = 0, previousBass = 0, previousPulse = 0) {
+  const current = Math.max(0, Math.min(1, Number(currentBass) || 0));
+  const previous = Math.max(0, Math.min(1, Number(previousBass) || 0));
+  const decay = Math.max(0, Math.min(1, Number(previousPulse) || 0));
+  const attack = Math.max(0, current - previous) * 3.5;
+  return Math.max(0, Math.min(1, Math.max(attack, decay * .72)));
 }
 
 export function shouldAnimateCoverInterior(title) {
