@@ -132,6 +132,9 @@ function updateCatalogView() {
 }
 
 window.addEventListener("hashchange", updateCatalogView);
+window.addEventListener("hashchange", () => {
+  if (isAdmin && location.hash === "#admin") location.replace("admin.html");
+});
 updateCatalogView();
 
 function escapeHtml(value) {
