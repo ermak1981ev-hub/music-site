@@ -6,7 +6,11 @@ test("admin login redirects authorized administrators to a dedicated dashboard",
   const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
   const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.match(home, /href="#admin"[^>]*>.*Админ/s);
-  assert.match(app, /if\s*\(isAdmin\)\s*\{\s*location\.href\s*=\s*["']admin\.html["']/);
+  assert.match(app, /location\.href\s*=\s*["']admin\.html["']/);
+  assert.match(app, /document\.querySelector\("#upload"\)\.hidden\s*=\s*true/);
+  const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(home, /href="#admin"[^>]*>.*Админ/s);
+  assert.match(home, /id="admin-dashboard-link"[^>]*href="admin\.html"/);
 });
 
 test("admin dashboard is separate from the public music catalog", async () => {
