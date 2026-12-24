@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCoverGlowSamples, getCoverCoronaFlare, getCatalogPlayId } from "./music.js?v=20261224-4";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCoverGlowSamples, getCoverCoronaFlare, getCatalogPlayId } from "./music.js?v=20261224-5";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -637,8 +637,8 @@ function drawCoverGlow(frequencyData, energy, time) {
     const tipY = baseY + point.ny * length + ty * Math.sin(index * 2.1 + time) * spread * .28;
 
     const bloom = ctx.createRadialGradient(
-      baseX + point.nx * length * .48, baseY + point.ny * length * .48, 0,
-      baseX + point.nx * length * .48, baseY + point.ny * length * .48, length * .9
+      baseX + point.nx * length * .55, baseY + point.ny * length * .55, 0,
+      baseX + point.nx * length * .55, baseY + point.ny * length * .55, length * .9
     );
     bloom.addColorStop(0, "#fff4c7");
     bloom.addColorStop(.28, "#ffc15d99");
@@ -649,8 +649,8 @@ function drawCoverGlow(frequencyData, energy, time) {
     ctx.ellipse(
       baseX + point.nx * length * .45,
       baseY + point.ny * length * .45,
-      Math.max(2, spread * .8), Math.max(4, length * .72),
-      Math.atan2(point.ny, point.nx), 0, Math.PI * 2
+      Math.max(2, spread * .8), Math.max(4, length * .45),
+      Math.atan2(point.ny, point.nx) - Math.PI / 2, 0, Math.PI * 2
     );
     ctx.fill();
 
