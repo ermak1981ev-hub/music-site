@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isAdminUser } from "./auth-routing.js?v=20261224-1";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 import { getAudioUploadInfo, createAudioUploadBody, createTrackMetadata, getUploadStatusMessage } from "./music.js?v=20261224-18";
@@ -18,7 +19,7 @@ function escapeHtml(value) {
 }
 
 function showDashboard(user) {
-  isAdmin = user?.app_metadata?.role === "admin";
+  isAdmin = isAdminUser(user);
   if (!isAdmin) {
     location.replace("index.html#admin");
     return false;
