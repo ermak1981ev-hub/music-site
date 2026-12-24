@@ -1,0 +1,176 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
+import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
+import { getAudioUploadInfo, createAudioUploadBody, createTrackMetadata, getUploadStatusMessage } from "./music.js?v=20261224-18";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const dashboard = document.querySelector("#admin-dashboard");
+const loading = document.querySelector("#admin-loading");
+const uploadInput = document.querySelector("#audio-files");
+const uploadMessage = document.querySelector("#upload-message");
+const statsMessage = document.querySelector("#stats-message");
+const tracksMessage = document.querySelector("#tracks-message");
+const trackRows = document.querySelector("#admin-track-rows");
+let isAdmin = false;
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+
+function showDashboard(user) {
+  isAdmin = user?.app_metadata?.role === "admin";
+  if (!isAdmin) {
+    location.replace("index.html#admin");
+    return false;
+  }
+  document.querySelector("#admin-email").textContent = user.email ?? "";
+  loading.hidden = true;
+  dashboard.hidden = false;
+  void loadAnalytics();
+  void loadTracks();
+  return true;
+}
+
+async function requireAdmin() {
+  const { data, error } = await supabase.auth.getSession();
+  if (error || !data.session?.user || !showDashboard(data.session.user)) {
+    if (error) loading.textContent = "Не удалось проверить вход. Вернись на сайт и попробуй войти ещё раз.";
+    return;
+  }
+}
+
+async function loadAnalytics() {
+  if (!isAdmin) return;
+  statsMessage.textContent = "Загружаю статистику…";
+  const { data, error } = await supabase.from("site_events")
+    .select("event_type, visitor_id, track_id, track_title, created_at")
+    .order("created_at", { ascending: false }).limit(10000);
+  if (error) {
+    statsMessage.textContent = "Не удалось загрузить статистику: " + error.message;
+    return;
+  }
+  const summary = summarizeAnalytics(data);
+  document.querySelector("#stats-visits").textContent = summary.visits.toLocaleString("ru-RU");
+  document.querySelector("#stats-unique").textContent = summary.uniqueVisitors.toLocaleString("ru-RU");
+  document.querySelector("#stats-plays").textContent = summary.plays.toLocaleString("ru-RU");
+  document.querySelector("#stats-downloads").textContent = summary.downloads.toLocaleString("ru-RU");
+  const maxValue = Math.max(1, ...summary.daily.flatMap(day => [day.visits, day.plays, day.downloads]));
+  document.querySelector("#stats-daily").innerHTML = summary.daily.map(day => {
+    const label = new Intl.DateTimeFormat("ru-RU", {day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(day.date + "T00:00:00Z"));
+    const bar = (name,value) => '<span class="stats-bar-row"><span>' + name + ': <b>' + value + '</b></span><i><em style="width:' + (value/maxValue*100) + '%"></em></i></span>';
+    return '<div class="stats-day"><strong>' + label + '</strong><div>' + bar("Визиты",day.visits) + bar("Слушали",day.plays) + bar("Скачали",day.downloads) + '</div></div>';
+  }).join("");
+  const topTracks = summary.topTracks.slice(0,10);
+  document.querySelector("#stats-track-rows").innerHTML = topTracks.length
+    ? topTracks.map(track => '<tr><td>' + escapeHtml(track.title) + '</td><td>' + track.plays + '</td><td>' + track.downloads + '</td></tr>').join("")
+    : '<tr><td colspan="3">Пока нет прослушиваний и скачиваний.</td></tr>';
+  statsMessage.textContent = data.length === 10000 ? "Показаны последние 10 000 событий." : "Данные обновлены.";
+}
+
+async function loadTracks() {
+  if (!isAdmin) return;
+  tracksMessage.textContent = "Загружаю библиотеку…";
+  const { data, error } = await supabase.from("music_tracks")
+    .select("id,title,artist,storage_path").order("created_at", {ascending:false}).limit(500);
+  if (error) {
+    tracksMessage.textContent = "Не удалось загрузить библиотеку: " + error.message;
+    return;
+  }
+  trackRows.innerHTML = data.length ? data.map(track => `
+    <tr data-track-row="${escapeHtml(track.id)}">
+      <td><input data-title value="${escapeHtml(track.title)}" aria-label="Название песни"></td>
+      <td><input data-artist value="${escapeHtml(track.artist)}" aria-label="Исполнитель"></td>
+      <td><div class="admin-row-actions"><button type="button" data-save>Сохранить</button><button type="button" data-delete>Удалить</button></div></td>
+    </tr>`).join("") : '<tr><td colspan="3">В библиотеке пока нет композиций.</td></tr>';
+  tracksMessage.textContent = "В библиотеке: " + data.length + " композиций.";
+}
+
+uploadInput.addEventListener("change", async event => {
+  const files = Array.from(event.target.files ?? []);
+  if (!files.length) return;
+  if (!isAdmin) return;
+  let uploaded = 0, failed = 0;
+  uploadInput.disabled = true;
+  for (const file of files) {
+    const info = getAudioUploadInfo(file);
+    if (!info.supported || file.size > 50 * 1024 * 1024) {
+      failed++;
+      uploadMessage.textContent = !info.supported
+        ? getUploadStatusMessage({state:"unsupported",fileName:file.name})
+        : getUploadStatusMessage({state:"too-large",fileName:file.name});
+      continue;
+    }
+    uploadMessage.textContent = getUploadStatusMessage({state:"uploading",fileName:file.name});
+    const path = crypto.randomUUID() + "/" + file.name.replace(/[^\w. -]/g,"_");
+    try {
+      const {error:storageError} = await supabase.storage.from("music").upload(path,createAudioUploadBody(file,info.contentType),{contentType:info.contentType,upsert:false});
+      if (storageError) throw storageError;
+      const metadata = createTrackMetadata({title:file.name.replace(/\.[^.]+$/,""),artist:"Неизвестный исполнитель",duration:0});
+      const {error:insertError} = await supabase.from("music_tracks").insert({title:metadata.title,artist:metadata.artist,genre:"",duration:0,storage_path:path});
+      if (insertError) {
+        await supabase.storage.from("music").remove([path]);
+        throw insertError;
+      }
+      uploaded++;
+    } catch (error) {
+      failed++;
+      uploadMessage.textContent = "Не удалось загрузить «" + file.name + "»: " + (error?.message ?? String(error));
+    }
+  }
+  uploadInput.value = "";
+  uploadInput.disabled = false;
+  if (uploaded) {
+    uploadMessage.textContent = "Успешно добавлено композиций: " + uploaded + (failed ? ". Ошибок: " + failed + "." : ".");
+    await loadTracks();
+  }
+});
+
+trackRows.addEventListener("click", async event => {
+  const row = event.target.closest("[data-track-row]");
+  if (!row || !isAdmin) return;
+  if (event.target.closest("[data-save]")) {
+    const values = {
+      title: row.querySelector("[data-title]").value.trim(),
+      artist: row.querySelector("[data-artist]").value.trim()
+    };
+    if (!values.title || !values.artist) {
+      tracksMessage.textContent = "Название и исполнитель не должны быть пустыми.";
+      return;
+    }
+    const {error} = await supabase.from("music_tracks").update(values).eq("id",row.dataset.trackRow);
+    tracksMessage.textContent = error ? "Ошибка сохранения: " + error.message : "Изменения сохранены.";
+    if (!error) await loadTracks();
+  }
+  if (event.target.closest("[data-delete]")) {
+    const title = row.querySelector("[data-title]").value;
+    if (!confirm("Удалить композицию «" + title + "»?")) return;
+    const {data,error} = await supabase.from("music_tracks").select("storage_path").eq("id",row.dataset.trackRow).single();
+    if (error) {
+      tracksMessage.textContent = "Не удалось получить файл: " + error.message;
+      return;
+    }
+    const {error:deleteError} = await supabase.from("music_tracks").delete().eq("id",row.dataset.trackRow);
+    if (deleteError) {
+      tracksMessage.textContent = "Ошибка удаления: " + deleteError.message;
+      return;
+    }
+    if (data?.storage_path) {
+      const {error:storageError} = await supabase.storage.from("music").remove([data.storage_path]);
+      if (storageError) tracksMessage.textContent = "Запись удалена, но аудиофайл не удалился: " + storageError.message;
+    }
+    await loadTracks();
+  }
+});
+
+document.querySelector("#stats-refresh").addEventListener("click", () => void loadAnalytics());
+document.querySelector("#tracks-refresh").addEventListener("click", () => void loadTracks());
+document.querySelector("#admin-logout").addEventListener("click", async () => {
+  await supabase.auth.signOut();
+  location.replace("index.html");
+});
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") location.replace("index.html#admin");
+  else if (session?.user && !isAdmin) showDashboard(session.user);
+});
+
+await requireAdmin();
