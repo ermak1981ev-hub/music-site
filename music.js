@@ -261,6 +261,21 @@ export function getCoverBeatPulse(currentBass = 0, previousBass = 0, previousPul
   return Math.max(0, Math.min(1, Math.max(attack, decay * .72)));
 }
 
+
+export function getCoverArtworkLevels(motion = {}) {
+  const level = value => Math.max(0, Math.min(1, Number(value) || 0));
+  const bass = level(motion.bass);
+  const mids = level(motion.mids);
+  const highs = level(motion.highs);
+  const beat = level(motion.beat);
+  return {
+    centralBird: level(beat * .8 + highs * .18),
+    sideBirds: level(beat * .55 + mids * .35),
+    hairGlow: level(bass * .25 + mids * .25 + beat * .3),
+    featherSpark: level(highs * .55 + beat * .35)
+  };
+}
+
 export function shouldAnimateCoverInterior(title) {
   return String(title || "").trim().toLocaleLowerCase("ru-RU") === "меня птицы рвут изнутри";
 }
