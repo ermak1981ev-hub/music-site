@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId } from "./music.js?v=20261224-9";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior } from "./music.js?v=20261224-10";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -554,7 +554,7 @@ function updateNowPlaying(track) {
   nowPlayingArtist.textContent = track.artist;
   const cover = getTrackCover(track);
   nowPlayingCover.dataset.cover = cover.variant;
-  nowPlayingCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img src="${publicUrl(getTrackCoverPath(track))}" alt="">`;
+  nowPlayingCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img src="${publicUrl(getTrackCoverPath(track))}" alt="">${shouldAnimateCoverInterior(track.title) ? '<canvas class="cover-interior-visual" id="cover-interior-visual" aria-hidden="true"></canvas>' : ""}`;
   nowPlayingCover.querySelector("img").addEventListener("error", event => event.currentTarget.remove(), { once: true });
   fullPlayerDownload.href = publicDownloadUrl(track);
   fullPlayerDownload.download = getDownloadFileName(track);
@@ -635,6 +635,68 @@ function cycleMilkdropPreset() {
   milkdropVisualizer.loadPreset(milkdropPresets[milkdropPresetKeys[milkdropPresetIndex]], 2.5);
   milkdropLastPresetChange = performance.now();
 }
+function drawCoverInteriorAnimation(frequencyData, time) {
+  const canvas = nowPlayingCover.querySelector("#cover-interior-visual");
+  if (!canvas) return;
+  const width = Math.max(1, canvas.clientWidth);
+  const height = Math.max(1, canvas.clientHeight);
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  const energyAt = (index) => (frequencyData[index] || 0) / 255;
+  const bass = energyAt(3) * .7 + energyAt(6) * .3;
+  const mids = energyAt(17) * .55 + energyAt(24) * .45;
+  const highs = energyAt(38) * .5 + energyAt(52) * .5;
+
+  // Warm light blooms stay inside the artwork and gently illuminate the hair and shoulders.
+  ctx.globalCompositeOperation = "screen";
+  const blooms = [
+    { x: .34, y: .39, power: highs, radius: .22 },
+    { x: .68, y: .43, power: mids, radius: .19 },
+    { x: .50, y: .68, power: bass, radius: .25 }
+  ];
+  blooms.forEach((b, i) => {
+    const pulse = .55 + .45 * Math.max(0, Math.sin(time * (2.2 + i * .6) + i * 1.8));
+    const r = width * b.radius * (.72 + b.power * 1.25);
+    const gradient = ctx.createRadialGradient(width*b.x,height*b.y,0,width*b.x,height*b.y,r);
+    gradient.addColorStop(0, `rgba(255, 184, 91, ${.10 + b.power * .19 * pulse})`);
+    gradient.addColorStop(.42, `rgba(255, 111, 42, ${.045 + b.power * .08 * pulse})`);
+    gradient.addColorStop(1, "rgba(255, 90, 20, 0)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(width*b.x-r,height*b.y-r,r*2,r*2);
+  });
+
+  // Tiny glowing feather-like flecks drift through the existing birds and around the figure.
+  const motes = [
+    [.16,.34,.7],[.23,.28,.9],[.31,.32,1.1],[.40,.25,.8],[.58,.28,1.2],
+    [.70,.32,.9],[.79,.39,.8],[.22,.53,1.1],[.33,.60,.8],[.68,.59,1.0],
+    [.78,.67,.7],[.39,.76,.8],[.59,.80,1.1],[.47,.48,.7],[.56,.52,.8],[.27,.72,.7]
+  ];
+  motes.forEach(([px,py,s],i) => {
+    const band = frequencyData[(i*3+8) % Math.max(1,frequencyData.length)] / 255;
+    const drift = (time * (.018 + band * .035) * (i%2 ? 1 : -1));
+    const x = ((px + Math.sin(time*.7+i*2.1)*.012 + 1) % 1) * width;
+    const y = ((py - drift + 1) % 1) * height;
+    const flicker = .22 + band * .62 + .16 * Math.max(0,Math.sin(time*4+i*1.7));
+    const radius = (1.1 + band*2.3) * s;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(Math.sin(time*1.3+i)*.8);
+    ctx.globalAlpha = flicker;
+    ctx.shadowColor = "#ff9b45";
+    ctx.shadowBlur = 5 + band*11;
+    ctx.fillStyle = i%3===0 ? "#fff0bd" : "#ffad55";
+    ctx.beginPath();
+    ctx.ellipse(0,0,radius*.55,radius*1.8,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+}
 function startVisualizer() {
   if (visualizerFrame) cancelAnimationFrame(visualizerFrame);
   try {
@@ -658,6 +720,7 @@ function startVisualizer() {
     if (analyser) analyser.getByteFrequencyData(data); else data.fill(18);
     const energy = data.reduce((sum, value) => sum + value, 0) / Math.max(1, data.length) / 255;
     const time = performance.now() / 1000;
+    if (shouldAnimateCoverInterior(nowPlayingTitle.textContent)) drawCoverInteriorAnimation(data, time);
     if (visualizerType === "milkdrop") {
       if (milkdropVisualizer) {
         const targetWidth = Math.round(width * ratio), targetHeight = Math.round(height * ratio);
