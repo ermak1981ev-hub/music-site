@@ -221,6 +221,16 @@ export function getCoverCoronaFlare(level = 0, pulse = 1, maxLength = 20) {
 }
 
 
+
+export function getCoverPersonMaskAlpha(values) {
+  if (!values || typeof values.length !== "number") return new Uint8ClampedArray();
+  const source = Array.from(values, value => Number(value) || 0);
+  const binaryMask = source.every(value => value >= 0 && value <= 1);
+  return Uint8ClampedArray.from(source, value =>
+    Math.round(Math.max(0, Math.min(255, binaryMask ? value * 255 : value)))
+  );
+}
+
 export function shouldAnimateCoverInterior(title) {
   return String(title || "").trim().toLocaleLowerCase("ru-RU") === "меня птицы рвут изнутри";
 }
