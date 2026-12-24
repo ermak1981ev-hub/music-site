@@ -172,3 +172,11 @@ export function getFavoriteTrackIds(rows = []) {
 export function getNextRepeatMode(mode) {
   return ({ off: "all", all: "one", one: "off" })[mode] ?? "all";
 }
+
+export function getRepeatButtonPresentation(mode) {
+  const normalized = ["off", "all", "one"].includes(mode) ? mode : "off";
+  return {
+    symbol: normalized === "one" ? "↻¹" : "↻",
+    label: ({ off: "выключен", all: "всего списка", one: "одной песни" })[normalized]
+  };
+}
