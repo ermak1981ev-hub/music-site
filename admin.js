@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isAdminUser } from "./auth-routing.js?v=20261224-1";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
-import { getAudioUploadInfo, createAudioUploadBody, createTrackMetadata, getUploadStatusMessage } from "./music.js?v=20261224-18";
+import { getAudioUploadInfo, createAudioUploadBody, createTrackMetadata, getUploadStatusMessage, formatTrackCount } from "./music.js?v=20261224-19";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const dashboard = document.querySelector("#admin-dashboard");
@@ -12,6 +12,8 @@ const uploadMessage = document.querySelector("#upload-message");
 const statsMessage = document.querySelector("#stats-message");
 const tracksMessage = document.querySelector("#tracks-message");
 const trackRows = document.querySelector("#admin-track-rows");
+const tracksSection = document.querySelector("#admin-tracks-section");
+const trackCount = document.querySelector("#uploaded-track-count");
 let isAdmin = false;
 
 function escapeHtml(value) {
@@ -28,7 +30,7 @@ function showDashboard(user) {
   loading.hidden = true;
   dashboard.hidden = false;
   void loadAnalytics();
-  void loadTracks();
+  void loadTrackCount();
   return true;
 }
 
@@ -73,15 +75,29 @@ async function loadAnalytics() {
   statsMessage.textContent = data.length === 10000 ? "Показаны последние 10 000 событий." : "Данные обновлены.";
 }
 
+async function loadTrackCount() {
+  if (!isAdmin) return;
+  trackCount.textContent = "Считаю композиции…";
+  const { count, error } = await supabase.from("music_tracks")
+    .select("id", { count: "exact", head: true });
+  if (error) {
+    trackCount.textContent = "Не удалось получить количество";
+    tracksMessage.textContent = "Не удалось посчитать композиции: " + error.message;
+    return;
+  }
+  trackCount.textContent = formatTrackCount(count ?? 0);
+}
+
 async function loadTracks() {
   if (!isAdmin) return;
   tracksMessage.textContent = "Загружаю библиотеку…";
-  const { data, error } = await supabase.from("music_tracks")
-    .select("id,title,artist,storage_path").order("created_at", {ascending:false}).limit(500);
+  const { data, count, error } = await supabase.from("music_tracks")
+    .select("id,title,artist,storage_path", { count: "exact" }).order("created_at", {ascending:false}).limit(500);
   if (error) {
     tracksMessage.textContent = "Не удалось загрузить библиотеку: " + error.message;
     return;
   }
+  trackCount.textContent = formatTrackCount(count ?? data.length);
   trackRows.innerHTML = data.length ? data.map(track => `
     <tr data-track-row="${escapeHtml(track.id)}">
       <td><input data-title value="${escapeHtml(track.title)}" aria-label="Название песни"></td>
@@ -127,7 +143,8 @@ uploadInput.addEventListener("change", async event => {
   uploadInput.disabled = false;
   if (uploaded) {
     uploadMessage.textContent = "Успешно добавлено композиций: " + uploaded + (failed ? ". Ошибок: " + failed + "." : ".");
-    await loadTracks();
+    if (tracksSection.hidden) await loadTrackCount();
+    else await loadTracks();
   }
 });
 
@@ -169,6 +186,15 @@ trackRows.addEventListener("click", async event => {
 });
 
 document.querySelector("#stats-refresh").addEventListener("click", () => void loadAnalytics());
+document.querySelector("#open-tracks").addEventListener("click", () => {
+  tracksSection.hidden = false;
+  void loadTracks();
+  tracksSection.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+document.querySelector("#tracks-close").addEventListener("click", () => {
+  tracksSection.hidden = true;
+  document.querySelector("#library-summary").scrollIntoView({ behavior: "smooth", block: "center" });
+});
 document.querySelector("#tracks-refresh").addEventListener("click", () => void loadTracks());
 document.querySelector("#admin-logout").addEventListener("click", async () => {
   await supabase.auth.signOut();
