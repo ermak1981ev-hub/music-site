@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCoverGlowSamples, getCoverGlowSideLevels, getCatalogPlayId } from "./music.js?v=20261224-3";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCoverGlowSamples, getCoverGlowSideLevels, getCoverGlowRayLengths, getCatalogPlayId } from "./music.js?v=20261224-3";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -591,50 +591,65 @@ function drawCoverGlow(frequencyData, energy, time) {
   const ctx = coverGlowCanvas.getContext("2d");
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
+
+  // The canvas is transparent over the artwork: every stroke stays on or outside
+  // the rounded cover edge, so the image itself never flashes or gets squared off.
+  const inset = 22;
+  const left = inset, top = inset, right = width - inset, bottom = height - inset;
+  const radius = Math.max(8, Math.min(22, Number.parseFloat(getComputedStyle(nowPlayingCover).borderTopLeftRadius) || 22));
+  const levels = getCoverGlowSideLevels(frequencyData);
+  const rays = getCoverGlowRayLengths(frequencyData, 48, 19);
+  const sidePoints = [];
+  const raysPerSide = 12;
+  for (let i = 0; i < raysPerSide; i++) {
+    const progress = (i + .5) / raysPerSide;
+    sidePoints.push({ x: left + progress * (right - left), y: top, dx: 0, dy: -1, sample: i });
+  }
+  for (let i = 0; i < raysPerSide; i++) {
+    const progress = (i + .5) / raysPerSide;
+    sidePoints.push({ x: right, y: top + progress * (bottom - top), dx: 1, dy: 0, sample: raysPerSide + i });
+  }
+  for (let i = 0; i < raysPerSide; i++) {
+    const progress = (i + .5) / raysPerSide;
+    sidePoints.push({ x: right - progress * (right - left), y: bottom, dx: 0, dy: 1, sample: raysPerSide * 2 + i });
+  }
+  for (let i = 0; i < raysPerSide; i++) {
+    const progress = (i + .5) / raysPerSide;
+    sidePoints.push({ x: left, y: bottom - progress * (bottom - top), dx: -1, dy: 0, sample: raysPerSide * 3 + i });
+  }
+
   ctx.save();
   ctx.globalCompositeOperation = "screen";
+  ctx.lineCap = "round";
 
-  const inset = 12;
-  const radius = 22;
-  const left = inset, top = inset, right = width - inset, bottom = height - inset;
-  const levels = getCoverGlowSideLevels(frequencyData);
-  const centers = [
-    { x: width / 2, y: top + 2, w: width * .78, h: height * .48 },
-    { x: right - 2, y: height / 2, w: width * .48, h: height * .78 },
-    { x: width / 2, y: bottom - 2, w: width * .78, h: height * .48 },
-    { x: left + 2, y: height / 2, w: width * .48, h: height * .78 }
-  ];
-
-  // Broad amber and sunset-orange light pools breathe independently on each side.
-  centers.forEach((side, index) => {
-    const audioLevel = levels[index];
-    const pulse = .92 + Math.sin(time * 2.1 + index * .8) * .08;
-    const intensity = Math.min(1, (.12 + audioLevel * .88) * pulse);
-    const glow = ctx.createRadialGradient(side.x, side.y, 2, side.x, side.y, Math.max(side.w, side.h));
-    glow.addColorStop(0, `rgba(255, 190, 92, ${.2 + intensity * .48})`);
-    glow.addColorStop(.32, `rgba(255, 126, 42, ${.12 + intensity * .34})`);
-    glow.addColorStop(1, "rgba(255, 92, 24, 0)");
-    ctx.globalAlpha = .55 + intensity * .45;
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, height);
-  });
-
-  // A continuous, soft perimeter replaces the old outward-pointing equalizer bars.
-  const perimeter = ctx.createLinearGradient(left, top, right, bottom);
-  perimeter.addColorStop(0, "#ffd18a");
-  perimeter.addColorStop(.28, "#ff9a43");
-  perimeter.addColorStop(.58, "#ffbd63");
-  perimeter.addColorStop(1, "#f47732");
+  // A restrained warm halo follows the same rounded geometry as the cover.
   const averageLevel = levels.reduce((sum, value) => sum + value, 0) / levels.length;
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") ctx.roundRect(left, top, right - left, bottom - top, radius);
   else ctx.rect(left, top, right - left, bottom - top);
-  ctx.globalAlpha = .34 + averageLevel * .48;
-  ctx.strokeStyle = perimeter;
-  ctx.lineWidth = 2 + averageLevel * 2;
-  ctx.shadowColor = "#ff963f";
-  ctx.shadowBlur = 18 + averageLevel * 34;
+  ctx.strokeStyle = "#ffad55";
+  ctx.globalAlpha = .16 + averageLevel * .24;
+  ctx.lineWidth = 3 + averageLevel * 2;
+  ctx.shadowColor = "#ff8a32";
+  ctx.shadowBlur = 13 + averageLevel * 20;
   ctx.stroke();
+
+  // Fine golden-orange rays rise from the frame in time with individual frequency bins.
+  sidePoints.forEach((point, index) => {
+    const level = rays[point.sample] / 19;
+    const pulse = .88 + Math.sin(time * 3.2 + index * .47) * .12;
+    const rayLength = (2 + rays[point.sample]) * pulse;
+    if (rayLength < 2.8) return;
+    ctx.beginPath();
+    ctx.moveTo(point.x, point.y);
+    ctx.lineTo(point.x + point.dx * rayLength, point.y + point.dy * rayLength);
+    ctx.strokeStyle = index % 3 === 0 ? "#ffe2a0" : "#ff9b45";
+    ctx.globalAlpha = .28 + level * .7;
+    ctx.lineWidth = 1 + level * 1.5;
+    ctx.shadowColor = "#ff9a43";
+    ctx.shadowBlur = 5 + level * 13;
+    ctx.stroke();
+  });
   ctx.restore();
 }
 function startVisualizer() {
