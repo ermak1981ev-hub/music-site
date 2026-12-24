@@ -29,3 +29,13 @@
 .admin-loading { max-width:600px; margin:18vh auto; padding:30px; text-align:center; color:#b7c6df; }
 .admin-dashboard-page [hidden] { display:none!important; }
 @media(max-width:650px) { .admin-dashboard-page main { width:calc(100% - 24px); padding-top:20px; } .admin-topbar { padding-left:12px; padding-right:12px; } .admin-topbar .brand { font-size:12px; } .admin-topbar nav { margin-right:10px; } .admin-topbar nav a { font-size:12px; } .admin-topbar #admin-logout { padding:9px 12px; font-size:12px; } .admin-section-heading { align-items:flex-start; flex-direction:column; } .admin-dashboard-section { margin-top:20px; } }
+
+.library-summary-card { width:100%; margin-top:26px; padding:22px 26px; display:flex; align-items:center; gap:20px; border:1px solid #62e6d566; border-radius:20px; background:linear-gradient(110deg,#10263a,#14213a 68%,#202044); color:#effbff; text-align:left; cursor:pointer; box-shadow:0 16px 42px #0003; transition:transform .2s ease,border-color .2s ease,background .2s ease; }
+.library-summary-card:hover { transform:translateY(-2px); border-color:#8df1e7; background:linear-gradient(110deg,#15334a,#192a48 68%,#292955); }
+.library-summary-copy { display:flex; flex-direction:column; gap:6px; }
+.library-summary-copy strong { font-size:clamp(19px,3vw,25px); }
+.library-summary-copy small { color:#aabbd5; font-size:13px; }
+.library-summary-count { margin-left:auto; color:#80e9df; font-size:clamp(16px,2.5vw,22px); font-weight:800; white-space:nowrap; }
+.library-summary-arrow { color:#80e9df; font-size:28px; }
+#admin-tracks-section { scroll-margin-top:20px; }
+@media(max-width:520px) { .library-summary-card { padding:18px; gap:10px; flex-wrap:wrap; } .library-summary-copy { flex:1 1 100%; } .library-summary-count { margin-left:0; } .library-summary-arrow { margin-left:auto; } }
