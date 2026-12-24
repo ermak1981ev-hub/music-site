@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261224-23">
-  <link rel="stylesheet" href="admin.css?v=20261224-1">
+  <link rel="stylesheet" href="admin.css?v=20261224-2">
 </head>
 <body class="admin-dashboard-page">
   <header class="topbar admin-topbar">
@@ -25,6 +25,12 @@
       <p>Управление музыкальной библиотекой и статистикой сайта.</p>
       <span id="admin-email" class="admin-email"></span>
     </section>
+
+    <button id="open-tracks" class="library-summary-card" type="button" aria-controls="admin-tracks-section">
+      <span class="library-summary-copy"><span class="eyebrow">МУЗЫКАЛЬНАЯ БИБЛИОТЕКА</span><strong>Загруженные композиции</strong><small>Нажми, чтобы открыть полный список</small></span>
+      <span class="library-summary-count" id="uploaded-track-count">Считаю композиции…</span>
+      <span class="library-summary-arrow" aria-hidden="true">→</span>
+    </button>
 
     <section class="admin-dashboard-section" aria-labelledby="stats-title">
       <div class="admin-section-heading">
@@ -55,14 +61,14 @@
       <p id="upload-message" class="admin-status" role="status" aria-live="polite"></p>
     </section>
 
-    <section class="admin-dashboard-section" aria-labelledby="tracks-title">
-      <div class="admin-section-heading"><div><p class="eyebrow">УПРАВЛЕНИЕ КОЛЛЕКЦИЕЙ</p><h2 id="tracks-title">Загруженные композиции</h2></div><button id="tracks-refresh" class="secondary-button" type="button">Обновить список</button></div>
+    <section id="admin-tracks-section" class="admin-dashboard-section" aria-labelledby="tracks-title" hidden>
+      <div class="admin-section-heading"><div><p class="eyebrow">УПРАВЛЕНИЕ КОЛЛЕКЦИЕЙ</p><h2 id="tracks-title">Загруженные композиции</h2></div><div class="admin-row-actions"><button id="tracks-refresh" class="secondary-button" type="button">Обновить список</button><button id="tracks-close" class="secondary-button" type="button">Свернуть список</button></div></div>
       <div class="admin-track-list-wrap"><table class="admin-track-table"><thead><tr><th>Название</th><th>Исполнитель</th><th>Действия</th></tr></thead><tbody id="admin-track-rows"><tr><td colspan="3">Загружаю библиотеку…</td></tr></tbody></table></div>
       <p id="tracks-message" class="admin-status" role="status" aria-live="polite"></p>
     </section>
   </main>
 
   <section id="admin-loading" class="admin-loading" role="status">Проверяю права доступа…</section>
-  <script type="module" src="admin.js?v=20261224-2"></script>
+  <script type="module" src="admin.js?v=20261224-3"></script>
 </body>
 </html>
