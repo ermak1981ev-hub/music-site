@@ -33,7 +33,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Orbitron:wght@500;600;700;800;900&family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&display=swap" rel="stylesheet">
   <script type="importmap">
   {
     "imports": {
@@ -42,29 +42,42 @@
     }
   }
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261224-19">
+  <link rel="stylesheet" href="styles.css?v=20261224-20">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="#home" aria-label="Музыкальная волна, главная"><span class="brand-mark">𝄞</span><span>Музыкальная<br>волна</span></a>
-    <nav aria-label="Главная навигация"><a class="active" href="#home">⌂ <span>Главная</span></a><a href="#catalog">♫ <span>Каталог</span></a><a href="account.html">♡ <span>Личный кабинет</span></a><a href="#admin">♙ <span>Администратор</span></a></nav>
+  <header class="topbar topbar-v2">
+    <a class="brand brand-v2" href="#home" aria-label="Музыкальная волна, главная">
+      <span class="brand-mark" aria-hidden="true">♫</span>
+      <span class="brand-name">МУЗЫКАЛЬНАЯ <b>ВОЛНА</b></span>
+    </a>
+    <nav class="main-nav-v2" aria-label="Главная навигация">
+      <a class="active" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Главная</span></a>
+      <a href="#catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm12-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></svg><span>Каталог</span></a>
+      <a href="account.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Кабинет</span></a>
+      <a href="#admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7z"/><path d="m9 12 2 2 4-4"/></svg><span>Админ</span></a>
+    </nav>
   </header>
 
   <main id="home">
-    <section class="hero hero-cinematic" id="home">
-      <div class="hero-copy hero-copy-cinematic">
+    <section class="hero hero-cinematic hero-v2" id="home">
+      <div class="hero-v2-glow" aria-hidden="true"></div>
+      <div class="hero-copy hero-copy-cinematic hero-copy-v2">
         <p class="hero-kicker"><span></span> ТВОЁ ПРОСТРАНСТВО ДЛЯ ЗВУКА</p>
-        <h1 class="hero-title" aria-label="Музыка"><span>М</span><span>У</span><span>З</span><span>Ы</span><span>К</span><span>А</span></h1>
-        <p class="hero-slogan">Волна, которая всегда с тобой</p>
-        <a class="primary-button hero-cta" href="#listen">Слушать музыку <span>▶</span></a>
+        <h1 class="hero-title hero-title-v2" aria-label="Музыка"><span>М</span><span>У</span><span>З</span><span>Ы</span><span>К</span><span>А</span></h1>
+        <p class="hero-slogan hero-slogan-v2">Волна, которая всегда с тобой</p>
+        <p class="hero-description-v2">Почувствуй ритм. Найди свою мелодию. Останься в моменте.</p>
+        <a class="primary-button hero-cta hero-cta-v2" href="#listen">Слушать музыку <span aria-hidden="true">↗</span></a>
+        <div class="hero-proof-v2"><span><i></i> МУЗЫКА ДЛЯ ДУШИ</span><span>ТВОЁ НАСТРОЕНИЕ · ТВОЯ ВОЛНА</span></div>
       </div>
-      <div class="hero-art hero-art-cinematic" aria-hidden="true">
-        <img class="headphones-art" src="covers/hero-banner.svg?v=20261221-4" alt="">
+      <div class="hero-art hero-art-cinematic hero-art-v2" aria-hidden="true">
+        <div class="art-orbit-v2 art-orbit-one"></div><div class="art-orbit-v2 art-orbit-two"></div>
+        <div class="art-glass-v2"></div>
+        <img class="headphones-art" src="covers/hero-banner.svg?v=20261224-20" alt="">
+        <span class="art-spark art-spark-one"></span><span class="art-spark art-spark-two"></span><span class="art-spark art-spark-three"></span>
       </div>
-      <div class="hero-equalizer" aria-hidden="true"><i style="--bar:18%;--delay:0s"></i><i style="--bar:35%;--delay:-0.17s"></i><i style="--bar:52%;--delay:-0.34s"></i><i style="--bar:69%;--delay:-0.51s"></i><i style="--bar:18%;--delay:-0.68s"></i><i style="--bar:35%;--delay:-0.8500000000000001s"></i><i style="--bar:52%;--delay:-1.02s"></i><i style="--bar:69%;--delay:-1.1900000000000002s"></i><i style="--bar:18%;--delay:-1.36s"></i><i style="--bar:35%;--delay:0s"></i><i style="--bar:52%;--delay:-0.17s"></i><i style="--bar:69%;--delay:-0.34s"></i><i style="--bar:18%;--delay:-0.51s"></i><i style="--bar:35%;--delay:-0.68s"></i><i style="--bar:52%;--delay:-0.8500000000000001s"></i><i style="--bar:69%;--delay:-1.02s"></i><i style="--bar:18%;--delay:-1.1900000000000002s"></i><i style="--bar:35%;--delay:-1.36s"></i><i style="--bar:52%;--delay:0s"></i><i style="--bar:69%;--delay:-0.17s"></i><i style="--bar:18%;--delay:-0.34s"></i><i style="--bar:35%;--delay:-0.51s"></i><i style="--bar:52%;--delay:-0.68s"></i><i style="--bar:69%;--delay:-0.8500000000000001s"></i><i style="--bar:18%;--delay:-1.02s"></i><i style="--bar:35%;--delay:-1.1900000000000002s"></i><i style="--bar:52%;--delay:-1.36s"></i><i style="--bar:69%;--delay:0s"></i><i style="--bar:18%;--delay:-0.17s"></i><i style="--bar:35%;--delay:-0.34s"></i><i style="--bar:52%;--delay:-0.51s"></i><i style="--bar:69%;--delay:-0.68s"></i><i style="--bar:18%;--delay:-0.8500000000000001s"></i><i style="--bar:35%;--delay:-1.02s"></i><i style="--bar:52%;--delay:-1.1900000000000002s"></i><i style="--bar:69%;--delay:-1.36s"></i></div>
-      <div class="hero-wave" aria-hidden="true"><svg viewBox="0 0 1440 180" preserveAspectRatio="none"><path class="wave-line wave-line-back" d="M0 92 C120 20 180 160 300 90 S480 20 600 92 S780 160 900 88 S1080 20 1200 92 S1320 150 1440 78"/><path class="wave-line wave-line-front" d="M0 112 C120 42 180 178 300 110 S480 42 600 112 S780 178 900 108 S1080 42 1200 112 S1320 168 1440 98"/></svg></div>
-      <div class="hero-bottom"><span>ТВОЯ МУЗЫКА. ТВОЁ НАСТРОЕНИЕ.</span><span>ПРОСТРАНСТВО ДЛЯ ЗВУКА <b>✳</b></span></div>
+      <div class="hero-wave hero-wave-v2" aria-hidden="true"><svg viewBox="0 0 1440 180" preserveAspectRatio="none"><path class="wave-line wave-line-back" d="M0 92 C120 20 180 160 300 90 S480 20 600 92 S780 160 900 88 S1080 20 1200 92 S1320 150 1440 78"/><path class="wave-line wave-line-front" d="M0 112 C120 42 180 178 300 110 S480 42 600 112 S780 178 900 108 S1080 42 1200 112 S1320 168 1440 98"/></svg></div>
+      <div class="hero-bottom hero-bottom-v2"><span>ТВОЯ МУЗЫКА. ТВОЁ НАСТРОЕНИЕ.</span><span>ПРОСТРАНСТВО ДЛЯ ЗВУКА <b>✳</b></span></div>
     </section>
 
     <span id="listen" class="anchor-target" aria-hidden="true"></span>
