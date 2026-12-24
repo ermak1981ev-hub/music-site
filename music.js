@@ -207,3 +207,15 @@ export function getRepeatButtonPresentation(mode) {
     label: ({ off: "выключен", all: "всего списка", one: "одной песни" })[normalized]
   };
 }
+
+
+export function getCoverCoronaFlare(level = 0, pulse = 1, maxLength = 20) {
+  const audio = Math.max(0, Math.min(1, Number(level) || 0));
+  const beat = Math.max(0, Math.min(1, Number(pulse) || 0));
+  const limit = Math.max(0, Number(maxLength) || 0);
+  return {
+    length: (2 + audio * limit) * beat,
+    spread: 1.5 + audio * 5.5,
+    opacity: Math.max(0, Math.min(1, (audio * .9 + .08) * beat))
+  };
+}
