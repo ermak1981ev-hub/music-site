@@ -308,15 +308,20 @@ const profileAvatarForm = document.querySelector("#profile-form");
     accountEmail.value = user.email ?? "";
   }
   authStatus.textContent = isAdmin ? "Администратор" : "Гость";
+  if (isAdmin && location.hash === "#admin") {
+    location.replace("admin.html");
+    return;
+  }
   loginForm.hidden = isAdmin;
   logoutButton.hidden = !isAdmin;
-  fileInput.disabled = !isAdmin;
-  document.querySelector("#upload").hidden = !isAdmin;
-  document.querySelector(".dropzone").classList.toggle("admin-disabled", !isAdmin);
-  adminStats.hidden = !isAdmin;
-  statsSection.hidden = !isAdmin;
+  const dashboardLink = document.querySelector("#admin-dashboard-link");
+  if (dashboardLink) dashboardLink.hidden = !isAdmin;
+  fileInput.disabled = true;
+  document.querySelector("#upload").hidden = true;
+  document.querySelector(".dropzone").classList.add("admin-disabled");
+  adminStats.hidden = true;
+  statsSection.hidden = true;
   render();
-  if (isAdmin) void loadAnalytics();
 }
 
 async function loadAnalytics() {
