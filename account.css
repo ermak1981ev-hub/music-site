@@ -135,3 +135,42 @@
 
 /* Preserve native hidden states when component display rules are active. */
 .account-page [hidden] { display:none !important; }
+
+
+/* Standalone user dashboard, visually aligned with the administrator workspace. */
+.account-page .user-topbar { max-width:1180px; }
+.account-page .user-topbar nav { margin-left:auto; margin-right:22px; }
+.account-page .user-topbar nav a { color:#c6d4ed; text-decoration:none; }
+.account-page .user-welcome {
+  position:relative;
+  overflow:hidden;
+  margin:0 0 26px;
+  padding:34px clamp(20px,4vw,42px);
+  border:1px solid #6689c455;
+  border-radius:24px;
+  background:
+    radial-gradient(ellipse at 92% 4%,#62e6d51c,transparent 34%),
+    linear-gradient(135deg,#142440,#101a33 65%,#202044);
+  box-shadow:0 24px 80px #0004;
+}
+.account-page .user-welcome h1 { margin:8px 0; font-size:clamp(30px,5vw,46px); }
+.account-page .user-welcome>p:not(.eyebrow) { max-width:680px; color:#aabbd5; line-height:1.7; }
+.account-page .user-welcome .admin-email { display:inline-block; margin-top:5px; color:#80e9df; font-size:13px; }
+.account-page .account-section { max-width:1180px; }
+.account-page .account-card { border-color:#6689c455; }
+.account-page .account-auth-grid>.account-form {
+  padding:24px;
+  border:1px solid #6689c433;
+  border-radius:18px;
+  background:linear-gradient(135deg,#ffffff08,#ffffff02);
+}
+.account-page .account-auth-grid>.account-form h3 { margin-top:0; font-size:20px; }
+.account-page .account-settings { margin-top:2px; }
+.account-page .account-settings[open] { gap:22px; }
+@media(max-width:650px) {
+  .account-page .user-topbar { padding-left:12px; padding-right:12px; }
+  .account-page .user-topbar nav { margin-right:0; }
+  .account-page .user-topbar nav a { font-size:12px; }
+  .account-page .user-welcome { margin-bottom:18px; padding:24px 20px; }
+  .account-page .account-auth-grid>.account-form { padding:18px; }
+}
