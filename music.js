@@ -219,3 +219,8 @@ export function getCoverCoronaFlare(level = 0, pulse = 1, maxLength = 20) {
     opacity: Math.max(0, Math.min(1, (audio * .9 + .08) * beat))
   };
 }
+
+
+export function shouldAnimateCoverInterior(title) {
+  return String(title || "").trim().toLocaleLowerCase("ru-RU") === "меня птицы рвут изнутри";
+}
