@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion, getCoverBeatPulse } from "./music.js?v=20261224-14";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion, getCoverBeatPulse, getCoverArtworkLevels } from "./music.js?v=20261224-15";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -721,6 +721,56 @@ function drawCoverInteriorAnimation(frequencyData, time) {
   coverAudioBeat = getCoverBeatPulse(bass, coverAudioBassPrevious, coverAudioBeat);
   coverAudioBassPrevious = bass;
   const beat = Math.max(coverAudioBeat, motion.beat * .28);
+  const artwork = getCoverArtworkLevels({ ...motion, beat });
+
+  // Audio-lit contours trace the large central bird and nearby wings inside the artwork.
+  const birdPoints = [
+    { x: .55, y: .17, power: artwork.centralBird, radius: .17 },
+    { x: .20, y: .19, power: artwork.sideBirds, radius: .085 },
+    { x: .79, y: .16, power: artwork.sideBirds, radius: .095 },
+    { x: .76, y: .34, power: artwork.sideBirds, radius: .075 },
+    { x: .89, y: .40, power: artwork.sideBirds, radius: .07 }
+  ];
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  birdPoints.forEach((bird, index) => {
+    const x = width * bird.x;
+    const y = height * bird.y;
+    const radius = width * bird.radius * (1 + bird.power * .32);
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    glow.addColorStop(0, `rgba(255, 190, 125, ${.035 + bird.power * (index === 0 ? .34 : .22)})`);
+    glow.addColorStop(.48, `rgba(255, 120, 66, ${.018 + bird.power * .12})`);
+    glow.addColorStop(1, "rgba(255, 100, 40, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  });
+
+  // Two fine, curved highlights follow the main bird's outstretched wings.
+  const wingPower = artwork.centralBird;
+  ctx.lineCap = "round";
+  ctx.lineWidth = 1 + wingPower * 2.2;
+  ctx.strokeStyle = `rgba(255, 205, 157, ${.06 + wingPower * .48})`;
+  ctx.shadowColor = "#ff9c62";
+  ctx.shadowBlur = 5 + wingPower * 17;
+  ctx.beginPath();
+  ctx.moveTo(width * .49, height * .19);
+  ctx.bezierCurveTo(width * .43, height * .12, width * .39, height * .045, width * .34, height * .018);
+  ctx.moveTo(width * .57, height * .18);
+  ctx.bezierCurveTo(width * .63, height * .15, width * .69, height * .14, width * .75, height * .17);
+  ctx.stroke();
+  ctx.restore();
+
+  // A soft audio shimmer follows the hair silhouette without obscuring the face.
+  const hairX = width * .49, hairY = height * .43;
+  const hairRadius = width * (.15 + artwork.hairGlow * .055);
+  const hairGlow = ctx.createRadialGradient(hairX, hairY, hairRadius * .12, hairX, hairY, hairRadius);
+  hairGlow.addColorStop(0, `rgba(255, 177, 112, ${.025 + artwork.hairGlow * .15})`);
+  hairGlow.addColorStop(1, "rgba(255, 120, 60, 0)");
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  ctx.fillStyle = hairGlow;
+  ctx.fillRect(hairX - hairRadius, hairY - hairRadius, hairRadius * 2, hairRadius * 2);
+  ctx.restore();
 
   // The one-time person mask adds a soft audio-reactive halo without moving the source artwork.
   if (coverPersonGlowCanvas) {
@@ -775,8 +825,8 @@ function drawCoverInteriorAnimation(frequencyData, time) {
     const drift = (time * (.018 + band * .05 + beat * .065) * (i%2 ? 1 : -1));
     const x = ((px + Math.sin(time*.7+i*2.1)*.012 + 1) % 1) * width;
     const y = ((py - drift + 1) % 1) * height;
-    const flicker = .24 + band * .48 + beat * .28 + .12 * Math.max(0,Math.sin(time*4+i*1.7));
-    const radius = (1.4 + band*2.8 + beat*2.2) * s;
+    const flicker = .18 + band * .38 + artwork.featherSpark * .42 + .12 * Math.max(0,Math.sin(time*4+i*1.7));
+    const radius = (1.2 + band*2.2 + artwork.featherSpark*3.2) * s;
     ctx.save();
     ctx.translate(x,y);
     ctx.rotate(Math.sin(time*1.3+i)*.8);
