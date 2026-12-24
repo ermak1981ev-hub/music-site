@@ -205,3 +205,16 @@ test("cover beat pulse reacts to bass attacks and decays smoothly", async () => 
   assert.equal(getCoverBeatPulse(0, 0, 0.5), 0.36);
   assert.equal(getCoverBeatPulse(0, 0, 0), 0);
 });
+
+
+test("cover artwork audio levels emphasize bird pulses and keep every value bounded", async () => {
+  const { getCoverArtworkLevels } = await import("./music.js");
+  assert.deepEqual(getCoverArtworkLevels({ bass: 0, mids: 0, highs: 0, beat: 0 }), {
+    centralBird: 0, sideBirds: 0, hairGlow: 0, featherSpark: 0
+  });
+  assert.deepEqual(getCoverArtworkLevels({ bass: 1, mids: 0, highs: 0, beat: 1 }), {
+    centralBird: 0.8, sideBirds: 0.55, hairGlow: 0.55, featherSpark: 0.35
+  });
+  const levels = getCoverArtworkLevels({ bass: 9, mids: -2, highs: 4, beat: 8 });
+  assert.ok(Object.values(levels).every(value => value >= 0 && value <= 1));
+});
