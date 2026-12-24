@@ -129,3 +129,10 @@ test("repeat button presentation clearly distinguishes playlist repeat from sing
   assert.deepEqual(getRepeatButtonPresentation("all"), { symbol: "↻", label: "всего списка" });
   assert.deepEqual(getRepeatButtonPresentation("one"), { symbol: "↻¹", label: "одной песни" });
 });
+
+test("cover glow samples follow the audio spectrum around the artwork", async () => {
+  const { getCoverGlowSamples } = await import("./music.js");
+  assert.deepEqual(getCoverGlowSamples([0, 64, 128, 255], 4), [0, 64 / 255, 128 / 255, 1]);
+  assert.deepEqual(getCoverGlowSamples([], 3), [0, 0, 0]);
+  assert.deepEqual(getCoverGlowSamples([255], 2), [1, 1]);
+});
