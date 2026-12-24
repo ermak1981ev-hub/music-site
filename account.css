@@ -1,3 +1,4 @@
+.account-page main > section:not(#account),.account-page .hero,.account-page .catalog,.account-page .admin-access,.account-page .upload-section,.account-page .about,.account-page footer { display:none!important; }
 .account-page main { min-height:calc(100vh - 170px); }
 .account-page .topbar { max-width:1100px; }
 .account-page .topbar nav { gap:24px; }
