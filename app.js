@@ -557,8 +557,14 @@ function updateNowPlaying(track) {
   nowPlayingArtist.textContent = track.artist;
   const cover = getTrackCover(track);
   nowPlayingCover.dataset.cover = cover.variant;
+  coverPersonGlowCanvas = null;
+  coverMaskImage = null;
+  coverMaskPromise = null;
   nowPlayingCover.innerHTML = `<span>${escapeHtml(cover.initials)}</span><img src="${publicUrl(getTrackCoverPath(track))}" alt="">${shouldAnimateCoverInterior(track.title) ? '<canvas class="cover-interior-visual" id="cover-interior-visual" aria-hidden="true"></canvas>' : ""}`;
-  nowPlayingCover.querySelector("img").addEventListener("error", event => event.currentTarget.remove(), { once: true });
+  const coverImage = nowPlayingCover.querySelector("img");
+  coverImage.addEventListener("load", () => { if (shouldAnimateCoverInterior(track.title)) void prepareCoverPersonMask(); }, { once: true });
+  coverImage.addEventListener("error", event => event.currentTarget.remove(), { once: true });
+  if (coverImage.complete && coverImage.naturalWidth && shouldAnimateCoverInterior(track.title)) void prepareCoverPersonMask();
   fullPlayerDownload.href = publicDownloadUrl(track);
   fullPlayerDownload.download = getDownloadFileName(track);
   updateFullFavoriteButton();
@@ -708,6 +714,17 @@ function drawCoverInteriorAnimation(frequencyData, time) {
   const bass = energyAt(3) * .7 + energyAt(6) * .3;
   const mids = energyAt(17) * .55 + energyAt(24) * .45;
   const highs = energyAt(38) * .5 + energyAt(52) * .5;
+
+  // The one-time person mask adds a soft audio-reactive halo without moving the source artwork.
+  if (coverPersonGlowCanvas) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = .16 + highs * .12;
+    ctx.filter = `blur(${Math.max(7, width * .012)}px)`;
+    ctx.drawImage(coverPersonGlowCanvas, 0, 0, width, height);
+    ctx.filter = "none";
+    ctx.restore();
+  }
 
   // Warm light blooms stay inside the artwork and gently illuminate the hair and shoulders.
   ctx.globalCompositeOperation = "screen";
