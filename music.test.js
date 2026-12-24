@@ -164,3 +164,11 @@ test("visualizer mode accepts MilkDrop as a supported full-screen effect", async
   assert.equal(getVisualizerType("milkdrop"), "milkdrop");
   assert.equal(getVisualizerType("unknown"), "orb");
 });
+
+
+test("interior cover animation is enabled only for the selected artwork", async () => {
+  const { shouldAnimateCoverInterior } = await import("./music.js");
+  assert.equal(shouldAnimateCoverInterior("Меня птицы рвут изнутри"), true);
+  assert.equal(shouldAnimateCoverInterior("Дворовая"), false);
+  assert.equal(shouldAnimateCoverInterior("  "), false);
+});
