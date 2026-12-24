@@ -39,6 +39,20 @@ export function getCatalogPlayId(target) {
   return target?.closest?.("[data-play]")?.dataset?.play ?? null;
 }
 
+export function formatTrackCount(count) {
+  const value = Math.max(0, Math.floor(Number(count) || 0));
+  const lastTwo = value % 100;
+  const last = value % 10;
+  const noun = lastTwo >= 11 && lastTwo <= 14
+    ? "композиций"
+    : last === 1
+      ? "композиция"
+      : last >= 2 && last <= 4
+        ? "композиции"
+        : "композиций";
+  return `${value} ${noun}`;
+}
+
 export function formatDuration(seconds) {
   const safeSeconds = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
   const minutes = Math.floor(safeSeconds / 60);
