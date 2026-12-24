@@ -157,3 +157,10 @@ test("cover corona creates soft audio-reactive flares rather than long rigid ray
   assert.deepEqual(getCoverCoronaFlare(1, 1, 20), { length: 22, spread: 7, opacity: 0.9 });
   assert.equal(getCoverCoronaFlare(0.5, 0, 20).opacity, 0);
 });
+
+
+test("visualizer mode accepts MilkDrop as a supported full-screen effect", async () => {
+  const { getVisualizerType } = await import("./music.js");
+  assert.equal(getVisualizerType("milkdrop"), "milkdrop");
+  assert.equal(getVisualizerType("unknown"), "orb");
+});
