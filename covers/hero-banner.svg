@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" role="img" aria-label="Большие футуристичные наушники, виниловая пластинка и световые музыкальные волны">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="650 0 950 760" role="img" aria-label="Футуристичные наушники и виниловая пластинка">
 <defs>
  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#06112b"/><stop offset=".48" stop-color="#0a1c43"/><stop offset="1" stop-color="#160d3d"/></linearGradient>
  <linearGradient id="cyan" x2="1" y2=".3"><stop stop-color="#1be7f5"/><stop offset=".48" stop-color="#498cff"/><stop offset="1" stop-color="#bd65ff"/></linearGradient>
@@ -10,7 +10,7 @@
  <filter id="shadow"><feGaussianBlur in="SourceAlpha" stdDeviation="20"/><feOffset dy="24"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
  <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect width="1600" height="760" fill="url(#bg)"/>
+
 <ellipse cx="1110" cy="360" rx="600" ry="460" fill="url(#aura)" filter="url(#blur)"/>
 <g opacity=".22" stroke="#83b9ff" fill="none"><path d="M0 100H1600M0 650H1600M180 0V760M1420 0V760"/><circle cx="1100" cy="350" r="300"/><circle cx="1100" cy="350" r="380"/></g>
 <g fill="none" stroke="url(#cyan)" filter="url(#glow)" opacity=".7">
