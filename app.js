@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getCatalogPlayId } from "./music.js?v=20261223-10";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId } from "./music.js?v=20261224-1";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -293,6 +293,7 @@ const profileAvatarForm = document.querySelector("#profile-form");
   loginForm.hidden = isAdmin;
   logoutButton.hidden = !isAdmin;
   fileInput.disabled = !isAdmin;
+  document.querySelector("#upload").hidden = !isAdmin;
   document.querySelector(".dropzone").classList.toggle("admin-disabled", !isAdmin);
   adminStats.hidden = !isAdmin;
   statsSection.hidden = !isAdmin;
@@ -842,8 +843,10 @@ function updatePlaybackButtons() {
   const button=document.querySelector("#repeat-toggle");
   button.classList.toggle("is-active",repeatMode!=="off");
   button.setAttribute("aria-pressed", String(repeatMode !== "off"));
-  const label={off:"выключен",all:"всего списка",one:"одной песни"}[repeatMode];
-  button.setAttribute("aria-label","Повтор: "+label);button.title="Повтор: "+label;
+  const repeatPresentation = getRepeatButtonPresentation(repeatMode);
+  button.textContent = repeatPresentation.symbol;
+  button.setAttribute("aria-label","Повтор: "+repeatPresentation.label);
+  button.title = "Повтор: " + repeatPresentation.label;
 }
 playerDownload.addEventListener("click", () => {
   const track = tracks.find(item => item.id === activeId);
