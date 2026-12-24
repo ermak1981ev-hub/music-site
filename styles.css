@@ -2512,10 +2512,10 @@ html:not(.account-page) #account {
 }
 .cover-audio-glow {
   position: absolute;
-  inset: -34px;
+  inset: -58px;
   z-index: 2;
-  width: calc(100% + 68px);
-  height: calc(100% + 68px);
+  width: calc(100% + 116px);
+  height: calc(100% + 116px);
   overflow: visible;
   pointer-events: none;
 }
