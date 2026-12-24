@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+test("registered users get a standalone dashboard matching the admin panel visual system", async () => {
+  const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
+  const css = await readFile(new URL("../account.css", import.meta.url), "utf8");
+
+  assert.match(html, /class="account-page"/);
+  assert.match(html, /id="user-welcome"/);
+  assert.match(html, /id="account-overview"/);
+  assert.match(html, /id="favorites-panel"/);
+  assert.match(css, /\.user-welcome/);
+  assert.match(css, /linear-gradient\(135deg,#142440/);
+});
+
+test("the user dashboard keeps profile, favorites and account security controls", async () => {
+  const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
+
+  assert.match(html, /id="profile-details-form"/);
+  assert.match(html, /id="profile-avatar-file"/);
+  assert.match(html, /id="password-update-form"/);
+  assert.match(html, /id="user-logout-button"/);
+  assert.match(html, /id="open-favorites"/);
+});
+
+test("ordinary user dashboard does not expose administrator upload or management actions", async () => {
+  const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
+  assert.doesNotMatch(html, /id="admin-track-rows"/);
+  assert.doesNotMatch(html, /id="stats-visits"/);
+});
