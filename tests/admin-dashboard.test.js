@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 
 test("admin login redirects authorized administrators to a dedicated dashboard", async () => {
   const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(home, /href="#admin"[^>]*>.*Админ/s);
   assert.match(app, /if\s*\(isAdmin\)\s*\{\s*location\.href\s*=\s*["']admin\.html["']/);
 });
 
