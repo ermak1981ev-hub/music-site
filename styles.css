@@ -2473,3 +2473,31 @@ html:not(.account-page) #account {
 @media (prefers-reduced-motion: reduce) {
   .now-playing { transition: none; }
 }
+
+
+/* Administrator-only music upload panel and clearer repeat states. */
+.admin-upload[hidden] {
+  display: none !important;
+}
+.admin-upload {
+  max-width: 100%;
+  margin: 28px 0 12px;
+  padding: 30px;
+  border: 1px solid #25e1f533;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #07132d, #0b1535);
+}
+#repeat-toggle {
+  min-width: 42px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.06em;
+}
+#repeat-toggle[aria-label="Повтор: одной песни"] {
+  color: var(--lime);
+  text-shadow: 0 0 14px #c7f36b88;
+}
+@media (max-width: 700px) {
+  .admin-upload {
+    padding: 22px 16px;
+  }
+}
