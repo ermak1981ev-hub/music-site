@@ -2522,3 +2522,11 @@ html:not(.account-page) #account {
 @media (prefers-reduced-motion: reduce) {
   .cover-audio-glow { opacity: .72; }
 }
+
+
+/* Dedicated WebGL canvas for the MilkDrop visualizer. */
+#milkdrop-visualizer { display:none; width:100%; height:260px; border-radius:22px; background:#030812; }
+.now-playing.milkdrop-active #audio-visualizer { display:none; }
+.now-playing.milkdrop-active #milkdrop-visualizer { display:block; }
+#milkdrop-visualizer[hidden] { display:none !important; }
+@media(max-width:600px) { #milkdrop-visualizer { height:210px; } }
