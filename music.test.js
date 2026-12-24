@@ -122,3 +122,10 @@ test("repeat button cycles through off, all, one and back to off", async () => {
   assert.equal(getNextRepeatMode("one"), "off");
   assert.equal(getNextRepeatMode("unknown"), "all");
 });
+
+test("repeat button presentation clearly distinguishes playlist repeat from single-track repeat", async () => {
+  const { getRepeatButtonPresentation } = await import("./music.js");
+  assert.deepEqual(getRepeatButtonPresentation("off"), { symbol: "↻", label: "выключен" });
+  assert.deepEqual(getRepeatButtonPresentation("all"), { symbol: "↻", label: "всего списка" });
+  assert.deepEqual(getRepeatButtonPresentation("one"), { symbol: "↻¹", label: "одной песни" });
+});
