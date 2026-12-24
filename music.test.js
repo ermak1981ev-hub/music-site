@@ -172,3 +172,11 @@ test("solar prominences form broad audio-reactive arches with controlled height 
   assert.deepEqual(getSolarProminence(1, 1, 36), { height: 41, width: 42, opacity: 0.92 });
   assert.equal(getSolarProminence(0.5, 0, 36).opacity, 0);
 });
+
+
+test("woman silhouette glow is limited to the selected song", async () => {
+  const { shouldUseWomanSilhouetteGlow } = await import("./music.js");
+  assert.equal(shouldUseWomanSilhouetteGlow("Меня птицы рвут изнутри"), true);
+  assert.equal(shouldUseWomanSilhouetteGlow("Дворовая"), false);
+  assert.equal(shouldUseWomanSilhouetteGlow(""), false);
+});
