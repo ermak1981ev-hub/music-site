@@ -34,14 +34,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261223-25">
+  <link rel="stylesheet" href="styles.css?v=20261224-1">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="Музыкальная волна, главная"><span class="brand-mark">𝄞</span><span>Музыкальная<br>волна</span></a>
-    <nav aria-label="Главная навигация"><a class="active" href="#home">⌂ <span>Главная</span></a><a href="#catalog">♫ <span>Каталог</span></a><a href="#upload">☁ <span>Загрузить</span></a><a href="account.html">♡ <span>Личный кабинет</span></a><a href="#admin">♙ <span>Администратор</span></a></nav>
-    <a class="upload-link" href="#upload">Добавить музыку <span>＋</span></a>
+    <nav aria-label="Главная навигация"><a class="active" href="#home">⌂ <span>Главная</span></a><a href="#catalog">♫ <span>Каталог</span></a><a href="account.html">♡ <span>Личный кабинет</span></a><a href="#admin">♙ <span>Администратор</span></a></nav>
   </header>
 
   <main id="home">
@@ -68,7 +67,7 @@
         <label class="catalog-control">Исполнитель<select id="artist-filter" aria-label="Фильтр по исполнителю"><option value="">Все исполнители</option></select></label>
         <label class="catalog-control">Сортировка<select id="catalog-sort" aria-label="Сортировка композиций"><option value="recent">Сначала новые</option><option value="title-asc">Название: А–Я</option><option value="title-desc">Название: Я–А</option><option value="artist-asc">Исполнитель: А–Я</option></select></label>
       </div>
-      <div class="track-list" id="track-list"><div class="empty-state"><span class="empty-icon">♫</span><h3>Здесь пока тихо</h3><p>Добавь первый аудиофайл, и он появится в твоей коллекции.</p><a href="#upload">Добавить первый трек <span>↗</span></a></div></div>
+      <div class="track-list" id="track-list"><div class="empty-state"><span class="empty-icon">♫</span><h3>Здесь пока тихо</h3><p>Новые композиции скоро появятся в каталоге.</p></div></div>
     </section>
 
 
@@ -114,7 +113,12 @@
       </div>
     </section>
 
-    <section class="admin-access section" id="admin"><div class="section-heading"><div><p class="eyebrow">УПРАВЛЕНИЕ</p><h2>Вход администратора</h2></div><span id="auth-status" class="catalog-hint">Гость</span></div><form id="login-form" class="admin-login"><label>Email<input name="email" type="email" autocomplete="username" required placeholder="Твой email"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required placeholder="Пароль"></label><button class="primary-button" type="submit">Войти</button></form><button id="logout-button" class="secondary-button" hidden>Выйти</button><p id="admin-message" role="status"></p>
+    <section class="admin-access section" id="admin"><div class="section-heading"><div><p class="eyebrow">УПРАВЛЕНИЕ</p><h2>Панель администратора</h2></div><span id="auth-status" class="catalog-hint">Гость</span></div><form id="login-form" class="admin-login"><label>Email<input name="email" type="email" autocomplete="username" required placeholder="Твой email"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required placeholder="Пароль"></label><button class="primary-button" type="submit">Войти</button></form><button id="logout-button" class="secondary-button" hidden>Выйти</button><p id="admin-message" role="status"></p>
+    <section class="upload-section section admin-upload" id="upload" hidden>
+      <div class="upload-copy"><p class="eyebrow">УПРАВЛЕНИЕ КОЛЛЕКЦИЕЙ</p><h2>Загрузка музыки</h2><p>Добавляй аудиофайлы в общую библиотеку. Управление обложками доступно в редакторе каждой композиции в каталоге.</p></div>
+      <label class="dropzone" for="audio-files"><span class="upload-symbol">↑</span><strong>Перетащи музыку сюда</strong><span>или нажми, чтобы выбрать файлы</span><small>MP3, WAV, OGG, M4A</small><input id="audio-files" type="file" accept="audio/*" multiple></label>
+      <p id="upload-message" class="upload-message" role="status" aria-live="polite"></p>
+    </section>
     <details class="admin-stats" id="admin-stats" hidden><summary>▥ Статистика сайта</summary>
     <section class="stats-section section" id="stats" hidden>
       <div class="section-heading"><div><p class="eyebrow">АНАЛИТИКА</p><h2>Статистика сайта</h2></div><button id="stats-refresh" class="secondary-button" type="button">Обновить</button></div>
@@ -134,11 +138,6 @@
     </details>
     </section>
 
-    <section class="upload-section section" id="upload">
-      <div class="upload-copy"><p class="eyebrow">ПОПОЛНЯЙ КОЛЛЕКЦИЮ</p><h2>Твоя музыка<br>начинается здесь.</h2><p>Выбери аудиофайлы на своём устройстве. Музыка публикуется в общей библиотеке. Добавлять и изменять композиции может только администратор.</p></div>
-      <label class="dropzone" for="audio-files"><span class="upload-symbol">↑</span><strong>Перетащи музыку сюда</strong><span>или нажми, чтобы выбрать файлы</span><small>MP3, WAV, OGG, M4A</small><input id="audio-files" type="file" accept="audio/*" multiple></label>
-      <p id="upload-message" class="upload-message" role="status" aria-live="polite"></p>
-    </section>
     <section class="about section" id="about"><span class="about-mark">♫</span><p>ХОРОШАЯ МУЗЫКА НЕ НУЖДАЕТСЯ В ПОВОДЕ.</p><span class="about-small">Сделано для тех, кто слушает сердцем.</span></section>
   </main>
 
