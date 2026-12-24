@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCoverGlowSamples, getCatalogPlayId } from "./music.js?v=20261224-2";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCoverGlowSamples, getCoverGlowSideLevels, getCatalogPlayId } from "./music.js?v=20261224-2";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -587,56 +587,56 @@ function drawCoverGlow(frequencyData, energy, time) {
     coverGlowCanvas.width = Math.round(width * ratio);
     coverGlowCanvas.height = Math.round(height * ratio);
   }
+
   const ctx = coverGlowCanvas.getContext("2d");
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
 
   const inset = 12;
   const radius = 22;
   const left = inset, top = inset, right = width - inset, bottom = height - inset;
-  const samples = getCoverGlowSamples(frequencyData, 72);
-  const pointsPerSide = samples.length / 4;
-  const glow = 9 + energy * 25;
+  const levels = getCoverGlowSideLevels(frequencyData);
+  const centers = [
+    { x: width / 2, y: top + 2, w: width * .78, h: height * .48 },
+    { x: right - 2, y: height / 2, w: width * .48, h: height * .78 },
+    { x: width / 2, y: bottom - 2, w: width * .78, h: height * .48 },
+    { x: left + 2, y: height / 2, w: width * .48, h: height * .78 }
+  ];
 
-  ctx.save();
+  // Broad amber and sunset-orange light pools breathe independently on each side.
+  centers.forEach((side, index) => {
+    const audioLevel = levels[index];
+    const pulse = .92 + Math.sin(time * 2.1 + index * .8) * .08;
+    const intensity = Math.min(1, (.12 + audioLevel * .88) * pulse);
+    const glow = ctx.createRadialGradient(side.x, side.y, 2, side.x, side.y, Math.max(side.w, side.h));
+    glow.addColorStop(0, `rgba(255, 190, 92, ${.2 + intensity * .48})`);
+    glow.addColorStop(.32, `rgba(255, 126, 42, ${.12 + intensity * .34})`);
+    glow.addColorStop(1, "rgba(255, 92, 24, 0)");
+    ctx.globalAlpha = .55 + intensity * .45;
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+  });
+
+  // A continuous, soft perimeter replaces the old outward-pointing equalizer bars.
+  const perimeter = ctx.createLinearGradient(left, top, right, bottom);
+  perimeter.addColorStop(0, "#ffd18a");
+  perimeter.addColorStop(.28, "#ff9a43");
+  perimeter.addColorStop(.58, "#ffbd63");
+  perimeter.addColorStop(1, "#f47732");
+  const averageLevel = levels.reduce((sum, value) => sum + value, 0) / levels.length;
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") ctx.roundRect(left, top, right - left, bottom - top, radius);
   else ctx.rect(left, top, right - left, bottom - top);
-  ctx.strokeStyle = "#8df9ff";
-  ctx.lineWidth = 1.8 + energy * 1.5;
-  ctx.globalAlpha = .35 + energy * .5;
-  ctx.shadowColor = "#54eaff";
-  ctx.shadowBlur = glow;
+  ctx.globalAlpha = .34 + averageLevel * .48;
+  ctx.strokeStyle = perimeter;
+  ctx.lineWidth = 2 + averageLevel * 2;
+  ctx.shadowColor = "#ff963f";
+  ctx.shadowBlur = 18 + averageLevel * 34;
   ctx.stroke();
-
-  for (let index = 0; index < samples.length; index++) {
-    const sideIndex = Math.floor(index / pointsPerSide);
-    const position = (index % pointsPerSide) / pointsPerSide;
-    const level = samples[index];
-    const length = 3 + level * 14 + energy * 3;
-    let x, y, nx, ny;
-    if (sideIndex === 0) {
-      x = left + radius + position * (right - left - radius * 2); y = top; nx = 0; ny = -1;
-    } else if (sideIndex === 1) {
-      x = right; y = top + radius + position * (bottom - top - radius * 2); nx = 1; ny = 0;
-    } else if (sideIndex === 2) {
-      x = right - radius - position * (right - left - radius * 2); y = bottom; nx = 0; ny = 1;
-    } else {
-      x = left; y = bottom - radius - position * (bottom - top - radius * 2); nx = -1; ny = 0;
-    }
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + nx * length, y + ny * length);
-    ctx.strokeStyle = index % 6 === 0 ? "#ffffff" : (index % 2 ? "#73f4ff" : "#a99aff");
-    ctx.lineWidth = 1.2 + level * 1.5;
-    ctx.globalAlpha = .32 + level * .68;
-    ctx.shadowColor = index % 6 === 0 ? "#ffffff" : "#54eaff";
-    ctx.shadowBlur = 5 + level * 15 + energy * 8;
-    ctx.stroke();
-  }
   ctx.restore();
 }
-
 function startVisualizer() {
   if (visualizerFrame) cancelAnimationFrame(visualizerFrame);
   try {
