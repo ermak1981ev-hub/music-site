@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCoverGlowSamples, getSolarProminence, getCatalogPlayId } from "./music.js?v=20261224-7";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCoverGlowSamples, getSolarProminence, shouldUseWomanSilhouetteGlow, getCatalogPlayId } from "./music.js?v=20261224-7";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -636,6 +636,86 @@ function cycleMilkdropPreset() {
   milkdropVisualizer.loadPreset(milkdropPresets[milkdropPresetKeys[milkdropPresetIndex]], 2.5);
   milkdropLastPresetChange = performance.now();
 }
+function drawWomanSilhouetteGlow(ctx, width, height, samples, time) {
+  const pad = 58;
+  const size = Math.min(width - pad * 2, height - pad * 2);
+  const scale = size / 1536;
+  const ox = (width - size) / 2, oy = (height - size) / 2;
+  ctx.save();
+  ctx.translate(ox, oy);
+  ctx.scale(scale, scale);
+
+  // Hand-traced outline of the woman on the supplied square cover.
+  const outline = new Path2D();
+  outline.moveTo(26, 590);
+  outline.bezierCurveTo(20, 574, 39, 557, 67, 560);
+  outline.lineTo(179, 592);
+  outline.bezierCurveTo(187, 574, 177, 548, 184, 515);
+  outline.bezierCurveTo(194, 462, 239, 421, 304, 389);
+  outline.bezierCurveTo(356, 361, 405, 359, 451, 379);
+  outline.bezierCurveTo(486, 394, 508, 367, 538, 354);
+  outline.bezierCurveTo(572, 337, 612, 350, 648, 377);
+  outline.bezierCurveTo(704, 414, 758, 444, 809, 491);
+  outline.bezierCurveTo(850, 529, 880, 565, 925, 585);
+  outline.bezierCurveTo(1005, 580, 1080, 562, 1150, 566);
+  outline.bezierCurveTo(1192, 568, 1216, 582, 1214, 602);
+  outline.bezierCurveTo(1212, 624, 1179, 631, 1144, 635);
+  outline.lineTo(1061, 652);
+  outline.bezierCurveTo(1068, 720, 1090, 785, 1091, 858);
+  outline.bezierCurveTo(1094, 945, 1060, 1034, 1030, 1115);
+  outline.bezierCurveTo(1010, 1198, 1001, 1275, 963, 1328);
+  outline.bezierCurveTo(933, 1372, 882, 1404, 827, 1425);
+  outline.bezierCurveTo(756, 1451, 688, 1462, 610, 1451);
+  outline.bezierCurveTo(514, 1444, 421, 1410, 345, 1364);
+  outline.bezierCurveTo(286, 1328, 242, 1270, 222, 1209);
+  outline.bezierCurveTo(205, 1153, 220, 1080, 239, 1012);
+  outline.bezierCurveTo(257, 943, 267, 877, 247, 809);
+  outline.bezierCurveTo(229, 752, 207, 706, 190, 677);
+  outline.lineTo(104, 647);
+  outline.bezierCurveTo(65, 635, 31, 620, 26, 590);
+  outline.closePath();
+
+  const average = samples.reduce((sum, value) => sum + value, 0) / Math.max(1, samples.length);
+  const pulse = .68 + average * .72 + Math.max(0, Math.sin(time * 5.2)) * .18;
+  ctx.globalCompositeOperation = "screen";
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.shadowColor = "#ff6b20";
+  ctx.shadowBlur = 18 + average * 42;
+  ctx.strokeStyle = "#ff6b20";
+  ctx.globalAlpha = Math.min(.88, .24 + average * .72) * pulse;
+  ctx.lineWidth = 18 + average * 14;
+  ctx.stroke(outline);
+  ctx.shadowColor = "#ffb34e";
+  ctx.shadowBlur = 12 + average * 28;
+  ctx.strokeStyle = "#ffb34e";
+  ctx.globalAlpha = Math.min(.95, .34 + average * .65) * pulse;
+  ctx.lineWidth = 6 + average * 5;
+  ctx.stroke(outline);
+  ctx.shadowColor = "#fff0c1";
+  ctx.shadowBlur = 8 + average * 18;
+  ctx.strokeStyle = "#ffe4a0";
+  ctx.globalAlpha = Math.min(.9, .22 + average * .7) * pulse;
+  ctx.lineWidth = 2 + average * 2;
+  ctx.stroke(outline);
+
+  // Hot points along hair, hands, coat and lower silhouette respond to different bands.
+  const accents = [[250,438,4],[365,377,8],[495,390,13],[620,366,18],[760,448,24],[900,576,30],[1080,575,36],[1180,602,42],[1038,1120,48],[930,1350,54],[610,1440,60],[300,1300,12],[220,950,20],[175,630,28],[80,600,36]];
+  accents.forEach(([x,y,index],i) => {
+    const level = samples[index] || average;
+    const strength = .35 + level * .85 + Math.max(0,Math.sin(time * 6 + i * 1.7)) * .3;
+    const radius = 5 + level * 12;
+    const glow = ctx.createRadialGradient(x,y,0,x,y,radius * 3);
+    glow.addColorStop(0,"#fff9d9");
+    glow.addColorStop(.25,"#ffc05a");
+    glow.addColorStop(1,"#ff6a1b00");
+    ctx.fillStyle = glow;
+    ctx.globalAlpha = Math.min(.9,strength);
+    ctx.beginPath(); ctx.arc(x,y,radius * 3,0,Math.PI * 2); ctx.fill();
+  });
+  ctx.restore();
+}
+
 function drawCoverGlow(frequencyData, energy, time) {
   if (!coverGlowCanvas) return;
   const width = Math.max(1, coverGlowCanvas.clientWidth);
@@ -654,6 +734,13 @@ function drawCoverGlow(frequencyData, energy, time) {
   const left = inset, top = inset, right = width - inset, bottom = height - inset;
   const radius = Math.max(8, Math.min(22, Number.parseFloat(getComputedStyle(nowPlayingCover).borderTopLeftRadius) || 22));
   const samples = getCoverGlowSamples(frequencyData, 64);
+  if (shouldUseWomanSilhouetteGlow(nowPlayingTitle.textContent)) {
+    ctx.save();
+    drawWomanSilhouetteGlow(ctx, width, height, samples, time);
+    ctx.restore();
+    return;
+  }
+
   const average = samples.reduce((sum, value) => sum + value, 0) / Math.max(1, samples.length);
 
   ctx.save();
