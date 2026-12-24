@@ -35,6 +35,12 @@ const fullPlayerDownload = document.querySelector("#full-player-download");
 const fullFavoriteToggle = document.querySelector("#full-favorite-toggle");
 const visualizerCanvas = document.querySelector("#audio-visualizer");
 const coverGlowCanvas = document.querySelector("#cover-audio-glow");
+const milkdropCanvas = document.querySelector("#milkdrop-visualizer");
+let milkdropVisualizer = null;
+let milkdropLoading = null;
+let milkdropPresetKeys = [];
+let milkdropPresetIndex = 0;
+let milkdropLastPresetChange = 0;
 let repeatMode = "off";
 let shuffleEnabled = false;
 let visualizerType = "orb";
@@ -578,6 +584,52 @@ function setupAnalyser() {
   source.connect(analyser);
   analyser.connect(audioContext.destination);
 }
+async function ensureMilkdropVisualizer() {
+  if (milkdropVisualizer) return milkdropVisualizer;
+  if (milkdropLoading) return milkdropLoading;
+  milkdropLoading = (async () => {
+    setupAnalyser();
+    if (!audioContext || !analyser || !milkdropCanvas) throw new Error("Web Audio API недоступен.");
+    const [engineModule, presetsModule] = await Promise.all([
+      import("https://esm.sh/butterchurn@3.0.0-beta.5"),
+      import("https://esm.sh/butterchurn-presets@3.0.0-beta.4")
+    ]);
+    const engine = engineModule.default ?? engineModule;
+    const presetApi = presetsModule.default ?? presetsModule;
+    const presets = presetApi.getPresets ? presetApi.getPresets() : presetApi;
+    milkdropPresetKeys = Object.keys(presets || {});
+    if (!milkdropPresetKeys.length) throw new Error("Не удалось загрузить набор MilkDrop-пресетов.");
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    milkdropVisualizer = engine.createVisualizer(audioContext, milkdropCanvas, {
+      width: Math.max(1, Math.round(milkdropCanvas.clientWidth * ratio)),
+      height: Math.max(1, Math.round(milkdropCanvas.clientHeight * ratio)),
+      pixelRatio: ratio,
+      textureRatio: 1
+    });
+    milkdropVisualizer.connectAudio(analyser);
+    milkdropPresetIndex = Math.floor(Math.random() * milkdropPresetKeys.length);
+    milkdropVisualizer.loadPreset(presets[milkdropPresetKeys[milkdropPresetIndex]], 1.8);
+    milkdropLastPresetChange = performance.now();
+    milkdropCanvas.dataset.ready = "true";
+    return milkdropVisualizer;
+  })().catch(error => {
+    milkdropLoading = null;
+    milkdropCanvas.dataset.error = error?.message || "Не удалось запустить MilkDrop.";
+    console.error("MilkDrop visualizer is unavailable:", error);
+    throw error;
+  });
+  return milkdropLoading;
+}
+function cycleMilkdropPreset() {
+  if (!milkdropVisualizer || !milkdropPresetKeys.length) return;
+  milkdropPresetIndex = (milkdropPresetIndex + 1) % milkdropPresetKeys.length;
+  import("https://esm.sh/butterchurn-presets@3.0.0-beta.4").then(module => {
+    const api = module.default ?? module;
+    const presets = api.getPresets ? api.getPresets() : api;
+    milkdropVisualizer?.loadPreset(presets[milkdropPresetKeys[milkdropPresetIndex]], 2.5);
+    milkdropLastPresetChange = performance.now();
+  }).catch(error => console.warn("Could not change MilkDrop preset:", error));
+}
 function drawCoverGlow(frequencyData, energy, time) {
   if (!coverGlowCanvas) return;
   const width = Math.max(1, coverGlowCanvas.clientWidth);
@@ -681,8 +733,10 @@ function startVisualizer() {
     setupAnalyser();
     if (audioContext?.state === "suspended") void audioContext.resume();
   } catch (error) { console.warn("Audio visualizer is unavailable:", error); }
-  const canvas = visualizerCanvas;
-  const ctx = canvas.getContext("2d");
+  const canvas = visualizerType === "milkdrop" ? milkdropCanvas : visualizerCanvas;
+  if (!canvas) return;
+  const ctx = visualizerType === "milkdrop" ? null : visualizerCanvas.getContext("2d");
+  if (visualizerType === "milkdrop") void ensureMilkdropVisualizer().catch(() => {});
   const draw = () => {
     if (nowPlaying.hidden) { visualizerFrame = 0; return; }
     const width = Math.max(1, canvas.clientWidth), height = Math.max(1, canvas.clientHeight);
@@ -691,12 +745,21 @@ function startVisualizer() {
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
     }
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (ctx) ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     const data = new Uint8Array(analyser?.frequencyBinCount || 64);
     if (analyser) analyser.getByteFrequencyData(data); else data.fill(18);
     const energy = data.reduce((sum, value) => sum + value, 0) / Math.max(1, data.length) / 255;
     const time = performance.now() / 1000;
     drawCoverGlow(data, energy, time);
+    if (visualizerType === "milkdrop") {
+      if (milkdropVisualizer) {
+        milkdropVisualizer.setRendererSize(Math.round(width * ratio), Math.round(height * ratio));
+        milkdropVisualizer.render();
+        if (time * 1000 - milkdropLastPresetChange > 18000) cycleMilkdropPreset();
+      }
+      visualizerFrame = requestAnimationFrame(draw);
+      return;
+    }
     ctx.clearRect(0, 0, width, height);
     if (visualizerType === "orb") {
       const palette = getOrbPalette();
@@ -1130,6 +1193,7 @@ fullFavoriteToggle.addEventListener("click", () => {
 document.querySelectorAll("[data-visualizer]").forEach(button=>button.addEventListener("click",()=>{
   visualizerType=getVisualizerType(button.dataset.visualizer);
   nowPlaying.dataset.visualizer = visualizerType;
+  nowPlaying.classList.toggle("milkdrop-active", visualizerType === "milkdrop");
   document.querySelectorAll("[data-visualizer]").forEach(item=>item.classList.toggle("is-active",item===button));
   if(!nowPlaying.hidden)startVisualizer();
 }));
