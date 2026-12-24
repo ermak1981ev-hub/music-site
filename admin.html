@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d1b">
+  <title>Панель администратора — Музыкальная волна</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261224-23">
+  <link rel="stylesheet" href="admin.css?v=20261224-1">
+</head>
+<body class="admin-dashboard-page">
+  <header class="topbar admin-topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">♫</span> МУЗЫКАЛЬНАЯ ВОЛНА</a>
+    <nav aria-label="Навигация администратора"><a href="index.html">На сайт</a></nav>
+    <button id="admin-logout" class="secondary-button" type="button">Выйти</button>
+  </header>
+
+  <main id="admin-dashboard" hidden>
+    <section class="admin-welcome">
+      <p class="eyebrow">ЗАКРЫТЫЙ РАЗДЕЛ</p>
+      <h1>Панель администратора</h1>
+      <p>Управление музыкальной библиотекой и статистикой сайта.</p>
+      <span id="admin-email" class="admin-email"></span>
+    </section>
+
+    <section class="admin-dashboard-section" aria-labelledby="stats-title">
+      <div class="admin-section-heading">
+        <div><p class="eyebrow">АНАЛИТИКА</p><h2 id="stats-title">Статистика сайта</h2></div>
+        <button id="stats-refresh" class="secondary-button" type="button">Обновить статистику</button>
+      </div>
+      <div class="stats-summary">
+        <article class="stats-metric"><span>Посещения</span><strong id="stats-visits">0</strong></article>
+        <article class="stats-metric"><span>Уникальные посетители</span><strong id="stats-unique">0</strong></article>
+        <article class="stats-metric"><span>Прослушивания</span><strong id="stats-plays">0</strong></article>
+        <article class="stats-metric"><span>Скачивания</span><strong id="stats-downloads">0</strong></article>
+      </div>
+      <div class="stats-columns">
+        <article class="stats-panel"><h3>Активность за 7 дней</h3><div id="stats-daily" class="stats-daily"></div></article>
+        <article class="stats-panel"><h3>Популярные песни</h3><div class="stats-table-wrap"><table class="stats-table"><thead><tr><th>Песня</th><th>Слушали</th><th>Скачали</th></tr></thead><tbody id="stats-track-rows"><tr><td colspan="3">Загружаю данные…</td></tr></tbody></table></div></article>
+      </div>
+      <p id="stats-message" class="admin-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="admin-dashboard-section" aria-labelledby="upload-title">
+      <div class="admin-section-heading"><div><p class="eyebrow">МУЗЫКАЛЬНАЯ БИБЛИОТЕКА</p><h2 id="upload-title">Загрузка мелодий</h2></div></div>
+      <p class="admin-description">Добавляй MP3, WAV, OGG или M4A. Загруженные композиции появятся в общем каталоге сайта.</p>
+      <label class="admin-dropzone" for="audio-files">
+        <span class="upload-symbol">↑</span><strong>Выбрать музыкальные файлы</strong>
+        <span>Можно выбрать несколько файлов сразу</span><small>Максимум 50 МБ на файл</small>
+        <input id="audio-files" type="file" accept="audio/*" multiple>
+      </label>
+      <p id="upload-message" class="admin-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="admin-dashboard-section" aria-labelledby="tracks-title">
+      <div class="admin-section-heading"><div><p class="eyebrow">УПРАВЛЕНИЕ КОЛЛЕКЦИЕЙ</p><h2 id="tracks-title">Загруженные композиции</h2></div><button id="tracks-refresh" class="secondary-button" type="button">Обновить список</button></div>
+      <div class="admin-track-list-wrap"><table class="admin-track-table"><thead><tr><th>Название</th><th>Исполнитель</th><th>Действия</th></tr></thead><tbody id="admin-track-rows"><tr><td colspan="3">Загружаю библиотеку…</td></tr></tbody></table></div>
+      <p id="tracks-message" class="admin-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <section id="admin-loading" class="admin-loading" role="status">Проверяю права доступа…</section>
+  <script type="module" src="admin.js?v=20261224-1"></script>
+</body>
+</html>
