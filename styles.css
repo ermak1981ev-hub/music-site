@@ -2704,3 +2704,45 @@ html:not(.account-page) #account {
  .hero-wave-v2{bottom:38px;height:65px}
  .hero-bottom-v2{left:22px;right:22px;bottom:12px;font-size:6px}
 }
+
+
+/* Mobile hero refinement: tighter vertical rhythm and clearer text hierarchy */
+@media(max-width:700px){
+  .hero-v2{
+    height:auto;min-height:0;
+    padding:0 0 300px;
+    border-radius:0 0 22px 22px;
+  }
+  .hero-copy-v2{
+    display:flex;flex-direction:column;align-items:flex-start;
+    padding:38px 22px 0;
+  }
+  .hero-copy-v2 .hero-kicker{order:1;margin:0 0 4px}
+  .hero-title-v2{order:2;margin:17px 0 0;line-height:1.02}
+  .hero-slogan-v2{order:3;margin-top:13px;max-width:100%;font-size:clamp(30px,7.5vw,39px);line-height:1.05}
+  .hero-cta-v2{order:4;margin-top:20px}
+  .hero-proof-v2{
+    order:5;display:flex;flex-direction:column;align-items:flex-start;
+    gap:9px;margin-top:19px;font-size:8px;line-height:1.5;
+  }
+  .hero-description-v2{
+    order:6;margin:14px 0 0;max-width:310px;
+    font-family:Manrope,Arial,sans-serif;font-size:11px;font-weight:800;
+    line-height:1.65;letter-spacing:.035em;
+    color:#b9eaff;
+    background:linear-gradient(90deg,#79f4ed 0%,#8bc9ff 48%,#d5a6ff 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    text-shadow:0 0 18px #55bfff33;
+  }
+  .hero-art-v2{inset:auto 0 38px;height:285px}
+  .hero-art-v2 .headphones-art{object-fit:contain;object-position:center bottom}
+  .hero-wave-v2{bottom:34px;height:55px;opacity:.5}
+  .hero-bottom-v2{bottom:10px;left:18px;right:18px;font-size:6px}
+}
+@media(max-width:390px){
+  .hero-v2{padding-bottom:278px}
+  .hero-copy-v2{padding:32px 18px 0}
+  .hero-art-v2{height:255px}
+  .hero-slogan-v2{font-size:30px}
+  .hero-proof-v2{font-size:7px}
+}
