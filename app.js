@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion, getCoverBeatPulse, getCoverArtworkLevels } from "./music.js?v=20261224-16";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getImageUploadInfo, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion, getCoverBeatPulse, getCoverArtworkLevels } from "./music.js?v=20261224-17";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -1235,8 +1235,9 @@ list.addEventListener("change", async event => {
   const file = input.files?.[0];
   const track = tracks.find(item => item.id === input.dataset.coverUpload);
   if (!file || !track) return;
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
-    adminMessage.textContent = "Выбери JPG, PNG или WebP размером до 5 МБ.";
+  const imageInfo = getImageUploadInfo(file);
+  if (!imageInfo.supported || file.size > 5 * 1024 * 1024) {
+    adminMessage.textContent = "Выбери JPG, PNG, WebP или GIF размером до 5 МБ.";
     input.value = "";
     return;
   }
@@ -1244,7 +1245,7 @@ list.addEventListener("change", async event => {
   adminMessage.textContent = `Загружаю обложку для «${track.title}»…`;
   input.disabled = true;
   const { error } = await supabase.storage.from("music").upload(path, file, {
-    contentType: file.type,
+    contentType: imageInfo.contentType,
     upsert: true,
     cacheControl: "3600"
   });
