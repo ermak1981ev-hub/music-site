@@ -189,3 +189,19 @@ test("cover audio motion maps bass, mids and highs into bounded animation streng
   assert.deepEqual(motion, { bass: 1, mids: 1, highs: 1, beat: 1 });
   assert.deepEqual(getCoverAudioMotion([]), { bass: 0, mids: 0, highs: 0, beat: 0 });
 });
+
+
+test("cover audio bands match the player's 256-point FFT frequency bins", async () => {
+  const { getCoverAudioMotion } = await import("./music.js");
+  const bassOnly = Array(128).fill(0);
+  bassOnly[0] = 255;
+  bassOnly[1] = 255;
+  assert.deepEqual(getCoverAudioMotion(bassOnly), { bass: 1, mids: 0, highs: 0, beat: 0.72 });
+});
+
+test("cover beat pulse reacts to bass attacks and decays smoothly", async () => {
+  const { getCoverBeatPulse } = await import("./music.js");
+  assert.equal(getCoverBeatPulse(1, 0, 0), 1);
+  assert.equal(getCoverBeatPulse(0, 0, 0.5), 0.36);
+  assert.equal(getCoverBeatPulse(0, 0, 0), 0);
+});
