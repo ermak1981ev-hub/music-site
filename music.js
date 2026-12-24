@@ -147,6 +147,17 @@ export function getVisualizerType(value) {
 }
 
 
+export function getCoverGlowSamples(frequencyData = [], sampleCount = 72) {
+  const values = Array.from(frequencyData ?? []);
+  const count = Math.max(1, Math.min(256, Math.floor(Number(sampleCount) || 72)));
+  if (!values.length) return Array(count).fill(0);
+  return Array.from({ length: count }, (_, index) => {
+    const value = Number(values[Math.floor(index / count * values.length)]) || 0;
+    return Math.max(0, Math.min(1, value / 255));
+  });
+}
+
+
 export function getOrbPalette(name = "deep-sea") {
   const palettes = {
     "deep-sea": {
