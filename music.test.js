@@ -143,3 +143,9 @@ test("cover glow side levels create four smooth audio-reactive regions", async (
   assert.deepEqual(getCoverGlowSideLevels([]), [0, 0, 0, 0]);
   assert.deepEqual(getCoverGlowSideLevels([128]), [128 / 255, 128 / 255, 128 / 255, 128 / 255]);
 });
+
+test("cover glow ray lengths stay audio-reactive and within the requested range", async () => {
+  const { getCoverGlowRayLengths } = await import("./music.js");
+  assert.deepEqual(getCoverGlowRayLengths([0, 64, 128, 255], 4, 32), [0, 8, 16, 32]);
+  assert.deepEqual(getCoverGlowRayLengths([], 3, 20), [0, 0, 0]);
+});
