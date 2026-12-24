@@ -2746,3 +2746,72 @@ html:not(.account-page) #account {
   .hero-slogan-v2{font-size:30px}
   .hero-proof-v2{font-size:7px}
 }
+
+
+/* Floating musical notation, decorative and non-interactive */
+.floating-notes{
+  position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  contain:layout paint;
+}
+.floating-note{
+  position:absolute;display:block;user-select:none;pointer-events:none;
+  font-family:"Times New Roman",serif;font-weight:400;line-height:1;
+  color:#8beeff;opacity:0;
+  text-shadow:0 0 9px #38dfff88,0 0 25px #8a6dff66;
+  will-change:transform,opacity;
+}
+.note-clef{
+  left:4%;top:24%;font-size:76px;color:#8feaff;
+  animation:noteDriftA 24s ease-in-out infinite;
+}
+.note-one{
+  left:18%;top:68%;font-size:34px;color:#8ef4e8;
+  animation:noteDriftB 19s ease-in-out -5s infinite;
+}
+.note-two{
+  right:9%;top:31%;font-size:48px;color:#c3a4ff;
+  animation:noteDriftC 22s ease-in-out -8s infinite;
+}
+.note-three{
+  right:24%;top:76%;font-size:40px;color:#77caff;
+  animation:noteDriftA 27s ease-in-out -12s infinite;
+}
+.note-four{
+  left:48%;top:13%;font-size:30px;color:#d6b4ff;
+  animation:noteDriftC 21s ease-in-out -3s infinite;
+}
+.note-five{
+  right:5%;top:62%;font-size:32px;color:#79f2e6;
+  animation:noteDriftB 25s ease-in-out -14s infinite;
+}
+.note-six{
+  left:32%;top:88%;font-size:27px;color:#a5b9ff;
+  animation:noteDriftA 23s ease-in-out -17s infinite;
+}
+@keyframes noteDriftA{
+  0%,100%{opacity:0;transform:translate3d(0,28px,0) rotate(-16deg) scale(.8)}
+  15%,80%{opacity:.48}
+  50%{transform:translate3d(38px,-52px,0) rotate(12deg) scale(1.08)}
+}
+@keyframes noteDriftB{
+  0%,100%{opacity:0;transform:translate3d(0,20px,0) rotate(12deg) scale(.85)}
+  18%,78%{opacity:.34}
+  50%{transform:translate3d(-34px,-62px,0) rotate(-14deg) scale(1.12)}
+}
+@keyframes noteDriftC{
+  0%,100%{opacity:0;transform:translate3d(0,24px,0) rotate(-8deg) scale(.75)}
+  20%,82%{opacity:.4}
+  50%{transform:translate3d(26px,-46px,0) rotate(18deg) scale(1.05)}
+}
+@media(max-width:700px){
+  .floating-note{opacity:0;filter:saturate(.8)}
+  .note-clef{left:1%;top:19%;font-size:48px}
+  .note-one{left:5%;top:72%;font-size:25px}
+  .note-two{right:2%;top:38%;font-size:32px}
+  .note-three{right:8%;top:84%;font-size:28px}
+  .note-four{left:72%;top:14%;font-size:23px}
+  .note-five,.note-six{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .floating-note{animation:none!important;opacity:.14;transform:none}
+}
