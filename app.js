@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha } from "./music.js?v=20261224-12";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion } from "./music.js?v=20261224-12";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -52,6 +52,7 @@ let visualizerFrame = 0;
 let coverPersonGlowCanvas = null;
 let coverMaskImage = null;
 let coverMaskPromise = null;
+let coverAudioBeat = 0;
 const loginForm = document.querySelector("#login-form");
 const logoutButton = document.querySelector("#logout-button");
 const authStatus = document.querySelector("#auth-status");
@@ -710,16 +711,18 @@ function drawCoverInteriorAnimation(frequencyData, time) {
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
   if (!coverPersonGlowCanvas) void prepareCoverPersonMask();
-  const energyAt = (index) => (frequencyData[index] || 0) / 255;
-  const bass = energyAt(3) * .7 + energyAt(6) * .3;
-  const mids = energyAt(17) * .55 + energyAt(24) * .45;
-  const highs = energyAt(38) * .5 + energyAt(52) * .5;
+  const motion = getCoverAudioMotion(frequencyData);
+  const bass = motion.bass;
+  const mids = motion.mids;
+  const highs = motion.highs;
+  coverAudioBeat += (motion.beat - coverAudioBeat) * .24;
+  const beat = coverAudioBeat;
 
   // The one-time person mask adds a soft audio-reactive halo without moving the source artwork.
   if (coverPersonGlowCanvas) {
     ctx.save();
     ctx.globalCompositeOperation = "screen";
-    ctx.globalAlpha = .16 + highs * .12;
+    ctx.globalAlpha = .12 + highs * .14 + beat * .10;
     ctx.filter = `blur(${Math.max(7, width * .012)}px)`;
     ctx.drawImage(coverPersonGlowCanvas, 0, 0, width, height);
     ctx.filter = "none";
@@ -734,7 +737,7 @@ function drawCoverInteriorAnimation(frequencyData, time) {
     { x: .50, y: .68, power: bass, radius: .25 }
   ];
   blooms.forEach((b, i) => {
-    const pulse = .55 + .45 * Math.max(0, Math.sin(time * (2.2 + i * .6) + i * 1.8));
+    const pulse = .34 + .42 * Math.max(0, Math.sin(time * (2.2 + i * .6) + i * 1.8)) + beat * .24;
     const r = width * b.radius * (.72 + b.power * 1.25);
     const gradient = ctx.createRadialGradient(width*b.x,height*b.y,0,width*b.x,height*b.y,r);
     gradient.addColorStop(0, `rgba(255, 184, 91, ${.10 + b.power * .19 * pulse})`);
@@ -752,11 +755,11 @@ function drawCoverInteriorAnimation(frequencyData, time) {
   ];
   motes.forEach(([px,py,s],i) => {
     const band = frequencyData[(i*3+8) % Math.max(1,frequencyData.length)] / 255;
-    const drift = (time * (.018 + band * .035) * (i%2 ? 1 : -1));
+    const drift = (time * (.018 + band * .035 + beat * .026) * (i%2 ? 1 : -1));
     const x = ((px + Math.sin(time*.7+i*2.1)*.012 + 1) % 1) * width;
     const y = ((py - drift + 1) % 1) * height;
-    const flicker = .22 + band * .62 + .16 * Math.max(0,Math.sin(time*4+i*1.7));
-    const radius = (1.1 + band*2.3) * s;
+    const flicker = .18 + band * .48 + beat * .22 + .12 * Math.max(0,Math.sin(time*4+i*1.7));
+    const radius = (1.1 + band*2.3 + beat*1.2) * s;
     ctx.save();
     ctx.translate(x,y);
     ctx.rotate(Math.sin(time*1.3+i)*.8);
