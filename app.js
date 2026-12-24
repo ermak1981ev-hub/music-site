@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCoverGlowSamples, getCoverCoronaFlare, getCatalogPlayId } from "./music.js?v=20261224-5";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCoverGlowSamples, getCoverCoronaFlare, getCatalogPlayId } from "./music.js?v=20261224-6";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -39,6 +39,7 @@ const milkdropCanvas = document.querySelector("#milkdrop-visualizer");
 let milkdropVisualizer = null;
 let milkdropLoading = null;
 let milkdropPresetKeys = [];
+let milkdropPresets = null;
 let milkdropPresetIndex = 0;
 let milkdropLastPresetChange = 0;
 let repeatMode = "off";
@@ -563,6 +564,7 @@ function openFullPlayer() {
   if (!track) return;
   updateNowPlaying(track);
   nowPlaying.dataset.visualizer = visualizerType;
+  nowPlaying.classList.toggle("milkdrop-active", visualizerType === "milkdrop");
   nowPlaying.hidden = false;
   document.body.classList.add("player-open");
   startVisualizer();
@@ -597,6 +599,7 @@ async function ensureMilkdropVisualizer() {
     const engine = engineModule.default ?? engineModule;
     const presetApi = presetsModule.default ?? presetsModule;
     const presets = presetApi.getPresets ? presetApi.getPresets() : presetApi;
+    milkdropPresets = presets;
     milkdropPresetKeys = Object.keys(presets || {});
     if (!milkdropPresetKeys.length) throw new Error("Не удалось загрузить набор MilkDrop-пресетов.");
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -623,12 +626,8 @@ async function ensureMilkdropVisualizer() {
 function cycleMilkdropPreset() {
   if (!milkdropVisualizer || !milkdropPresetKeys.length) return;
   milkdropPresetIndex = (milkdropPresetIndex + 1) % milkdropPresetKeys.length;
-  import("https://esm.sh/butterchurn-presets@3.0.0-beta.4").then(module => {
-    const api = module.default ?? module;
-    const presets = api.getPresets ? api.getPresets() : api;
-    milkdropVisualizer?.loadPreset(presets[milkdropPresetKeys[milkdropPresetIndex]], 2.5);
-    milkdropLastPresetChange = performance.now();
-  }).catch(error => console.warn("Could not change MilkDrop preset:", error));
+  milkdropVisualizer.loadPreset(milkdropPresets[milkdropPresetKeys[milkdropPresetIndex]], 2.5);
+  milkdropLastPresetChange = performance.now();
 }
 function drawCoverGlow(frequencyData, energy, time) {
   if (!coverGlowCanvas) return;
