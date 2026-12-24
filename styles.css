@@ -1699,7 +1699,8 @@ footer { padding-bottom:130px; }
 .now-playing-content{position:relative;width:min(760px,100%);display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 0}
 .now-playing-art{width:min(230px,55vw);aspect-ratio:1;display:grid;place-items:center}
 .now-playing-cover{position:relative;width:100%;height:100%;display:grid;place-items:center;overflow:hidden;border-radius:22px;background:linear-gradient(145deg,#c7f36b,#2d9f9a);color:#071722;font-size:58px;box-shadow:0 24px 70px #0009,0 0 45px #62e6d533}
-.now-playing-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.now-playing-cover img{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover}
+.now-playing-cover .cover-interior-visual{z-index:2;mix-blend-mode:screen}
 .now-playing-info{text-align:center;max-width:100%}
 .now-playing-info .eyebrow{margin:2px 0 10px}
 .now-playing-info h2{margin:0;font-size:clamp(24px,5vw,38px);line-height:1.15;overflow-wrap:anywhere}
