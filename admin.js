@@ -33,10 +33,15 @@ function showDashboard(user) {
 
 async function requireAdmin() {
   const { data, error } = await supabase.auth.getSession();
-  if (error || !data.session?.user || !showDashboard(data.session.user)) {
-    if (error) loading.textContent = "Не удалось проверить вход. Вернись на сайт и попробуй войти ещё раз.";
+  if (error) {
+    loading.textContent = "Не удалось проверить вход. Вернись на сайт и попробуй войти ещё раз.";
     return;
   }
+  if (!data.session?.user) {
+    location.replace("index.html#admin");
+    return;
+  }
+  showDashboard(data.session.user);
 }
 
 async function loadAnalytics() {
