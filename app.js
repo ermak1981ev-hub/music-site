@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCoverGlowSamples, getCoverCoronaFlare, getCatalogPlayId } from "./music.js?v=20261224-6";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCoverGlowSamples, getSolarProminence, getCatalogPlayId } from "./music.js?v=20261224-7";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -645,91 +645,97 @@ function drawCoverGlow(frequencyData, energy, time) {
     coverGlowCanvas.width = Math.round(width * ratio);
     coverGlowCanvas.height = Math.round(height * ratio);
   }
-
   const ctx = coverGlowCanvas.getContext("2d");
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
 
-  // Keep every painted pixel outside the rounded artwork: the cover itself never flashes.
-  const inset = 34;
+  // The canvas is larger than the cover. All plasma loops are drawn outside its rounded edge.
+  const inset = 58;
   const left = inset, top = inset, right = width - inset, bottom = height - inset;
   const radius = Math.max(8, Math.min(22, Number.parseFloat(getComputedStyle(nowPlayingCover).borderTopLeftRadius) || 22));
   const samples = getCoverGlowSamples(frequencyData, 64);
-  const points = [];
-  const perSide = 16;
-  for (let i = 0; i < perSide; i++) {
-    const p = (i + .5) / perSide;
-    points.push({ x: left + p * (right - left), y: top, nx: 0, ny: -1, sample: i });
-    points.push({ x: right, y: top + p * (bottom - top), nx: 1, ny: 0, sample: perSide + i });
-    points.push({ x: right - p * (right - left), y: bottom, nx: 0, ny: 1, sample: perSide * 2 + i });
-    points.push({ x: left, y: bottom - p * (bottom - top), nx: -1, ny: 0, sample: perSide * 3 + i });
-  }
+  const average = samples.reduce((sum, value) => sum + value, 0) / Math.max(1, samples.length);
 
   ctx.save();
   ctx.globalCompositeOperation = "screen";
-
-  const average = samples.reduce((sum, value) => sum + value, 0) / samples.length;
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") ctx.roundRect(left, top, right - left, bottom - top, radius);
   else ctx.rect(left, top, right - left, bottom - top);
   ctx.strokeStyle = "#ffbd69";
-  ctx.globalAlpha = .12 + average * .2;
-  ctx.lineWidth = 2.5 + average * 2;
-  ctx.shadowColor = "#ff8a32";
-  ctx.shadowBlur = 12 + average * 18;
+  ctx.globalAlpha = .2 + average * .24;
+  ctx.lineWidth = 2 + average * 2;
+  ctx.shadowColor = "#ff7626";
+  ctx.shadowBlur = 14 + average * 22;
   ctx.stroke();
 
-  // Solar prominences: soft, curved flame-shaped blooms, never straight bars or spikes.
-  points.forEach((point, index) => {
-    const level = samples[point.sample] || 0;
-    const pulse = .78 + Math.max(0, Math.sin(time * 4.1 + index * 1.73)) * .22;
-    const flare = getCoverCoronaFlare(level, pulse, 20);
-    if (flare.opacity < .08) return;
+  // Coronal loops: wide magnetic arcs that rise from the edge and return to it,
+  // like the curved solar prominences in the user's reference image.
+  const arcs = [
+    { side: "top", p: .17, span: .15, sample: 5 },
+    { side: "top", p: .51, span: .21, sample: 12 },
+    { side: "top", p: .82, span: .14, sample: 19 },
+    { side: "right", p: .34, span: .19, sample: 28 },
+    { side: "right", p: .76, span: .14, sample: 35 },
+    { side: "bottom", p: .23, span: .17, sample: 43 },
+    { side: "bottom", p: .61, span: .22, sample: 51 },
+    { side: "left", p: .42, span: .19, sample: 60 }
+  ];
+  arcs.forEach((arc, index) => {
+    const level = samples[arc.sample] || 0;
+    const pulse = .68 + Math.max(0, Math.sin(time * 3.2 + index * 1.41)) * .32;
+    const flare = getSolarProminence(level, pulse, 36);
+    if (flare.opacity < .075) return;
 
-    const length = flare.length;
-    const spread = flare.spread;
-    const tx = -point.ny, ty = point.nx;
-    const baseX = point.x + point.nx * 1.5;
-    const baseY = point.y + point.ny * 1.5;
-    const tipX = baseX + point.nx * length + tx * Math.sin(index * 2.1 + time) * spread * .28;
-    const tipY = baseY + point.ny * length + ty * Math.sin(index * 2.1 + time) * spread * .28;
+    let ax, ay, bx, by, nx, ny, tx, ty;
+    const span = arc.span * (arc.side === "top" || arc.side === "bottom" ? right - left : bottom - top);
+    if (arc.side === "top" || arc.side === "bottom") {
+      const center = left + arc.p * (right - left);
+      ax = center - span / 2; bx = center + span / 2;
+      ay = by = arc.side === "top" ? top + 1 : bottom - 1;
+      nx = 0; ny = arc.side === "top" ? -1 : 1; tx = 1; ty = 0;
+    } else {
+      const center = top + arc.p * (bottom - top);
+      ay = center - span / 2; by = center + span / 2;
+      ax = bx = arc.side === "left" ? left + 1 : right - 1;
+      nx = arc.side === "left" ? -1 : 1; ny = 0; tx = 0; ty = 1;
+    }
 
-    const bloom = ctx.createRadialGradient(
-      baseX + point.nx * length * .55, baseY + point.ny * length * .55, 0,
-      baseX + point.nx * length * .55, baseY + point.ny * length * .55, length * .9
-    );
-    bloom.addColorStop(0, "#fff4c7");
-    bloom.addColorStop(.28, "#ffc15d99");
-    bloom.addColorStop(1, "#ff7a2600");
-    ctx.fillStyle = bloom;
-    ctx.globalAlpha = flare.opacity * .5;
-    ctx.beginPath();
-    ctx.ellipse(
-      baseX + point.nx * length * .45,
-      baseY + point.ny * length * .45,
-      Math.max(2, spread * .8), Math.max(4, length * .45),
-      Math.atan2(point.ny, point.nx) - Math.PI / 2, 0, Math.PI * 2
-    );
-    ctx.fill();
+    const height = flare.height * (.72 + pulse * .42);
+    const width = flare.width;
+    const c1x = ax + nx * height * 1.35 + tx * width * .24;
+    const c1y = ay + ny * height * 1.35 + ty * width * .24;
+    const c2x = bx + nx * height * 1.35 - tx * width * .24;
+    const c2y = by + ny * height * 1.35 - ty * width * .24;
 
-    ctx.beginPath();
-    ctx.moveTo(baseX - tx * spread * .25, baseY - ty * spread * .25);
-    ctx.quadraticCurveTo(
-      baseX + point.nx * length * .62 + tx * spread,
-      baseY + point.ny * length * .62 + ty * spread,
-      tipX, tipY
-    );
-    ctx.quadraticCurveTo(
-      baseX + point.nx * length * .5 - tx * spread * .8,
-      baseY + point.ny * length * .5 - ty * spread * .8,
-      baseX + tx * spread * .25, baseY + ty * spread * .25
-    );
-    ctx.closePath();
-    ctx.fillStyle = index % 4 === 0 ? "#fff0b0" : "#ff9b43";
-    ctx.globalAlpha = flare.opacity * .38;
-    ctx.shadowColor = "#ff9a43";
-    ctx.shadowBlur = 8 + level * 18;
-    ctx.fill();
+    const path = () => {
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, bx, by);
+    };
+    // Broad blurred corona, a hot inner filament, and a fine golden highlight.
+    path();
+    ctx.strokeStyle = "#ff641f";
+    ctx.lineWidth = 8 + level * 8;
+    ctx.globalAlpha = flare.opacity * .2;
+    ctx.shadowColor = "#ff5b19";
+    ctx.shadowBlur = 20 + level * 24;
+    ctx.stroke();
+
+    path();
+    ctx.strokeStyle = "#ff9b35";
+    ctx.lineWidth = 3 + level * 3;
+    ctx.globalAlpha = flare.opacity * .45;
+    ctx.shadowColor = "#ff8a28";
+    ctx.shadowBlur = 12 + level * 18;
+    ctx.stroke();
+
+    path();
+    ctx.strokeStyle = "#fff0b0";
+    ctx.lineWidth = 1 + level * 1.3;
+    ctx.globalAlpha = flare.opacity * .7;
+    ctx.shadowColor = "#ffd16b";
+    ctx.shadowBlur = 8 + level * 12;
+    ctx.stroke();
   });
   ctx.restore();
 }
