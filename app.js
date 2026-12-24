@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion } from "./music.js?v=20261224-13";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion, getCoverBeatPulse } from "./music.js?v=20261224-13";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -53,6 +53,7 @@ let coverPersonGlowCanvas = null;
 let coverMaskImage = null;
 let coverMaskPromise = null;
 let coverAudioBeat = 0;
+let coverAudioBassPrevious = 0;
 const loginForm = document.querySelector("#login-form");
 const logoutButton = document.querySelector("#logout-button");
 const authStatus = document.querySelector("#auth-status");
@@ -715,8 +716,9 @@ function drawCoverInteriorAnimation(frequencyData, time) {
   const bass = motion.bass;
   const mids = motion.mids;
   const highs = motion.highs;
-  coverAudioBeat += (motion.beat - coverAudioBeat) * .24;
-  const beat = coverAudioBeat;
+  coverAudioBeat = getCoverBeatPulse(bass, coverAudioBassPrevious, coverAudioBeat);
+  coverAudioBassPrevious = bass;
+  const beat = Math.max(coverAudioBeat, motion.beat * .28);
 
   // The one-time person mask adds a soft audio-reactive halo without moving the source artwork.
   if (coverPersonGlowCanvas) {
@@ -729,6 +731,19 @@ function drawCoverInteriorAnimation(frequencyData, time) {
     ctx.restore();
   }
 
+  // A bass-driven warm pulse blooms behind the figure, not around the cover frame.
+  const pulseX = width * .5, pulseY = height * .57;
+  const pulseRadius = width * (.16 + beat * .11);
+  const pulseGlow = ctx.createRadialGradient(pulseX, pulseY, pulseRadius * .08, pulseX, pulseY, pulseRadius);
+  pulseGlow.addColorStop(0, `rgba(255, 196, 126, ${.05 + beat * .22 + mids * .06})`);
+  pulseGlow.addColorStop(.58, `rgba(255, 117, 58, ${.025 + beat * .10})`);
+  pulseGlow.addColorStop(1, "rgba(255, 90, 20, 0)");
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  ctx.fillStyle = pulseGlow;
+  ctx.fillRect(pulseX - pulseRadius, pulseY - pulseRadius, pulseRadius * 2, pulseRadius * 2);
+  ctx.restore();
+
   // Warm light blooms stay inside the artwork and gently illuminate the hair and shoulders.
   ctx.globalCompositeOperation = "screen";
   const blooms = [
@@ -737,11 +752,11 @@ function drawCoverInteriorAnimation(frequencyData, time) {
     { x: .50, y: .68, power: bass, radius: .25 }
   ];
   blooms.forEach((b, i) => {
-    const pulse = .34 + .42 * Math.max(0, Math.sin(time * (2.2 + i * .6) + i * 1.8)) + beat * .24;
+    const pulse = .22 + .30 * Math.max(0, Math.sin(time * (2.2 + i * .6) + i * 1.8)) + beat * .48;
     const r = width * b.radius * (.72 + b.power * 1.25);
     const gradient = ctx.createRadialGradient(width*b.x,height*b.y,0,width*b.x,height*b.y,r);
-    gradient.addColorStop(0, `rgba(255, 184, 91, ${.10 + b.power * .19 * pulse})`);
-    gradient.addColorStop(.42, `rgba(255, 111, 42, ${.045 + b.power * .08 * pulse})`);
+    gradient.addColorStop(0, `rgba(255, 184, 91, ${.12 + b.power * .30 * pulse})`);
+    gradient.addColorStop(.42, `rgba(255, 111, 42, ${.06 + b.power * .14 * pulse})`);
     gradient.addColorStop(1, "rgba(255, 90, 20, 0)");
     ctx.fillStyle = gradient;
     ctx.fillRect(width*b.x-r,height*b.y-r,r*2,r*2);
@@ -755,17 +770,17 @@ function drawCoverInteriorAnimation(frequencyData, time) {
   ];
   motes.forEach(([px,py,s],i) => {
     const band = frequencyData[(i*3+8) % Math.max(1,frequencyData.length)] / 255;
-    const drift = (time * (.018 + band * .035 + beat * .026) * (i%2 ? 1 : -1));
+    const drift = (time * (.018 + band * .05 + beat * .065) * (i%2 ? 1 : -1));
     const x = ((px + Math.sin(time*.7+i*2.1)*.012 + 1) % 1) * width;
     const y = ((py - drift + 1) % 1) * height;
-    const flicker = .18 + band * .48 + beat * .22 + .12 * Math.max(0,Math.sin(time*4+i*1.7));
-    const radius = (1.1 + band*2.3 + beat*1.2) * s;
+    const flicker = .24 + band * .48 + beat * .28 + .12 * Math.max(0,Math.sin(time*4+i*1.7));
+    const radius = (1.4 + band*2.8 + beat*2.2) * s;
     ctx.save();
     ctx.translate(x,y);
     ctx.rotate(Math.sin(time*1.3+i)*.8);
     ctx.globalAlpha = flicker;
     ctx.shadowColor = "#ff9b45";
-    ctx.shadowBlur = 5 + band*11;
+    ctx.shadowBlur = 7 + band*13 + beat*12;
     ctx.fillStyle = i%3===0 ? "#fff0bd" : "#ffad55";
     ctx.beginPath();
     ctx.ellipse(0,0,radius*.55,radius*1.8,0,0,Math.PI*2);
