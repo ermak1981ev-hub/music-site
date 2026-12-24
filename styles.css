@@ -2652,3 +2652,55 @@ html:not(.account-page) #account {
 }
 @media(max-width:380px){.brand-name{display:none}.main-nav-v2 a{padding:8px 9px}.hero-title-v2{font-size:53px}}
 @media(prefers-reduced-motion:reduce){.art-spark,.hero-title-v2 span{animation:none!important}}
+
+
+/* Wide cinematic hero: restore the full-width artwork as the main scene */
+.hero-v2{
+  position:relative;isolation:isolate;display:block;width:100%;max-width:none;
+  min-height:min(790px,calc(100svh - 112px));height:min(790px,calc(100svh - 112px));
+  margin:12px 0 0;padding:0;overflow:hidden;border-radius:0 0 34px 34px;
+  background:#050b19;
+}
+.hero-v2::before{inset:0;z-index:1;opacity:.22;border-radius:inherit}
+.hero-v2::after{
+  inset:0;z-index:2;
+  background:linear-gradient(90deg,#030817f2 0%,#061027dc 27%,#07132b80 49%,#07132b12 78%,#07132b20 100%),
+             linear-gradient(0deg,#050a18 0%,transparent 24%,transparent 82%,#050a1855 100%);
+}
+.hero-v2-glow{z-index:1;left:12%;top:5%;width:46vw;height:46vw;opacity:.45}
+.hero-copy-v2{
+  position:absolute;left:clamp(34px,8vw,132px);top:50%;transform:translateY(-51%);
+  width:min(48%,680px);max-width:680px;z-index:4;
+}
+.hero-title-v2{font-size:clamp(76px,9vw,148px);letter-spacing:-.075em;margin-top:28px}
+.hero-slogan-v2{font-size:clamp(34px,4vw,58px);max-width:650px}
+.hero-description-v2{font-size:13px;max-width:460px}
+.hero-art-v2{
+  position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;
+  margin:0;opacity:1;overflow:hidden;
+}
+.hero-art-v2::before,.art-glass-v2,.art-orbit-v2,.art-spark{display:none}
+.hero-art-v2 .headphones-art{
+  position:absolute;inset:0;width:100%;height:100%;max-width:none;
+  object-fit:cover;object-position:center 54%;mix-blend-mode:screen;
+  filter:saturate(1.13) contrast(1.06) drop-shadow(0 22px 35px #0009);
+}
+.hero-wave-v2{z-index:3;bottom:54px;height:115px;opacity:.7}
+.hero-bottom-v2{z-index:4;left:clamp(34px,8vw,132px);right:clamp(34px,8vw,132px);bottom:22px}
+@media(max-width:900px){
+ .hero-v2{height:690px;min-height:690px}
+ .hero-copy-v2{left:5%;width:52%}
+ .hero-title-v2{font-size:clamp(66px,9vw,100px)}
+ .hero-art-v2 .headphones-art{object-position:58% center}
+}
+@media(max-width:700px){
+ .hero-v2{height:auto;min-height:760px;margin-top:8px;padding:0 0 82px}
+ .hero-copy-v2{position:relative;left:auto;top:auto;transform:none;width:auto;max-width:none;padding:58px 24px 0}
+ .hero-title-v2{font-size:clamp(58px,14vw,88px);margin-top:22px}
+ .hero-slogan-v2{font-size:clamp(31px,8vw,42px)}
+ .hero-description-v2{font-size:10px}
+ .hero-art-v2{inset:auto 0 48px;height:390px}
+ .hero-art-v2 .headphones-art{object-fit:contain;object-position:center bottom}
+ .hero-wave-v2{bottom:38px;height:65px}
+ .hero-bottom-v2{left:22px;right:22px;bottom:12px;font-size:6px}
+}
