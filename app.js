@@ -42,6 +42,8 @@ let milkdropPresetKeys = [];
 let milkdropPresets = null;
 let milkdropPresetIndex = 0;
 let milkdropLastPresetChange = 0;
+let milkdropRendererWidth = 0;
+let milkdropRendererHeight = 0;
 let repeatMode = "off";
 let shuffleEnabled = false;
 let visualizerType = "orb";
@@ -603,21 +605,26 @@ async function ensureMilkdropVisualizer() {
     milkdropPresetKeys = Object.keys(presets || {});
     if (!milkdropPresetKeys.length) throw new Error("Не удалось загрузить набор MilkDrop-пресетов.");
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    milkdropVisualizer = engine.createVisualizer(audioContext, milkdropCanvas, {
+    const instance = engine.createVisualizer(audioContext, milkdropCanvas, {
       width: Math.max(1, Math.round(milkdropCanvas.clientWidth * ratio)),
       height: Math.max(1, Math.round(milkdropCanvas.clientHeight * ratio)),
       pixelRatio: ratio,
       textureRatio: 1
     });
-    milkdropVisualizer.connectAudio(analyser);
+    instance.connectAudio(analyser);
     milkdropPresetIndex = Math.floor(Math.random() * milkdropPresetKeys.length);
-    milkdropVisualizer.loadPreset(presets[milkdropPresetKeys[milkdropPresetIndex]], 1.8);
+    instance.loadPreset(presets[milkdropPresetKeys[milkdropPresetIndex]], 1.8);
+    milkdropVisualizer = instance;
+    milkdropRendererWidth = Math.max(1, Math.round(milkdropCanvas.clientWidth * ratio));
+    milkdropRendererHeight = Math.max(1, Math.round(milkdropCanvas.clientHeight * ratio));
     milkdropLastPresetChange = performance.now();
     milkdropCanvas.dataset.ready = "true";
     return milkdropVisualizer;
   })().catch(error => {
     milkdropLoading = null;
     milkdropCanvas.dataset.error = error?.message || "Не удалось запустить MilkDrop.";
+    const hint = document.querySelector(".visualizer-hint");
+    if (hint) hint.textContent = "MilkDrop не запустился: " + milkdropCanvas.dataset.error;
     console.error("MilkDrop visualizer is unavailable:", error);
     throw error;
   });
@@ -752,7 +759,12 @@ function startVisualizer() {
     drawCoverGlow(data, energy, time);
     if (visualizerType === "milkdrop") {
       if (milkdropVisualizer) {
-        milkdropVisualizer.setRendererSize(Math.round(width * ratio), Math.round(height * ratio));
+        const targetWidth = Math.round(width * ratio), targetHeight = Math.round(height * ratio);
+        if (targetWidth !== milkdropRendererWidth || targetHeight !== milkdropRendererHeight) {
+          milkdropVisualizer.setRendererSize(targetWidth, targetHeight);
+          milkdropRendererWidth = targetWidth;
+          milkdropRendererHeight = targetHeight;
+        }
         milkdropVisualizer.render();
         if (time * 1000 - milkdropLastPresetChange > 18000) cycleMilkdropPreset();
       }
