@@ -193,7 +193,7 @@ document.querySelector("#open-tracks").addEventListener("click", () => {
 });
 document.querySelector("#tracks-close").addEventListener("click", () => {
   tracksSection.hidden = true;
-  document.querySelector("#library-summary").scrollIntoView({ behavior: "smooth", block: "center" });
+  document.querySelector("#open-tracks").scrollIntoView({ behavior: "smooth", block: "center" });
 });
 document.querySelector("#tracks-refresh").addEventListener("click", () => void loadTracks());
 document.querySelector("#admin-logout").addEventListener("click", async () => {
