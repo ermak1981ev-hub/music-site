@@ -245,3 +245,11 @@ test("cover upload type can be identified by extension when browser MIME type is
     supported: true, contentType: "image/gif"
   });
 });
+
+
+test("cover image URLs receive a changing cache-busting version", async () => {
+  const { getVersionedCoverUrl } = await import("./music.js");
+  assert.equal(getVersionedCoverUrl("https://cdn.example/cover.gif", 123), "https://cdn.example/cover.gif?v=123");
+  assert.equal(getVersionedCoverUrl("https://cdn.example/cover.gif?token=x", 456), "https://cdn.example/cover.gif?token=x&v=456");
+  assert.equal(getVersionedCoverUrl("", 123), "");
+});
