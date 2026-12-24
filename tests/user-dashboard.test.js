@@ -10,7 +10,7 @@ test("registered users get a standalone dashboard matching the admin panel visua
   assert.match(html, /id="user-welcome"/);
   assert.match(html, /id="account-overview"/);
   assert.match(html, /id="favorites-panel"/);
-  assert.match(css, /\.user-welcome/);
+  assert.match(css, /\\.account-page \\.admin-access/);
   assert.match(css, /linear-gradient\(135deg,#142440/);
 });
 
