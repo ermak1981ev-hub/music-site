@@ -37,8 +37,11 @@ to authenticated
 using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('music', 'music', true, 52428800, array['audio/mpeg','audio/mp3','audio/wav','audio/ogg','audio/mp4','audio/aac','audio/flac'])
-on conflict (id) do update set public = true, file_size_limit = 52428800;
+values ('music', 'music', true, 52428800, array['audio/mpeg','audio/mp3','audio/wav','audio/ogg','audio/mp4','audio/aac','audio/flac','image/jpeg','image/png','image/webp','image/gif'])
+on conflict (id) do update
+set public = true,
+    file_size_limit = 52428800,
+    allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Anyone can listen to music files" on storage.objects;
 create policy "Anyone can listen to music files"
