@@ -180,3 +180,12 @@ test("person segmentation masks normalize binary and byte alpha values", async (
   assert.deepEqual(Array.from(getCoverPersonMaskAlpha([0, 64, 255])), [0, 64, 255]);
   assert.deepEqual(Array.from(getCoverPersonMaskAlpha(null)), []);
 });
+
+
+test("cover audio motion maps bass, mids and highs into bounded animation strengths", async () => {
+  const { getCoverAudioMotion } = await import("./music.js");
+  assert.deepEqual(getCoverAudioMotion([0, 0, 0, 0]), { bass: 0, mids: 0, highs: 0, beat: 0 });
+  const motion = getCoverAudioMotion(Array(64).fill(255));
+  assert.deepEqual(motion, { bass: 1, mids: 1, highs: 1, beat: 1 });
+  assert.deepEqual(getCoverAudioMotion([]), { bass: 0, mids: 0, highs: 0, beat: 0 });
+});
