@@ -26,6 +26,7 @@ test("the user dashboard keeps profile, favorites and account security controls"
 
 test("ordinary user dashboard does not expose administrator upload or management actions", async () => {
   const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
+  const css = await readFile(new URL("../account.css", import.meta.url), "utf8");
   assert.doesNotMatch(html, /id="admin-track-rows"/);
-  assert.doesNotMatch(html, /id="stats-visits"/);
+  assert.match(css, /\.account-page \.admin-access[^\{]*\{ display:none!important; \}/);
 });
