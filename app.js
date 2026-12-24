@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId } from "./music.js?v=20261224-1";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCoverGlowSamples, getCatalogPlayId } from "./music.js?v=20261224-1";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -34,6 +34,7 @@ const fullTotalTime = document.querySelector("#full-total-time");
 const fullPlayerDownload = document.querySelector("#full-player-download");
 const fullFavoriteToggle = document.querySelector("#full-favorite-toggle");
 const visualizerCanvas = document.querySelector("#audio-visualizer");
+const coverGlowCanvas = document.querySelector("#cover-audio-glow");
 let repeatMode = "off";
 let shuffleEnabled = false;
 let visualizerType = "orb";
@@ -577,6 +578,65 @@ function setupAnalyser() {
   source.connect(analyser);
   analyser.connect(audioContext.destination);
 }
+function drawCoverGlow(frequencyData, energy, time) {
+  if (!coverGlowCanvas) return;
+  const width = Math.max(1, coverGlowCanvas.clientWidth);
+  const height = Math.max(1, coverGlowCanvas.clientHeight);
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  if (coverGlowCanvas.width !== Math.round(width * ratio) || coverGlowCanvas.height !== Math.round(height * ratio)) {
+    coverGlowCanvas.width = Math.round(width * ratio);
+    coverGlowCanvas.height = Math.round(height * ratio);
+  }
+  const ctx = coverGlowCanvas.getContext("2d");
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  const inset = 12;
+  const radius = 22;
+  const left = inset, top = inset, right = width - inset, bottom = height - inset;
+  const samples = getCoverGlowSamples(frequencyData, 72);
+  const pointsPerSide = samples.length / 4;
+  const glow = 9 + energy * 25;
+
+  ctx.save();
+  ctx.beginPath();
+  if (typeof ctx.roundRect === "function") ctx.roundRect(left, top, right - left, bottom - top, radius);
+  else ctx.rect(left, top, right - left, bottom - top);
+  ctx.strokeStyle = "#8df9ff";
+  ctx.lineWidth = 1.8 + energy * 1.5;
+  ctx.globalAlpha = .35 + energy * .5;
+  ctx.shadowColor = "#54eaff";
+  ctx.shadowBlur = glow;
+  ctx.stroke();
+
+  for (let index = 0; index < samples.length; index++) {
+    const sideIndex = Math.floor(index / pointsPerSide);
+    const position = (index % pointsPerSide) / pointsPerSide;
+    const level = samples[index];
+    const length = 3 + level * 14 + energy * 3;
+    let x, y, nx, ny;
+    if (sideIndex === 0) {
+      x = left + radius + position * (right - left - radius * 2); y = top; nx = 0; ny = -1;
+    } else if (sideIndex === 1) {
+      x = right; y = top + radius + position * (bottom - top - radius * 2); nx = 1; ny = 0;
+    } else if (sideIndex === 2) {
+      x = right - radius - position * (right - left - radius * 2); y = bottom; nx = 0; ny = 1;
+    } else {
+      x = left; y = bottom - radius - position * (bottom - top - radius * 2); nx = -1; ny = 0;
+    }
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + nx * length, y + ny * length);
+    ctx.strokeStyle = index % 6 === 0 ? "#ffffff" : (index % 2 ? "#73f4ff" : "#a99aff");
+    ctx.lineWidth = 1.2 + level * 1.5;
+    ctx.globalAlpha = .32 + level * .68;
+    ctx.shadowColor = index % 6 === 0 ? "#ffffff" : "#54eaff";
+    ctx.shadowBlur = 5 + level * 15 + energy * 8;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function startVisualizer() {
   if (visualizerFrame) cancelAnimationFrame(visualizerFrame);
   try {
@@ -598,6 +658,7 @@ function startVisualizer() {
     if (analyser) analyser.getByteFrequencyData(data); else data.fill(18);
     const energy = data.reduce((sum, value) => sum + value, 0) / Math.max(1, data.length) / 255;
     const time = performance.now() / 1000;
+    drawCoverGlow(data, energy, time);
     ctx.clearRect(0, 0, width, height);
     if (visualizerType === "orb") {
       const palette = getOrbPalette();
