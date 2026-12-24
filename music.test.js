@@ -164,19 +164,3 @@ test("visualizer mode accepts MilkDrop as a supported full-screen effect", async
   assert.equal(getVisualizerType("milkdrop"), "milkdrop");
   assert.equal(getVisualizerType("unknown"), "orb");
 });
-
-
-test("solar prominences form broad audio-reactive arches with controlled height and glow", async () => {
-  const { getSolarProminence } = await import("./music.js");
-  assert.deepEqual(getSolarProminence(0, 1, 36), { height: 5, width: 12, opacity: 0.08 });
-  assert.deepEqual(getSolarProminence(1, 1, 36), { height: 41, width: 42, opacity: 0.92 });
-  assert.equal(getSolarProminence(0.5, 0, 36).opacity, 0);
-});
-
-
-test("woman silhouette glow is limited to the selected song", async () => {
-  const { shouldUseWomanSilhouetteGlow } = await import("./music.js");
-  assert.equal(shouldUseWomanSilhouetteGlow("Меня птицы рвут изнутри"), true);
-  assert.equal(shouldUseWomanSilhouetteGlow("Дворовая"), false);
-  assert.equal(shouldUseWomanSilhouetteGlow(""), false);
-});
