@@ -172,3 +172,11 @@ test("interior cover animation is enabled only for the selected artwork", async 
   assert.equal(shouldAnimateCoverInterior("Дворовая"), false);
   assert.equal(shouldAnimateCoverInterior("  "), false);
 });
+
+
+test("person segmentation masks normalize binary and byte alpha values", async () => {
+  const { getCoverPersonMaskAlpha } = await import("./music.js");
+  assert.deepEqual(Array.from(getCoverPersonMaskAlpha([0, 1, 0.5])), [0, 255, 128]);
+  assert.deepEqual(Array.from(getCoverPersonMaskAlpha([0, 64, 255])), [0, 64, 255]);
+  assert.deepEqual(Array.from(getCoverPersonMaskAlpha(null)), []);
+});
