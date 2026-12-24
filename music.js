@@ -64,6 +64,25 @@ export function createAudioUploadBody(file, contentType) {
   return new Blob([file], { type: contentType });
 }
 
+export function getImageUploadInfo(file) {
+  const name = String(file?.name ?? "");
+  const type = String(file?.type ?? "").toLowerCase();
+  const extension = name.split(".").pop()?.toLowerCase();
+  const supportedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+  const extensionTypes = {
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    webp: "image/webp",
+    gif: "image/gif"
+  };
+  if (supportedTypes.has(type)) return { supported: true, contentType: type };
+  if (!type && extensionTypes[extension]) {
+    return { supported: true, contentType: extensionTypes[extension] };
+  }
+  return { supported: false, contentType: "" };
+}
+
 export function createTrackMetadata(input = {}) {
   const title = String(input.title ?? "").trim();
   if (!title) throw new Error("Track title is required");
