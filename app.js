@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isAdminUser, getPostLoginPath } from "./auth-routing.js?v=20261224-1";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getImageUploadInfo, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion, getCoverBeatPulse, getCoverArtworkLevels, getVersionedCoverUrl } from "./music.js?v=20261224-18";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
@@ -275,7 +276,7 @@ async function loadFavorites(userId) {
 
 function applySession(session) {
   const user = session?.user ?? null;
-  isAdmin = user?.app_metadata?.role === "admin";
+  isAdmin = isAdminUser(user);
   const nextUserId = user?.id ?? null;
   if (nextUserId !== currentUserId) {
     currentUserId = nextUserId;
@@ -403,10 +404,10 @@ userLoginForm.addEventListener("submit", async event => {
         : "Ошибка входа: " + error.message;
       return;
     }
-    await refreshAuth();
+    const user = await refreshAuth();
     accountMessage.textContent = "Вход выполнен. Открываю личный кабинет.";
     userLoginForm.reset();
-    location.href = "account.html";
+    location.href = getPostLoginPath(user);
   } catch (error) {
     accountMessage.textContent = "Ошибка входа: " + (error?.message ?? String(error));
   } finally {
@@ -543,6 +544,7 @@ async function toggleFavorite(trackId, shouldAdd) {
 async function refreshAuth() {
   const { data: { session } } = await supabase.auth.getSession();
   applySession(session);
+  return session?.user ?? null;
 }
 loginForm.addEventListener("submit", async event => {
   event.preventDefault();
@@ -551,12 +553,12 @@ loginForm.addEventListener("submit", async event => {
   const { error } = await supabase.auth.signInWithPassword({ email: data.get("email"), password: data.get("password") });
   if (error) { adminMessage.textContent = "Ошибка входа: " + error.message; return; }
   document.documentElement.dataset.appReady = "true";
-  await refreshAuth();
+  const user = await refreshAuth();
   if (!isAdmin) {
     adminMessage.textContent = "У этой учётной записи нет прав администратора.";
     return;
   }
-  location.href = "admin.html";
+  location.href = getPostLoginPath(user);
 });
 logoutButton.addEventListener("click", async () => {
   await supabase.auth.signOut();
