@@ -1251,7 +1251,7 @@ list.addEventListener("change", async event => {
   });
   input.disabled = false;
   if (error) {
-    adminMessage.textContent = "Не удалось загрузить обложку: " + error.message + ". Возможно, в настройках хранилища нужно разрешить изображения JPG, PNG и WebP.";
+    adminMessage.textContent = "Не удалось загрузить обложку: " + error.message + ". Возможно, в настройках хранилища нужно разрешить изображения JPG, PNG, WebP и GIF.";
     return;
   }
   adminMessage.textContent = `Обложка для «${track.title}» обновлена.`;
