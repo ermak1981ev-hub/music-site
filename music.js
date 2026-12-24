@@ -219,3 +219,15 @@ export function getCoverCoronaFlare(level = 0, pulse = 1, maxLength = 20) {
     opacity: Math.max(0, Math.min(1, (audio * .9 + .08) * beat))
   };
 }
+
+
+export function getSolarProminence(level = 0, pulse = 1, maxHeight = 36) {
+  const audio = Math.max(0, Math.min(1, Number(level) || 0));
+  const beat = Math.max(0, Math.min(1, Number(pulse) || 0));
+  const limit = Math.max(0, Number(maxHeight) || 0);
+  return {
+    height: 5 + audio * limit,
+    width: 12 + audio * 30,
+    opacity: Math.max(0, Math.min(1, (audio * .84 + .08) * beat))
+  };
+}
