@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior } from "./music.js?v=20261224-10";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha } from "./music.js?v=20261224-12";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -49,6 +49,9 @@ let visualizerType = "orb";
 let audioContext = null;
 let analyser = null;
 let visualizerFrame = 0;
+let coverPersonGlowCanvas = null;
+let coverMaskImage = null;
+let coverMaskPromise = null;
 const loginForm = document.querySelector("#login-form");
 const logoutButton = document.querySelector("#logout-button");
 const authStatus = document.querySelector("#auth-status");
@@ -635,6 +638,58 @@ function cycleMilkdropPreset() {
   milkdropVisualizer.loadPreset(milkdropPresets[milkdropPresetKeys[milkdropPresetIndex]], 2.5);
   milkdropLastPresetChange = performance.now();
 }
+async function prepareCoverPersonMask() {
+  const image = nowPlayingCover.querySelector("img");
+  if (!image || !image.complete || !image.naturalWidth || !shouldAnimateCoverInterior(nowPlayingTitle.textContent)) return;
+  if (coverMaskImage === image || coverMaskPromise) return coverMaskPromise;
+  coverMaskImage = image;
+  coverPersonGlowCanvas = null;
+  coverMaskPromise = (async () => {
+    try {
+      const { FilesetResolver, ImageSegmenter } = await import("@mediapipe/tasks-vision");
+      const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm");
+      const segmenter = await ImageSegmenter.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite",
+          delegate: "CPU"
+        },
+        runningMode: "IMAGE",
+        outputCategoryMask: true,
+        outputConfidenceMasks: false
+      });
+      try {
+        if (image !== nowPlayingCover.querySelector("img")) return;
+        const result = segmenter.segment(image);
+        const mask = result.categoryMask;
+        if (!mask) return;
+        const alpha = getCoverPersonMaskAlpha(mask.getAsUint8Array());
+        const maskCanvas = document.createElement("canvas");
+        maskCanvas.width = mask.width;
+        maskCanvas.height = mask.height;
+        const maskContext = maskCanvas.getContext("2d");
+        const pixels = new ImageData(mask.width, mask.height);
+        for (let i = 0; i < alpha.length; i++) {
+          const offset = i * 4;
+          pixels.data[offset] = 255;
+          pixels.data[offset + 1] = 174;
+          pixels.data[offset + 2] = 104;
+          pixels.data[offset + 3] = alpha[i];
+        }
+        maskContext.putImageData(pixels, 0, 0);
+        if (image === nowPlayingCover.querySelector("img")) coverPersonGlowCanvas = maskCanvas;
+        mask.close?.();
+      } finally {
+        segmenter.close?.();
+      }
+    } catch (error) {
+      console.warn("Person segmentation is unavailable; keeping the original cover animation:", error);
+    } finally {
+      coverMaskPromise = null;
+    }
+  })();
+  return coverMaskPromise;
+}
+
 function drawCoverInteriorAnimation(frequencyData, time) {
   const canvas = nowPlayingCover.querySelector("#cover-interior-visual");
   if (!canvas) return;
@@ -648,6 +703,7 @@ function drawCoverInteriorAnimation(frequencyData, time) {
   const ctx = canvas.getContext("2d");
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
+  if (!coverPersonGlowCanvas) void prepareCoverPersonMask();
   const energyAt = (index) => (frequencyData[index] || 0) / 255;
   const bass = energyAt(3) * .7 + energyAt(6) * .3;
   const mids = energyAt(17) * .55 + energyAt(24) * .45;
