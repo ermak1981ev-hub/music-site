@@ -86,3 +86,11 @@ test("uses unique IDs throughout the account page", () => {
   const ids = [...accountPageSource.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(ids.length, new Set(ids).size, "Account page HTML IDs must be unique");
 });
+
+test("associates password fields and visibility checkboxes with separate labels", () => {
+  for (const id of ["signup-password", "login-password"]) {
+    assert.match(accountPageSource, new RegExp(`<label for="${id}">Пароль</label>\\s*<input id="${id}" type="password"`));
+  }
+  assert.equal((accountPageSource.match(/<label class="password-toggle">/g) || []).length, 2);
+  assert.doesNotMatch(accountPageSource, /<label>Пароль<input[^>]*type="password"[\\s\\S]*?<span class="password-toggle">/);
+});
