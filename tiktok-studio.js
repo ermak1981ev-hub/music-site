@@ -60,7 +60,7 @@ $("clip-range-end").addEventListener("input",e=>clampClip("end",e.target.value))
 function drawWave(){
  if(!wave||!audio.duration)return;
  const pxPerSecond=4*zoom,width=Math.max(600,Math.ceil(audio.duration*pxPerSecond));
- wave.width=Math.min(24000,width);wave.height=176;wave.style.width=wave.width+"px";wave.style.height="176px";
+ wave.width=Math.min(24000,width);wave.height=176;wave.style.width=wave.width+"px";wave.style.height="176px";const handles=$("wave-handles");if(handles)handles.style.width=wave.width+"px";
  const w=wave.width,h=wave.height,mid=91,tickStep=zoom<.8?30:zoom<1.5?10:5;waveCtx.clearRect(0,0,w,h);waveCtx.fillStyle="#0a1425";waveCtx.fillRect(0,0,w,h);
  waveCtx.strokeStyle="#ffffff12";waveCtx.lineWidth=1;
  for(let sec=0;sec<=audio.duration;sec+=tickStep){const x=sec*pxPerSecond;waveCtx.beginPath();waveCtx.moveTo(x,0);waveCtx.lineTo(x,h);waveCtx.stroke();waveCtx.fillStyle="#a8bdd3";waveCtx.font="11px Arial";waveCtx.fillText(formatTime(sec),x+3,13)}
