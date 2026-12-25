@@ -64,6 +64,7 @@ test("trim handles are placed directly over the waveform with visible time label
   assert.match(css, /width:\s*32px/);
   assert.match(js, /start-marker-label/);
   assert.match(js, /end-marker-label/);
+  assert.match(js, /handles\.style\.width=wave\.width/);
 });
 
 test("moving trim handles seeks or keeps audition playback synchronized with the selected range", () => {
