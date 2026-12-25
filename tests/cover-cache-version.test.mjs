@@ -31,7 +31,7 @@ for (const page of ["account.html", "admin.html"]) {
     const html = await readFile(new URL(`../${page}`, import.meta.url), "utf8");
     assert.match(html, /rel="preload" as="style"[^>]*fonts\.googleapis\.com[^>]*onload=/);
     assert.match(html, /<noscript>\s*<link[^>]+fonts\.googleapis\.com[^>]+rel="stylesheet"/);
-    const withoutNoScriptFallback = html.replace(/<noscript>[\\s\\S]*?<\\/noscript>/, "");
+    const withoutNoScriptFallback = html.replace(/<noscript>[\s\S]*?<\/noscript>/, "");
     assert.doesNotMatch(withoutNoScriptFallback, /<link href="https:\/\/fonts\.googleapis\.com[^>]+rel="stylesheet">/);
   });
 }
