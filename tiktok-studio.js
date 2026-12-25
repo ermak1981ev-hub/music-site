@@ -181,4 +181,5 @@ recordButton.addEventListener("click",()=>{startRecording()});
 window.addEventListener("beforeunload",()=>{if(coverUrl)URL.revokeObjectURL(coverUrl);if(audioUrl)URL.revokeObjectURL(audioUrl)});
 document.fonts.ready.then(()=>refreshCaptionPreview()).catch(()=>draw(0));
 draw(0);
+requestAnimationFrame(previewAnimationLoop);
 })();
