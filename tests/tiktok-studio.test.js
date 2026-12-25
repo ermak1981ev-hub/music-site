@@ -100,3 +100,13 @@ test("waveform trim range controls do not quantize pointer placement to tenths o
   assert.match(html, /id="clip-range-start"[^>]*step="any"/);
   assert.match(html, /id="clip-range-end"[^>]*step="any"/);
 });
+
+test("each caption has independent font and color controls applied to the video preview", () => {
+  for (const id of ["intro","middle","title"]) {
+    assert.match(html, new RegExp('id="' + id + '-font"'));
+    assert.match(html, new RegExp('id="' + id + '-color"'));
+    assert.match(js, new RegExp('getTextStyle\\("' + id + '"\\)'));
+  }
+  assert.match(js, /ctx\.font=style\.font/);
+  assert.match(js, /ctx\.fillStyle=style\.color/);
+});
