@@ -89,7 +89,7 @@ test("uses unique IDs throughout the account page", () => {
 
 test("associates password fields and visibility checkboxes with separate labels", () => {
   for (const id of ["signup-password", "login-password"]) {
-    assert.match(accountPageSource, new RegExp(`<label for="${id}">Пароль</label>\\s*<input id="${id}" type="password"`));
+    assert.match(accountPageSource, new RegExp(`<label for="${id}">Пароль</label>\\s*<input\\b(?=[^>]*\\bid="${id}")[^>]*\\btype="password"`));
   }
   assert.equal((accountPageSource.match(/<label class="password-toggle">/g) || []).length, 2);
   assert.doesNotMatch(accountPageSource, /<label>Пароль<input[^>]*type="password"[\\s\\S]*?<span class="password-toggle">/);
