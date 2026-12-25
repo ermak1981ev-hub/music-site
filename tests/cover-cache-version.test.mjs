@@ -109,3 +109,14 @@ test("handles thrown password-reset request errors without leaving an unhandled 
   assert.ok(handler.includes("catch (error)"), "Thrown request errors should be caught");
   assert.ok(handler.includes("Не удалось отправить письмо:"), "The user should receive a readable error");
 });
+
+const adminSource = await readFile(new URL("../admin.js", import.meta.url), "utf8");
+test("handles thrown session-check errors on the admin page", () => {
+  const start = adminSource.indexOf("async function requireAdmin()");
+  const end = adminSource.indexOf("\\n}", start) + 2;
+  assert.ok(start >= 0 && end > start, "Admin session guard should be present");
+  const guard = adminSource.slice(start, end);
+  assert.ok(guard.includes("try {"), "Session lookup should be protected against network exceptions");
+  assert.ok(guard.includes("catch (error)"), "Session lookup exceptions should be caught");
+  assert.ok(guard.includes("Не удалось проверить вход"), "The page should show a useful status");
+});
