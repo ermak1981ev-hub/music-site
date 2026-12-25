@@ -162,3 +162,12 @@ test("handles thrown track-editing requests on the admin page", () => {
   assert.ok(handler.includes("catch (error)"), "Track action exceptions should be caught");
   assert.ok(handler.includes("Ошибка операции"), "The admin should receive a readable action error");
 });
+
+
+test("keeps icon-only mobile navigation links accessible by name", () => {
+  for (const label of ["Главная", "Каталог", "Кабинет", "Админ"]) {
+    const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    assert.match(htmlSource, new RegExp(`<a\\b(?=[^>]*aria-label="${escaped}")[^>]*>`),
+      `Navigation link should have an accessible name: ${label}`);
+  }
+});
