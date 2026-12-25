@@ -60,3 +60,12 @@ test("studio stays hidden until its admin authorization check succeeds", () => {
 test("studio declares its DOM lookup helper before first use", () => {
   assert.ok(js.indexOf('const $=id=>document.getElementById(id);') < js.indexOf('const wave=$("waveform")'));
 });
+
+test("audio editor uses one dual-handle range track for start and end", () => {
+  assert.match(html, /id="clip-range-start"[^>]*type="range"/);
+  assert.match(html, /id="clip-range-end"[^>]*type="range"/);
+  assert.match(html, /id="clip-range-track"/);
+  assert.match(js, /clip-range-start/);
+  assert.match(js, /clip-range-end/);
+  assert.match(js, /addEventListener\("input"/);
+});
