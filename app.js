@@ -485,21 +485,40 @@ document.querySelector("#profile-avatar-file")?.addEventListener("change", async
 profileForm?.addEventListener("submit", async event => {
   event.preventDefault();
   const fullName = String(new FormData(profileForm).get("full_name") ?? "").trim();
+  const submitButton = profileForm.querySelector('[type="submit"]');
   accountMessage.textContent = "Сохраняю профиль…";
-  const currentUser = (await supabase.auth.getUser()).data.user;
-  const { error } = await supabase.auth.updateUser({ data: { ...(currentUser?.user_metadata ?? {}), full_name: fullName } });
-  accountMessage.textContent = error ? "Не удалось сохранить профиль: " + error.message : "Профиль обновлён.";
+  if (submitButton) submitButton.disabled = true;
+  try {
+    const currentUser = (await supabase.auth.getUser()).data.user;
+    const { error } = await supabase.auth.updateUser({ data: { ...(currentUser?.user_metadata ?? {}), full_name: fullName } });
+    accountMessage.textContent = error ? "Не удалось сохранить профиль: " + error.message : "Профиль обновлён.";
+  } catch (error) {
+    accountMessage.textContent = "Не удалось сохранить профиль: " + (error?.message ?? String(error));
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
 });
 
 passwordUpdateForm.addEventListener("submit", async event => {
   event.preventDefault();
   const password = String(new FormData(passwordUpdateForm).get("password") ?? "");
+  const submitButton = passwordUpdateForm.querySelector('[type="submit"]');
   accountMessage.textContent = "Обновляю пароль…";
-  const { error } = await supabase.auth.updateUser({ password });
-  if (error) { accountMessage.textContent = "Не удалось обновить пароль: " + error.message; return; }
-  passwordUpdateForm.reset();
-  passwordUpdateForm.hidden = true;
-  accountMessage.textContent = "Пароль успешно изменён.";
+  if (submitButton) submitButton.disabled = true;
+  try {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) {
+      accountMessage.textContent = "Не удалось обновить пароль: " + error.message;
+      return;
+    }
+    passwordUpdateForm.reset();
+    passwordUpdateForm.hidden = true;
+    accountMessage.textContent = "Пароль успешно изменён.";
+  } catch (error) {
+    accountMessage.textContent = "Не удалось обновить пароль: " + (error?.message ?? String(error));
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
 });
 
 document.querySelector("#user-logout-button").addEventListener("click", async () => {
