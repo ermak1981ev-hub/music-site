@@ -168,7 +168,7 @@ function renderFavorites() {
     return `<div class="track-row favorite-row" data-favorite-row="${escapeHtml(track.id)}">
       <div class="track-art" data-cover="${cover.variant}" data-play="${escapeHtml(track.id)}" aria-label="Открыть плеер: ${escapeHtml(track.title)}">
         <span aria-hidden="true">${escapeHtml(cover.initials)}</span>
-        <img class="track-cover-image" src="${coverUrl(track)}" alt="" loading="lazy">
+        <img class="track-cover-image" src="${coverUrl(track)}" alt="" loading="lazy" decoding="async">
         <button class="track-play" data-favorite-play="${escapeHtml(track.id)}" aria-label="Воспроизвести ${escapeHtml(track.title)}">▶</button>
       </div>
       <div class="track-meta"><strong>${escapeHtml(track.title)}</strong><span>${escapeHtml(track.artist)}</span></div>
@@ -219,7 +219,7 @@ function render() {
     return `<div class="track-row">
       <div class="track-art" data-cover="${cover.variant}" data-play="${escapeHtml(track.id)}">
         <span aria-hidden="true">${escapeHtml(cover.initials)}</span>
-        <img class="track-cover-image" src="${coverUrl(track)}" alt="" loading="lazy">
+        <img class="track-cover-image" src="${coverUrl(track)}" alt="" loading="lazy" decoding="async">
         <button class="track-play" data-play="${track.id}" aria-label="Воспроизвести ${escapeHtml(track.title)}">${activeId === track.id && !audio.paused ? "Ⅱ" : "▶"}</button>
       </div>
       <div class="track-meta">
