@@ -102,7 +102,7 @@ test("keeps the private account page out of search engine indexes", () => {
 
 test("handles thrown password-reset request errors without leaving an unhandled rejection", () => {
   const start = appSource.indexOf('document.querySelector("#password-reset-button").addEventListener("click"');
-  const end = appSource.indexOf("\\n\\nfunction renderProfileAvatar", start);
+  const end = appSource.indexOf("function renderProfileAvatar", start);
   assert.ok(start >= 0 && end > start, "Password reset handler should be present");
   const handler = appSource.slice(start, end);
   assert.match(handler, /try\\s*\\{/);
