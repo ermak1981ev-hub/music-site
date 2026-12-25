@@ -16,7 +16,7 @@ function formatTime(s){if(!Number.isFinite(s))return"—";s=Math.max(0,s);const 
 function getClip(){return{start:clipStart,end:clipEnd,duration:clipEnd-clipStart}}
 function ready(){recordButton.disabled=!(cover&&audio.src&&Number.isFinite(audio.duration)&&audio.duration>0)}
 function updateClipUI(){
- const startRange=$("clip-range-start"),endRange=$("clip-range-end");if(startRange&&endRange){const max=audio.duration||274;startRange.max=max;endRange.max=max;startRange.value=clipStart;endRange.value=clipEnd;startRange.style.setProperty("--range-progress",(clipStart/max*100)+"%");endRange.style.setProperty("--range-progress",(clipEnd/max*100)+"%")}
+ const startRange=$("clip-range-start"),endRange=$("clip-range-end"),handles=$("wave-handles");if(startRange&&endRange){const max=audio.duration||274;startRange.max=max;endRange.max=max;startRange.value=clipStart;endRange.value=clipEnd;if(handles)handles.style.width=wave.width+"px";$("start-marker-label").textContent="НАЧАЛО · "+formatTime(clipStart);$("end-marker-label").textContent="КОНЕЦ · "+formatTime(clipEnd);$("start-marker-label").style.left=(clipStart/max*100)+"%";$("end-marker-label").style.left=(clipEnd/max*100)+"%"}
  $("clip-start-time").value=clipStart.toFixed(1);$("clip-end-time").value=clipEnd.toFixed(1);
  $("clip-length").textContent=(clipEnd-clipStart).toFixed(1)+" сек.";
  $("duration").textContent="Выбрано: "+formatTime(clipStart)+" – "+formatTime(clipEnd)+" ("+(clipEnd-clipStart).toFixed(1)+" сек.)";
