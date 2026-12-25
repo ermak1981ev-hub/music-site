@@ -345,6 +345,8 @@ export function shouldAnimateCoverInterior(title) {
 }
 
 
+export const COVER_CACHE_VERSION = "20261225-2";
+
 export function getVersionedCoverUrl(url, version) {
   const value = String(url ?? "");
   if (!value) return "";
