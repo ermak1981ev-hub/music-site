@@ -16,6 +16,7 @@ function formatTime(s){if(!Number.isFinite(s))return"—";s=Math.max(0,s);const 
 function getClip(){return{start:clipStart,end:clipEnd,duration:clipEnd-clipStart}}
 function ready(){recordButton.disabled=!(cover&&audio.src&&Number.isFinite(audio.duration)&&audio.duration>0)}
 function updateClipUI(){
+ const startRange=$("clip-range-start"),endRange=$("clip-range-end");if(startRange&&endRange){const max=audio.duration||274;startRange.max=max;endRange.max=max;startRange.value=clipStart;endRange.value=clipEnd;startRange.style.setProperty("--range-progress",(clipStart/max*100)+"%");endRange.style.setProperty("--range-progress",(clipEnd/max*100)+"%")}
  $("clip-start-time").value=clipStart.toFixed(1);$("clip-end-time").value=clipEnd.toFixed(1);
  $("clip-length").textContent=(clipEnd-clipStart).toFixed(1)+" сек.";
  $("duration").textContent="Выбрано: "+formatTime(clipStart)+" – "+formatTime(clipEnd)+" ("+(clipEnd-clipStart).toFixed(1)+" сек.)";
@@ -43,6 +44,8 @@ $("close-audio-editor").addEventListener("click",()=>{$("audio-editor").hidden=t
 $("apply-clip").addEventListener("click",()=>{$("audio-editor").hidden=true;updateClipUI();setStatus("Фрагмент выбран: "+formatTime(clipStart)+" – "+formatTime(clipEnd)+". Можно создавать видео.")});
 $("clip-start-time").addEventListener("change",e=>clampClip("start",e.target.value));
 $("clip-end-time").addEventListener("change",e=>clampClip("end",e.target.value));
+$("clip-range-start").addEventListener("input",e=>clampClip("start",e.target.value));
+$("clip-range-end").addEventListener("input",e=>clampClip("end",e.target.value));
 function drawWave(){
  if(!wave||!audio.duration)return;
  const pxPerSecond=4*zoom,width=Math.max(600,Math.ceil(audio.duration*pxPerSecond));
@@ -58,9 +61,7 @@ function drawWave(){
 }
 $("zoom-in").addEventListener("click",()=>{zoom=Math.min(8,zoom*1.5);drawWave()});
 $("zoom-out").addEventListener("click",()=>{zoom=Math.max(.5,zoom/1.5);drawWave()});
-wave.addEventListener("pointerdown",e=>{if(!audio.duration)return;const rect=wave.getBoundingClientRect(),x=e.clientX-rect.left,sec=x/(4*zoom);const ds=Math.abs(sec-clipStart),de=Math.abs(sec-clipEnd);dragHandle=ds<=de?"start":"end";wave.setPointerCapture(e.pointerId);clampClip(dragHandle,sec)});
-wave.addEventListener("pointermove",e=>{if(!dragHandle)return;const rect=wave.getBoundingClientRect(),x=e.clientX-rect.left+waveScroll.scrollLeft;clampClip(dragHandle,x/(4*zoom))});
-wave.addEventListener("pointerup",()=>{dragHandle=null});wave.addEventListener("pointercancel",()=>{dragHandle=null});
+
 function bird(x,y,scale,angle,alpha=1){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);ctx.globalAlpha=alpha;ctx.strokeStyle="#111827";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-25,0);ctx.quadraticCurveTo(-8,-19,0,-2);ctx.quadraticCurveTo(10,-20,26,-1);ctx.stroke();ctx.restore()}
 function draw(t){ctx.clearRect(0,0,W,H);const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,"#0a1325");grad.addColorStop(1,"#1c2638");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
 if(cover){const zoomCover=1.02+Math.min(t/25,.04),iw=cover.width*zoomCover,ih=cover.height*zoomCover,scale=Math.max(W/iw,H/ih),dw=iw*scale,dh=ih*scale;ctx.save();ctx.globalAlpha=.92;ctx.drawImage(cover,(W-dw)/2,(H-dh)/2,dw,dh);ctx.restore();ctx.fillStyle="rgba(4,10,22,.34)";ctx.fillRect(0,0,W,H)}
