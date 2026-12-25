@@ -6,17 +6,18 @@ const js = await readFile(new URL("../tiktok-studio.js", import.meta.url), "utf8
 const auth = await readFile(new URL("../tiktok-studio-auth.js", import.meta.url), "utf8");
 const adminHtml = await readFile(new URL("../admin.html", import.meta.url), "utf8");
 const indexHtml = await readFile(new URL("../index.html", import.meta.url), "utf8");
+
 test("TikTok studio exposes local cover and audio inputs", () => {
-  assert.match(html, /id="cover-file"[^>]*accept="image\\/\\*"/);
-  assert.match(html, /id="audio-file"[^>]*accept="audio\\/\\*"/);
+  assert.match(html, /id="cover-file"[^>]*accept="image\/\*"/);
+  assert.match(html, /id="audio-file"[^>]*accept="audio\/\*"/);
 });
 test("studio records a vertical canvas with audio and downloads the result", () => {
-  assert.match(js, /canvas\\.captureStream\\(30\\)/);
+  assert.match(js, /canvas\.captureStream\(30\)/);
   assert.match(js, /createMediaStreamDestination/);
-  assert.match(js, /menya-ptitsy-rvut-iznutri-tiktok\\.webm/);
+  assert.match(js, /menya-ptitsy-rvut-iznutri-tiktok\.webm/);
 });
 test("studio does not upload selected media to a remote service", () => {
-  assert.doesNotMatch(js, /fetch\\s*\\(/);
+  assert.doesNotMatch(js, /fetch\s*\(/);
   assert.doesNotMatch(js, /XMLHttpRequest/);
 });
 test("studio provides a zoomable waveform and exact clip time fields", () => {
@@ -31,25 +32,25 @@ test("studio provides a zoomable waveform and exact clip time fields", () => {
   assert.match(js, /pointermove/);
 });
 test("recording uses the selected segment and stops its recorder", () => {
-  assert.match(js, /audio\\.currentTime\\s*=\\s*clip\\.start/);
-  assert.match(js, /clip\\.duration/);
-  assert.match(js, /recorder\\.stop\\(\\)/);
+  assert.match(js, /audio\.currentTime\s*=\s*clip\.start/);
+  assert.match(js, /clip\.duration/);
+  assert.match(js, /recorder\.stop\(\)/);
 });
 test("audio editor supports dragging the range and previews only the chosen interval", () => {
   assert.match(js, /pointerdown/);
   assert.match(js, /pointermove/);
   assert.match(js, /decodeAudioData/);
-  assert.match(js, /clip\\.end/);
+  assert.match(js, /clip\.end/);
 });
 test("public homepage does not link to the TikTok studio", () => {
-  assert.doesNotMatch(indexHtml, /href="tiktok-studio\\.html"/);
+  assert.doesNotMatch(indexHtml, /href="tiktok-studio\.html"/);
 });
 test("admin dashboard links to the studio from its protected area", () => {
-  assert.match(adminHtml, /href="tiktok-studio\\.html"/);
+  assert.match(adminHtml, /href="tiktok-studio\.html"/);
 });
 test("studio stays hidden until its admin authorization check succeeds", () => {
   assert.match(html, /id="studio-content"[^>]*hidden/);
-  assert.match(html, /tiktok-studio-auth\\.js/);
+  assert.match(html, /tiktok-studio-auth\.js/);
   assert.match(auth, /isAdminUser/);
   assert.match(auth, /getSession/);
   assert.match(auth, /SIGNED_OUT/);
