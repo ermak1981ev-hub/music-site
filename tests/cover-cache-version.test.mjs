@@ -141,3 +141,24 @@ test("handles thrown track-count requests on the admin page", () => {
   assert.ok(loader.includes("catch (error)"), "Track-count exceptions should be caught");
   assert.ok(loader.includes("Не удалось получить количество"), "The admin should receive a readable error");
 });
+
+
+test("handles thrown library-loading requests on the admin page", () => {
+  const start = adminSource.indexOf("async function loadTracks()");
+  const end = adminSource.indexOf("uploadInput.addEventListener", start);
+  assert.ok(start >= 0 && end > start, "Track library loader should be present");
+  const loader = adminSource.slice(start, end);
+  assert.ok(loader.includes("try {"), "Library request should catch thrown network errors");
+  assert.ok(loader.includes("catch (error)"), "Library exceptions should be caught");
+  assert.ok(loader.includes("Не удалось загрузить библиотеку"), "The admin should receive a readable error");
+});
+
+test("handles thrown track-editing requests on the admin page", () => {
+  const start = adminSource.indexOf('trackRows.addEventListener("click"');
+  const end = adminSource.indexOf('document.querySelector("#stats-refresh")', start);
+  assert.ok(start >= 0 && end > start, "Track actions should be present");
+  const handler = adminSource.slice(start, end);
+  assert.ok(handler.includes("try {"), "Track actions should catch thrown network errors");
+  assert.ok(handler.includes("catch (error)"), "Track action exceptions should be caught");
+  assert.ok(handler.includes("Ошибка операции"), "The admin should receive a readable action error");
+});
