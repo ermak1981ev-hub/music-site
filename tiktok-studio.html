@@ -8,7 +8,8 @@
 </head>
 <body>
 <header><a href="./" class="brand">♫ МУЗЫКАЛЬНАЯ ВОЛНА</a><span>TIKTOK STUDIO</span></header>
-<main>
+<p id="studio-access-message" class="access-message" role="status" aria-live="polite">Проверяю права доступа администратора…</p>
+<main id="studio-content" hidden>
 <section class="intro"><p class="eyebrow">АВТОРСКИЙ КЛИП · 9:16</p><h1>Меня птицы<br><em>рвут изнутри</em></h1><p>Собери вертикальный ролик с оригинальным звуком. Файлы обрабатываются прямо в браузере и никуда не отправляются.</p></section>
 <section class="workspace">
 <div class="preview-wrap"><canvas id="preview" width="720" height="1280" aria-label="Предпросмотр вертикального ролика"></canvas><div class="preview-label">ПРЕДПРОСМОТР 9:16</div></div>
@@ -40,4 +41,5 @@
 </section>
 </main>
 <script src="tiktok-studio.js"></script>
+<script type="module" src="tiktok-studio-auth.js?v=20261225-1"></script>
 </body></html>
