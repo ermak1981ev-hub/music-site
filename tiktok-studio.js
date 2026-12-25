@@ -57,6 +57,15 @@ $("clip-start-time").addEventListener("change",e=>clampClip("start",e.target.val
 $("clip-end-time").addEventListener("change",e=>clampClip("end",e.target.value));
 $("clip-range-start").addEventListener("input",e=>clampClip("start",e.target.value));
 $("clip-range-end").addEventListener("input",e=>clampClip("end",e.target.value));
+wave.addEventListener("click",event=>{
+ if(event.target!==wave||!audioBuffer||!Number.isFinite(audio.duration))return;
+ const rect=wave.getBoundingClientRect();
+ if(!rect.width)return;
+ const ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+ const position=ratio*audio.duration;
+ const which=Math.abs(position-clipStart)<=Math.abs(position-clipEnd)?"start":"end";
+ clampClip(which,position);
+});
 function drawWave(){
  if(!wave||!audio.duration)return;
  const pxPerSecond=4*zoom,width=Math.max(600,Math.ceil(audio.duration*pxPerSecond));
