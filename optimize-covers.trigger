@@ -1,1 +1,1 @@
-Run WebP cover optimization and automated tests.
+Run WebP cover optimization and Node tests.
