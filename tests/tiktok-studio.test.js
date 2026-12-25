@@ -69,3 +69,10 @@ test("audio editor uses one dual-handle range track for start and end", () => {
   assert.match(js, /clip-range-end/);
   assert.match(js, /addEventListener\("input"/);
 });
+
+test("moving trim handles seeks or keeps audition playback synchronized with the selected range", () => {
+  assert.match(js, /function syncPlaybackToClip\(which\)/);
+  assert.match(js, /audio\.currentTime\s*=\s*clipStart/);
+  assert.match(js, /audio\.addEventListener\("timeupdate"/);
+  assert.match(js, /playhead/);
+});
