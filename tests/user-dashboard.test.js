@@ -43,9 +43,9 @@ test("profile and password forms handle thrown auth errors and always restore su
   const profileHandler = source.slice(profileStart, profileEnd);
   const passwordHandler = source.slice(passwordStart, passwordEnd);
   for (const [name, handler] of [["profile", profileHandler], ["password", passwordHandler]]) {
-    assert.match(handler, /try\s*\{/i, name + " handler should catch rejected requests");
-    assert.match(handler, /catch\s*\(/i, name + " handler should show request failures");
-    assert.match(handler, /finally\s*\{/i, name + " handler should restore controls");
+  assert.ok(handler.includes("try {"), "logout handler should catch rejected sign-out requests");
+  assert.ok(handler.includes("catch ("), "logout handler should show sign-out failures");
+  assert.ok(handler.includes("finally {"), "logout handler should restore its button");
     assert.match(handler, /submitButton\.disabled\s*=\s*true/);
     assert.match(handler, /submitButton\.disabled\s*=\s*false/);
   }
@@ -58,9 +58,9 @@ test("user logout reports rejected sign-out requests without leaving an unhandle
   assert.notEqual(start, -1);
   assert.ok(end > start);
   const handler = source.slice(start, end);
-  assert.match(handler, /try\\s*\\{/i, "logout handler should catch rejected sign-out requests");
-  assert.match(handler, /catch\\s*\\(/i, "logout handler should show sign-out failures");
-  assert.match(handler, /finally\\s*\\{/i, "logout handler should restore its button");
-  assert.match(handler, /button\\.disabled\\s*=\\s*true/);
-  assert.match(handler, /button\\.disabled\\s*=\\s*false/);
+  assert.ok(handler.includes("try {"), "logout handler should catch rejected sign-out requests");
+  assert.ok(handler.includes("catch ("), "logout handler should show sign-out failures");
+  assert.ok(handler.includes("finally {"), "logout handler should restore its button");
+  assert.ok(handler.includes("button.disabled = true"));
+  assert.ok(handler.includes("button.disabled = false"));
 });
