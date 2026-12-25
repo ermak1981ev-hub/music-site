@@ -35,7 +35,7 @@ audioInput.addEventListener("change",async()=>{const f=audioInput.files[0];if(!f
  try{if(!audioContext)audioContext=new(window.AudioContext||window.webkitAudioContext)();const bytes=await f.arrayBuffer();audioBuffer=await audioContext.decodeAudioData(bytes.slice(0));drawWave();}
  catch(e){audioBuffer=null;setStatus("Не удалось построить волну для этого файла. Прослушивание может быть доступно, если браузер его поддерживает.");}
 });
-audio.addEventListener("loadedmetadata",()=>{clipStart=0;clipEnd=Math.min(DURATION,audio.duration);$("open-audio-editor").disabled=false;ready();updateClipUI();drawWave();setStatus("Песня загружена. Открой аудиоредактор, чтобы точно выбрать отрывок.")});
+audio.addEventListener("loadedmetadata",()=>{clipStart=0;clipEnd=Math.min(DURATION,audio.duration);$("open-audio-editor").disabled=false;playButton.disabled=false;ready();updateClipUI();drawWave();setStatus("Песня загружена. Открой аудиоредактор, чтобы точно выбрать отрывок.")});
 audio.addEventListener("error",()=>setStatus("Браузер не смог прочитать этот аудиофайл."));
 function openEditor(){if(!audio.src)return;$("audio-editor").hidden=false;drawWave();$("audio-editor").scrollIntoView({behavior:"smooth",block:"center"})}
 $("open-audio-editor").addEventListener("click",openEditor);
@@ -47,9 +47,9 @@ function drawWave(){
  if(!wave||!audio.duration)return;
  const pxPerSecond=4*zoom,width=Math.max(600,Math.ceil(audio.duration*pxPerSecond));
  wave.width=Math.min(24000,width);wave.height=176;wave.style.width=wave.width+"px";wave.style.height="176px";
- const w=wave.width,h=wave.height,mid=91;waveCtx.clearRect(0,0,w,h);waveCtx.fillStyle="#0a1425";waveCtx.fillRect(0,0,w,h);
+ const w=wave.width,h=wave.height,mid=91,tickStep=zoom<.8?30:zoom<1.5?10:5;waveCtx.clearRect(0,0,w,h);waveCtx.fillStyle="#0a1425";waveCtx.fillRect(0,0,w,h);
  waveCtx.strokeStyle="#ffffff12";waveCtx.lineWidth=1;
- for(let sec=0;sec<=audio.duration;sec+=5){const x=sec*pxPerSecond;waveCtx.beginPath();waveCtx.moveTo(x,0);waveCtx.lineTo(x,h);waveCtx.stroke();waveCtx.fillStyle="#a8bdd3";waveCtx.font="11px Arial";waveCtx.fillText(formatTime(sec),x+3,13)}
+ for(let sec=0;sec<=audio.duration;sec+=tickStep){const x=sec*pxPerSecond;waveCtx.beginPath();waveCtx.moveTo(x,0);waveCtx.lineTo(x,h);waveCtx.stroke();waveCtx.fillStyle="#a8bdd3";waveCtx.font="11px Arial";waveCtx.fillText(formatTime(sec),x+3,13)}
  if(audioBuffer){const data=audioBuffer.getChannelData(0),samplesPerPixel=Math.max(1,Math.floor(data.length/w));waveCtx.strokeStyle="#69d9df";waveCtx.lineWidth=1;for(let x=0;x<w;x++){const from=x*samplesPerPixel,to=Math.min(data.length,from+samplesPerPixel);let min=1,max=-1;for(let i=from;i<to;i+=Math.max(1,Math.floor(samplesPerPixel/32))){const v=data[i];if(v<min)min=v;if(v>max)max=v}waveCtx.beginPath();waveCtx.moveTo(x,mid+min*67);waveCtx.lineTo(x,mid+max*67);waveCtx.stroke()}}
  const sx=clipStart*pxPerSecond,ex=clipEnd*pxPerSecond;waveCtx.fillStyle="#02081799";waveCtx.fillRect(0,20,sx,h-20);waveCtx.fillRect(ex,20,w-ex,h-20);
  waveCtx.fillStyle="#69d9df22";waveCtx.fillRect(sx,20,ex-sx,h-20);
