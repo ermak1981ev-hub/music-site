@@ -71,7 +71,7 @@ test("keeps every local link on the main page pointed at an existing file", asyn
 });
 
 test("gives every static and dynamically rendered button an explicit type", () => {
-  for (const [sourceName, markup] of [["index.html", htmlSource], ["app.js", appSource]]) {
+  for (const [sourceName, markup] of [["index.html", htmlSource], ["account.html", accountHtmlSource], ["admin.html", adminHtmlSource], ["app.js", appSource]]) {
     const buttons = [...markup.matchAll(/<button\b([^>]*)>/g)];
     assert.ok(buttons.length > 0, `Expected buttons in ${sourceName}`);
     for (const button of buttons) {
