@@ -31,3 +31,22 @@ test("ordinary user dashboard hides administrator tools and management actions",
   assert.ok(css.includes(".account-page .admin-access"));
   assert.ok(css.includes("display:none!important"));
 });
+
+test("profile and password forms handle thrown auth errors and always restore submit controls", async () => {
+  const source = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  const profileStart = source.indexOf('profileForm?.addEventListener("submit"');
+  const passwordStart = source.indexOf('passwordUpdateForm.addEventListener("submit"');
+  assert.notEqual(profileStart, -1);
+  assert.notEqual(passwordStart, -1);
+  const profileEnd = source.indexOf('passwordUpdateForm.addEventListener("submit"', profileStart);
+  const passwordEnd = source.indexOf('document.querySelector("#user-logout-button")', passwordStart);
+  const profileHandler = source.slice(profileStart, profileEnd);
+  const passwordHandler = source.slice(passwordStart, passwordEnd);
+  for (const [name, handler] of [["profile", profileHandler], ["password", passwordHandler]]) {
+    assert.match(handler, /try\s*\{/i, name + " handler should catch rejected requests");
+    assert.match(handler, /catch\s*\(/i, name + " handler should show request failures");
+    assert.match(handler, /finally\s*\{/i, name + " handler should restore controls");
+    assert.match(handler, /submitButton\.disabled\s*=\s*true/);
+    assert.match(handler, /submitButton\.disabled\s*=\s*false/);
+  }
+});
