@@ -120,3 +120,24 @@ test("handles thrown session-check errors on the admin page", () => {
   assert.ok(guard.includes("catch (error)"), "Session lookup exceptions should be caught");
   assert.ok(guard.includes("Не удалось проверить вход"), "The page should show a useful status");
 });
+
+
+test("handles thrown analytics requests on the admin page", () => {
+  const start = adminSource.indexOf("async function loadAnalytics()");
+  const end = adminSource.indexOf("async function loadTrackCount", start);
+  assert.ok(start >= 0 && end > start, "Analytics loader should be present");
+  const loader = adminSource.slice(start, end);
+  assert.ok(loader.includes("try {"), "Analytics request should catch thrown network errors");
+  assert.ok(loader.includes("catch (error)"), "Analytics exceptions should be caught");
+  assert.ok(loader.includes("Не удалось загрузить статистику"), "The admin should receive a readable error");
+});
+
+test("handles thrown track-count requests on the admin page", () => {
+  const start = adminSource.indexOf("async function loadTrackCount()");
+  const end = adminSource.indexOf("async function loadTracks", start);
+  assert.ok(start >= 0 && end > start, "Track-count loader should be present");
+  const loader = adminSource.slice(start, end);
+  assert.ok(loader.includes("try {"), "Track-count request should catch thrown network errors");
+  assert.ok(loader.includes("catch (error)"), "Track-count exceptions should be caught");
+  assert.ok(loader.includes("Не удалось получить количество"), "The admin should receive a readable error");
+});
