@@ -104,20 +104,24 @@ async function loadTrackCount() {
 async function loadTracks() {
   if (!isAdmin) return;
   tracksMessage.textContent = "Загружаю библиотеку…";
-  const { data, count, error } = await supabase.from("music_tracks")
-    .select("id,title,artist,storage_path", { count: "exact" }).order("created_at", {ascending:false}).limit(500);
-  if (error) {
-    tracksMessage.textContent = "Не удалось загрузить библиотеку: " + error.message;
-    return;
+  try {
+    const { data, count, error } = await supabase.from("music_tracks")
+      .select("id,title,artist,storage_path", { count: "exact" }).order("created_at", {ascending:false}).limit(500);
+    if (error) {
+      tracksMessage.textContent = "Не удалось загрузить библиотеку: " + error.message;
+      return;
+    }
+    trackCount.textContent = formatTrackCount(count ?? data.length);
+    trackRows.innerHTML = data.length ? data.map(track => `
+      <tr data-track-row="${escapeHtml(track.id)}">
+        <td><input data-title value="${escapeHtml(track.title)}" aria-label="Название песни"></td>
+        <td><input data-artist value="${escapeHtml(track.artist)}" aria-label="Исполнитель"></td>
+        <td><div class="admin-row-actions"><button type="button" data-save>Сохранить</button><button type="button" data-delete>Удалить</button></div></td>
+      </tr>`).join("") : '<tr><td colspan="3">В библиотеке пока нет композиций.</td></tr>';
+    tracksMessage.textContent = "В библиотеке: " + data.length + " композиций.";
+  } catch (error) {
+    tracksMessage.textContent = "Не удалось загрузить библиотеку: " + (error?.message ?? String(error));
   }
-  trackCount.textContent = formatTrackCount(count ?? data.length);
-  trackRows.innerHTML = data.length ? data.map(track => `
-    <tr data-track-row="${escapeHtml(track.id)}">
-      <td><input data-title value="${escapeHtml(track.title)}" aria-label="Название песни"></td>
-      <td><input data-artist value="${escapeHtml(track.artist)}" aria-label="Исполнитель"></td>
-      <td><div class="admin-row-actions"><button type="button" data-save>Сохранить</button><button type="button" data-delete>Удалить</button></div></td>
-    </tr>`).join("") : '<tr><td colspan="3">В библиотеке пока нет композиций.</td></tr>';
-  tracksMessage.textContent = "В библиотеке: " + data.length + " композиций.";
 }
 
 uploadInput.addEventListener("change", async event => {
@@ -155,13 +159,8 @@ uploadInput.addEventListener("change", async event => {
   uploadInput.value = "";
   uploadInput.disabled = false;
   if (uploaded) {
-    uploadMessage.textContent = "Успешно добавлено композиций: " + uploaded + (failed ? ". Ошибок: " + failed + "." : ".");
-    if (tracksSection.hidden) await loadTrackCount();
-    else await loadTracks();
-  }
-});
-
-trackRows.addEventListener("click", async event => {
+    uploadMessage.textContent = "Успешно добавлено trackRows.addEventListener("click", async event => {
+  try {
   const row = event.target.closest("[data-track-row]");
   if (!row || !isAdmin) return;
   if (event.target.closest("[data-save]")) {
@@ -195,6 +194,9 @@ trackRows.addEventListener("click", async event => {
       if (storageError) tracksMessage.textContent = "Запись удалена, но аудиофайл не удалился: " + storageError.message;
     }
     await loadTracks();
+  }
+  } catch (error) {
+    tracksMessage.textContent = "Ошибка операции: " + (error?.message ?? String(error));
   }
 });
 
