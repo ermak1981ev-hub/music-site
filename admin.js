@@ -35,16 +35,20 @@ function showDashboard(user) {
 }
 
 async function requireAdmin() {
-  const { data, error } = await supabase.auth.getSession();
-  if (error) {
-    loading.textContent = "Не удалось проверить вход. Вернись на сайт и попробуй войти ещё раз.";
-    return;
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) {
+      loading.textContent = "Не удалось проверить вход. Вернись на сайт и попробуй войти ещё раз.";
+      return;
+    }
+    if (!data.session?.user) {
+      location.replace("index.html#admin");
+      return;
+    }
+    showDashboard(data.session.user);
+  } catch (error) {
+    loading.textContent = "Не удалось проверить вход из-за ошибки соединения. Проверь интернет и обнови страницу.";
   }
-  if (!data.session?.user) {
-    location.replace("index.html#admin");
-    return;
-  }
-  showDashboard(data.session.user);
 }
 
 async function loadAnalytics() {
