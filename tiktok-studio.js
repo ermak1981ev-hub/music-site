@@ -8,7 +8,7 @@ const audio=new Audio();audio.preload="metadata";
 const wave=$("waveform"),waveCtx=wave.getContext("2d"),waveScroll=$("wave-scroll");
 let cover=null,coverUrl=null,audioUrl=null,raf=0,startedAt=0,recording=false,recorder=null;
 let audioContext=null,sourceNode=null,destination=null,audioBuffer=null;
-let clipStart=0,clipEnd=25,zoom=1,dragHandle=null,previewStage="intro";
+let clipStart=0,clipEnd=25,zoom=1,dragHandle=null,previewStage="intro",motionStyle="cinematic",motionStrength=.6,previewStartedAt=performance.now();
 const W=720,H=1280,DURATION=25;
 const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function setStatus(s){status.textContent=s}
@@ -105,16 +105,61 @@ $("zoom-out").addEventListener("click",()=>{zoom=Math.max(.5,zoom/1.5);drawWave(
 
 function getTextStyle(prefix){const family=$(prefix+"-font")?.value||"Montserrat";const color=$(prefix+"-color")?.value||"#ffffff";const weight=prefix==="intro"?"600":"700";const size=prefix==="intro"?34:prefix==="middle"?37:39;return{font:weight+" "+size+"px \""+family+"\", sans-serif",color}}
 async function refreshCaptionPreview(){const prefixes=["intro","middle","title"];await Promise.all(prefixes.map(prefix=>{const style=getTextStyle(prefix);return document.fonts.load(style.font)}));draw(previewStage==="intro"?0:previewStage==="middle"?10:22)}
-function bird(x,y,scale,angle,alpha=1){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);ctx.globalAlpha=alpha;ctx.strokeStyle="#111827";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-25,0);ctx.quadraticCurveTo(-8,-19,0,-2);ctx.quadraticCurveTo(10,-20,26,-1);ctx.stroke();ctx.restore()}
-function draw(t){ctx.clearRect(0,0,W,H);const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,"#0a1325");grad.addColorStop(1,"#1c2638");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-if(cover){const zoomCover=1.02+Math.min(t/25,.04),iw=cover.width*zoomCover,ih=cover.height*zoomCover,scale=Math.max(W/iw,H/ih),dw=iw*scale,dh=ih*scale;ctx.save();ctx.globalAlpha=.92;ctx.drawImage(cover,(W-dw)/2,(H-dh)/2,dw,dh);ctx.restore();ctx.fillStyle="rgba(4,10,22,.34)";ctx.fillRect(0,0,W,H)}
-else{ctx.fillStyle="#ccecff";ctx.font="700 48px Arial";ctx.textAlign="center";ctx.fillText("ЗАГРУЗИ ОБЛОЖКУ",W/2,H/2)}
-for(let i=0;i<15;i++){const phase=(t*(reducedMotion?0:28)+i*83)%(H+160);const x=55+(i*137)%610+Math.sin(t*.6+i)*35;bird(x,H-phase,.35+(i%4)*.12,Math.sin(t+i)*.16,.25+(i%3)*.12)}
-const intro=$("intro-text").value,middle=$("middle-text").value,title=$("title-text").value;ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=18;
-if(t<3.5){const style=getTextStyle("intro");ctx.font=style.font;ctx.fillStyle=style.color;wrap(intro,W/2,H-300,590,44)}
-else if(t<18){const style=getTextStyle("middle");ctx.font=style.font;ctx.fillStyle=style.color;wrap(middle,W/2,H-245,590,48)}
-else{const style=getTextStyle("title");ctx.font=style.font;ctx.fillStyle=style.color;wrap(title,W/2,H-270,600,52);ctx.fillStyle="#c4e8ed";ctx.font="500 20px Arial";ctx.fillText("МУЗЫКАЛЬНАЯ ВОЛНА",W/2,H-145)}
-ctx.shadowBlur=0;ctx.fillStyle="#ffffffaa";ctx.font="500 16px Arial";ctx.fillText("9:16  ·  "+formatTime(t)+" / "+formatTime(getClip().duration),W/2,54)}
+function bird(x,y,scale,angle,alpha=1,wing=0){
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);ctx.globalAlpha=alpha;ctx.strokeStyle="#111827";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-25,0);ctx.quadraticCurveTo(-8,-19-Math.sin(wing)*8,0,-2);ctx.quadraticCurveTo(10,-19+Math.sin(wing)*8,26,-1);ctx.stroke();ctx.restore()
+}
+function drawBirdFlock(t,strength){
+ const count=motionStyle==="birds"?22:15;
+ for(let i=0;i<count;i++){
+  const speed=(14+(i%5)*5)*strength;
+  const phase=(t*speed+i*83)%(H+180);
+  const drift=Math.sin(t*.45+i*1.7)*42*strength;
+  const x=55+(i*137)%610+drift;
+  const y=H-phase;
+  const scale=(.32+(i%4)*.12)*(0.7+strength*.45);
+  bird(x,y,scale,Math.sin(t*.7+i)*.16,.2+(i%3)*.1, t*4+i);
+ }
+}
+function drawFog(t,strength){
+ if(strength<=0||motionStyle==="birds"||motionStyle==="subtle")return;
+ ctx.save();ctx.globalCompositeOperation="screen";ctx.filter="blur(28px)";
+ for(let i=0;i<5;i++){
+  const drift=(t*18*strength+i*173)%(W+260)-130;
+  const y=H*(.48+(i%3)*.12)+Math.sin(t*.35+i)*24*strength;
+  const g=ctx.createRadialGradient(drift,y,8,drift,y,145+strength*90);
+  g.addColorStop(0,"rgba(177,211,220,"+(.055*strength)+")");g.addColorStop(1,"rgba(177,211,220,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(drift,y,210+strength*90,42+strength*18,0,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();ctx.filter="none";
+}
+function draw(t){
+ const strength=motionStrength,active=motionStyle!=="subtle";
+ ctx.clearRect(0,0,W,H);const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,"#0a1325");grad.addColorStop(1,"#1c2638");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ if(cover){
+  const camera=active?1.015+Math.sin(t*.42)*.008*strength+Math.min(t/25,.025)*strength:1.015;
+  const iw=cover.width*camera,ih=cover.height*camera,scale=Math.max(W/iw,H/ih),dw=iw*scale,dh=ih*scale;
+  const panX=active?Math.sin(t*.22)*12*strength:0,panY=active?Math.cos(t*.19)*8*strength:0;
+  ctx.save();ctx.globalAlpha=.96;ctx.drawImage(cover,(W-dw)/2+panX,(H-dh)/2+panY,dw,dh);ctx.restore();
+  ctx.fillStyle="rgba(4,10,22,.31)";ctx.fillRect(0,0,W,H);
+ }else{ctx.fillStyle="#ccecff";ctx.font="700 48px Arial";ctx.textAlign="center";ctx.fillText("ЗАГРУЗИ ОБЛОЖКУ",W/2,H/2)}
+ drawFog(t,strength);
+ if(motionStyle!=="fog"&&motionStyle!=="subtle")drawBirdFlock(t,strength);
+ const intro=$("intro-text").value,middle=$("middle-text").value,title=$("title-text").value;ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=18;
+ if(t<3.5){const style=getTextStyle("intro");ctx.font=style.font;ctx.fillStyle=style.color;wrap(intro,W/2,H-300,590,44)}
+ else if(t<18){const style=getTextStyle("middle");ctx.font=style.font;ctx.fillStyle=style.color;wrap(middle,W/2,H-245,590,48)}
+ else{const style=getTextStyle("title");ctx.font=style.font;ctx.fillStyle=style.color;wrap(title,W/2,H-270,600,52);ctx.fillStyle="#c4e8ed";ctx.font="500 20px Arial";ctx.fillText("МУЗЫКАЛЬНАЯ ВОЛНА",W/2,H-145)}
+ ctx.shadowBlur=0;ctx.fillStyle="#ffffffaa";ctx.font="500 16px Arial";ctx.fillText("9:16  ·  "+formatTime(t)+" / "+formatTime(getClip().duration),W/2,54)
+}
+function previewAnimationLoop(){
+ if(!recording){
+  const base=previewStage==="intro"?0:previewStage==="middle"?10:22;
+  const t=base+(performance.now()-previewStartedAt)/1000%2.2;
+  draw(t);
+ }
+ requestAnimationFrame(previewAnimationLoop);
+}
+$("motion-style").addEventListener("change",e=>{motionStyle=e.target.value;draw(previewStage==="intro"?0:previewStage==="middle"?10:22)});
+$("motion-strength").addEventListener("input",e=>{motionStrength=Number(e.target.value)/100;$("motion-strength-value").textContent=e.target.value+"%";});
 $( "preview-stage").addEventListener("change",e=>{previewStage=e.target.value;refreshCaptionPreview().catch(()=>draw(previewStage==="intro"?0:previewStage==="middle"?10:22))});
 ["intro-text","middle-text","title-text","intro-font","middle-font","title-font","intro-color","middle-color","title-color"].forEach(id=>$(id).addEventListener("input",()=>{const prefix=id.startsWith("intro")?"intro":id.startsWith("middle")?"middle":"title";previewStage=prefix;$( "preview-stage").value=prefix;refreshCaptionPreview().catch(()=>draw(previewStage==="intro"?0:previewStage==="middle"?10:22))}));
 function wrap(text,x,y,maxWidth,lineHeight){const words=text.trim().split(/\s+/);let line="",lines=[];for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight))}
