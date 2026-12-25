@@ -88,13 +88,13 @@
             <h3>Регистрация</h3>
             <label>Как тебя называть<input name="full_name" type="text" maxlength="80" autocomplete="name" placeholder="Имя (необязательно)"></label>
             <label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required placeholder="Твоя электронная почта"></label>
-            <label>Пароль<input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Не менее 8 символов"><span class="password-toggle"><input type="checkbox" data-password-toggle> Показать пароль</span></label>
+            <label for="signup-password">Пароль</label><input id="signup-password" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Не менее 8 символов"><label class="password-toggle"><input type="checkbox" data-password-toggle> Показать пароль</label>
             <button class="primary-button" type="submit">Создать аккаунт</button>
           </form>
           <form id="user-login-form" class="account-form">
             <h3>Уже зарегистрированы?</h3>
             <label>Email<input name="email" type="email" autocomplete="username" required placeholder="Твоя электронная почта"></label>
-            <label>Пароль<input name="password" type="password" autocomplete="current-password" required placeholder="Пароль"><span class="password-toggle"><input type="checkbox" data-password-toggle> Показать пароль</span></label>
+            <label for="login-password">Пароль</label><input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Пароль"><label class="password-toggle"><input type="checkbox" data-password-toggle> Показать пароль</label>
             <button class="primary-button" type="submit">Войти</button>
             <button id="password-reset-button" class="text-button" type="button">Забыли пароль?</button>
           </form>
