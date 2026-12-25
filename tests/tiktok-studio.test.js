@@ -110,3 +110,8 @@ test("each caption has independent font and color controls applied to the video 
   assert.match(js, /ctx\.font=style\.font/);
   assert.match(js, /ctx\.fillStyle=style\.color/);
 });
+
+test("changing caption text, font, or color refreshes the preview immediately", () => {
+  assert.match(js, /\["intro-text","middle-text","title-text","intro-font","middle-font","title-font","intro-color","middle-color","title-color"\]\.forEach/);
+  assert.match(js, /addEventListener\("input",\(\)=>draw\(0\)\)/);
+});
