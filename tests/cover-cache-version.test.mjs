@@ -99,3 +99,13 @@ test("associates password fields and visibility checkboxes with separate labels"
 test("keeps the private account page out of search engine indexes", () => {
   assert.match(accountHtmlSource, /<meta name="robots" content="noindex, nofollow">/);
 });
+
+test("handles thrown password-reset request errors without leaving an unhandled rejection", () => {
+  const start = appSource.indexOf('document.querySelector("#password-reset-button").addEventListener("click"');
+  const end = appSource.indexOf("\\n\\nfunction renderProfileAvatar", start);
+  assert.ok(start >= 0 && end > start, "Password reset handler should be present");
+  const handler = appSource.slice(start, end);
+  assert.match(handler, /try\\s*\\{/);
+  assert.match(handler, /catch\\s*\\(error\\)/);
+  assert.match(handler, /Не удалось отправить письмо:/);
+});
