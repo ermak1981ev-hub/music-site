@@ -3,7 +3,7 @@
 const canvas=document.querySelector("#preview"),ctx=canvas.getContext("2d");
 const coverInput=document.querySelector("#cover-file"),audioInput=document.querySelector("#audio-file");
 const playButton=document.querySelector("#play"),recordButton=document.querySelector("#record"),status=document.querySelector("#status");
-const audio=new Audio();audio.preload="auto";let cover=null,coverUrl=null,audioUrl=null,raf=0,startedAt=0,recording=false;
+const audio=new Audio();audio.preload="auto";let cover=null,coverUrl=null,audioUrl=null,raf=0,startedAt=0,recording=false,recorder=null;
 const W=720,H=1280,DURATION=25;
 const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -30,12 +30,10 @@ playButton.addEventListener("click",async()=>{if(!audio.src)return;if(!audio.pau
 audio.addEventListener("ended",()=>{playButton.textContent="▶ Прослушать";cancelAnimationFrame(raf);draw(0)});
 async function startRecording(){if(!cover||!audio.src)return;const stream=canvas.captureStream(30);let audioContext,destination,source;try{audioContext=new(window.AudioContext||window.webkitAudioContext)();destination=audioContext.createMediaStreamDestination();source=audioContext.createMediaElementSource(audio);source.connect(destination);source.connect(audioContext.destination);destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));}catch(e){setStatus("Не удалось подготовить звук для записи: "+e.message);return}
 const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(x=>MediaRecorder.isTypeSupported(x));if(!mime){setStatus("Этот браузер не поддерживает экспорт WebM. Открой страницу в Chrome.");stream.getTracks().forEach(x=>x.stop());return}
-const chunks=[],recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="menya-ptitsy-rvut-iznutri-tiktok.webm";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);stream.getTracks().forEach(x=>x.stop());audioContext.close();setStatus("Готово. Видео сохранено в загрузки. Для MP4 открой его в CapCut и экспортируй.");recordButton.disabled=false;recordButton.textContent="● Создать видео";recording=false;stopPreview()};
+const chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="menya-ptitsy-rvut-iznutri-tiktok.webm";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);stream.getTracks().forEach(x=>x.stop());audioContext.close();setStatus("Готово. Видео сохранено в загрузки. Для MP4 открой его в CapCut и экспортируй.");recordButton.disabled=false;recordButton.textContent="● Создать видео";recording=false;stopPreview()};
 audio.currentTime=0;await audioContext.resume();await audio.play();recorder.start(250);recording=true;startedAt=performance.now();recordButton.disabled=true;recordButton.textContent="Записываю…";setStatus("Идёт запись 25-секундного ролика. Не закрывай страницу.");animate()}
 function finishRecording(){if(!recording)return;recording=false;audio.pause();const rec=window.currentRecorder;if(rec&&rec.state!=="inactive")rec.stop()}
 recordButton.addEventListener("click",()=>{startRecording()});
-const OriginalMediaRecorder=window.MediaRecorder;
-const originalStart=startRecording;
 window.addEventListener("beforeunload",()=>{if(coverUrl)URL.revokeObjectURL(coverUrl);if(audioUrl)URL.revokeObjectURL(audioUrl)});
 draw(0);
 })();
