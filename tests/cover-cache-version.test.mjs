@@ -25,3 +25,12 @@ test("loads Google Fonts without blocking the initial page render", () => {
 test("preloads the hero artwork as a high-priority image", () => {
   assert.match(htmlSource, /rel="preload" as="image"[^>]+covers\/hero-banner\.svg[^>]+fetchpriority="high"/);
 });
+
+for (const page of ["account.html", "admin.html"]) {
+  test(`loads Google Fonts asynchronously on ${page}`, async () => {
+    const html = await readFile(new URL(`../${page}`, import.meta.url), "utf8");
+    assert.match(html, /rel="preload" as="style"[^>]*fonts\.googleapis\.com[^>]*onload=/);
+    assert.match(html, /<noscript>\s*<link[^>]+fonts\.googleapis\.com[^>]+rel="stylesheet"/);
+    assert.doesNotMatch(html, /<link href="https:\/\/fonts\.googleapis\.com[^>]+rel="stylesheet">/);
+  });
+}
