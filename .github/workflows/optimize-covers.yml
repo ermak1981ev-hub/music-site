@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Test optimized cover mapping
+        run: node --experimental-default-type=module --test tests/optimized-covers.test.js
       - name: Download and convert PNG covers to WebP
         run: |
           python -m pip install --upgrade pillow
