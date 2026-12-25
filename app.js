@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isAdminUser, getPostLoginPath } from "./auth-routing.js?v=20261224-1";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getImageUploadInfo, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getOptimizedCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion, getCoverBeatPulse, getCoverArtworkLevels, getVersionedCoverUrl } from "./music.js?v=20261224-18";
+import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getImageUploadInfo, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getOptimizedCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion, getCoverBeatPulse, getCoverArtworkLevels, getVersionedCoverUrl } from "./music.js?v=20261225-1";
 import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
