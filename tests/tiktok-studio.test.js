@@ -16,3 +16,15 @@ test("studio does not upload selected media to a remote service", () => {
   assert.doesNotMatch(js, /fetch\s*\(/);
   assert.doesNotMatch(js, /XMLHttpRequest/);
 });
+test("studio lets the user select and audition a song segment", () => {
+  assert.match(html, /id="trim-start"/);
+  assert.match(html, /id="trim-end"/);
+  assert.match(html, /id="play-selection"/);
+  assert.match(js, /audio\.currentTime\s*=\s*getClip\(\)\.start/);
+  assert.match(js, /clip\.end/);
+});
+test("recording uses the selected segment and stops its recorder", () => {
+  assert.match(js, /audio\.currentTime\s*=\s*clip\.start/);
+  assert.match(js, /clip\.duration/);
+  assert.match(js, /recorder\.stop\(\)/);
+});
