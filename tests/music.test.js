@@ -87,7 +87,7 @@ test("renders the main catalog cover as a play target", async () => {
 
 test("publishes catalog click fixes under a fresh app module URL", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(html, /app\\.js\\?v=20261225-3/);
+  assert.match(html, /app\.js\?v=20261225-3/);
 });
 
 
