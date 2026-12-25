@@ -41,3 +41,7 @@ test("preloads the account page hero artwork using the same version as its image
   assert.match(accountHtmlSource, /rel="preload" as="image" href="covers\/hero-banner\.svg\?v=20261224-20" fetchpriority="high"/);
   assert.match(accountHtmlSource, /<img class="headphones-art" src="covers\/hero-banner\.svg\?v=20261224-20"/);
 });
+
+test("decodes lazy-loaded track covers asynchronously", () => {
+  assert.equal((appSource.match(/class="track-cover-image"[^>]*loading="lazy" decoding="async"/g) || []).length, 2);
+});
