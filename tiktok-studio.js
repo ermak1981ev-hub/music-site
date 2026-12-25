@@ -29,6 +29,17 @@ function clampClip(which,value){
  if(clipEnd-clipStart>DURATION){if(which==="start")clipStart=clipEnd-DURATION;else clipEnd=clipStart+DURATION}
  clipStart=Math.max(0,clipStart);clipEnd=Math.min(duration,clipEnd);
  updateClipUI();
+ syncPlaybackToClip(which);
+}
+function syncPlaybackToClip(which){
+ if(!audio.src||!Number.isFinite(audio.duration))return;
+ if(which==="start"){
+  const resume=!audio.paused;
+  audio.pause();
+  audio.currentTime=clipStart;
+  if(resume){audio.play().then(()=>{playButton.textContent="Ⅱ Пауза"}).catch(()=>setStatus("Не удалось продолжить прослушивание с новой позиции."));}
+  else{playButton.textContent="▶ Прослушать выделение";}
+ }else if(!audio.paused&&audio.currentTime>=clipEnd){stopAudition();}
 }
 function loadImage(file){if(coverUrl)URL.revokeObjectURL(coverUrl);coverUrl=URL.createObjectURL(file);const img=new Image();img.onload=()=>{cover=img;ready();draw(0);$("cover-name").textContent=file.name};img.onerror=()=>setStatus("Не удалось открыть изображение.");img.src=coverUrl}
 coverInput.addEventListener("change",()=>{if(coverInput.files[0])loadImage(coverInput.files[0])});
@@ -57,6 +68,7 @@ function drawWave(){
  const sx=clipStart*pxPerSecond,ex=clipEnd*pxPerSecond;waveCtx.fillStyle="#02081799";waveCtx.fillRect(0,20,sx,h-20);waveCtx.fillRect(ex,20,w-ex,h-20);
  waveCtx.fillStyle="#69d9df22";waveCtx.fillRect(sx,20,ex-sx,h-20);
  [sx,ex].forEach((x,i)=>{waveCtx.strokeStyle="#e8ffff";waveCtx.lineWidth=3;waveCtx.beginPath();waveCtx.moveTo(x,18);waveCtx.lineTo(x,h);waveCtx.stroke();waveCtx.fillStyle="#69d9df";waveCtx.beginPath();waveCtx.moveTo(x-8,20);waveCtx.lineTo(x+8,20);waveCtx.lineTo(x,32);waveCtx.closePath();waveCtx.fill();waveCtx.fillStyle="#071523";waveCtx.font="bold 10px Arial";waveCtx.fillText(i===0?"НАЧАЛО":"КОНЕЦ",x+5,47)});
+ if(!audio.paused&&Number.isFinite(audio.currentTime)){const px=audio.currentTime*pxPerSecond;waveCtx.strokeStyle="#fff3a6";waveCtx.lineWidth=2;waveCtx.beginPath();waveCtx.moveTo(px,16);waveCtx.lineTo(px,h);waveCtx.stroke();waveCtx.fillStyle="#fff3a6";waveCtx.beginPath();waveCtx.arc(px,16,5,0,Math.PI*2);waveCtx.fill();}
  $("zoom-label").textContent=zoom.toFixed(zoom%1?1:0)+"×";
 }
 $("zoom-in").addEventListener("click",()=>{zoom=Math.min(8,zoom*1.5);drawWave()});
@@ -75,6 +87,7 @@ ctx.shadowBlur=0;ctx.fillStyle="#ffffffaa";ctx.font="500 16px Arial";ctx.fillTex
 function wrap(text,x,y,maxWidth,lineHeight){const words=text.trim().split(/\s+/);let line="",lines=[];for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight))}
 function stopAudition(){audio.pause();playButton.textContent="▶ Прослушать выделение";cancelAnimationFrame(raf);if(audio.src&&Number.isFinite(audio.duration))audio.currentTime=clipStart;draw(0)}
 playButton.addEventListener("click",async()=>{if(!audio.src||!Number.isFinite(audio.duration))return;if(!audio.paused){stopAudition();return}const clip=getClip();audio.currentTime=clip.start;try{await audio.play();playButton.textContent="Ⅱ Пауза";const tick=()=>{if(audio.paused)return;const elapsed=Math.max(0,audio.currentTime-clipStart);draw(elapsed);if(audio.currentTime>=clipEnd){stopAudition();return}raf=requestAnimationFrame(tick)};tick()}catch{setStatus("Не удалось воспроизвести песню.")}});
+audio.addEventListener("timeupdate",()=>{drawWave();if(!audio.paused&&audio.currentTime>=clipEnd)stopAudition()});
 audio.addEventListener("ended",()=>{playButton.textContent="▶ Прослушать выделение";cancelAnimationFrame(raf);draw(0)});
 function animate(){const elapsed=Math.min((performance.now()-startedAt)/1000,getClip().duration);draw(elapsed);if(recording&&elapsed>=getClip().duration){finishRecording();return}raf=requestAnimationFrame(animate)}
 async function startRecording(){if(!cover||!audio.src||!Number.isFinite(audio.duration))return;const clip=getClip();if(clip.duration<=0||clip.duration>DURATION){setStatus("Выбери отрывок длительностью не более 25 секунд.");return}
