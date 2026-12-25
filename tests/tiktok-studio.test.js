@@ -77,9 +77,9 @@ test("moving trim handles seeks or keeps audition playback synchronized with the
 
 
 test("tapping the waveform moves the nearest trim boundary while preserving drag handles", () => {
-  assert.match(js, /wave\.addEventListener\("click"/);
+  assert.match(js, /waveScroll\.addEventListener\("click"/);
   assert.match(js, /Math\.abs\(position-clipStart\)/);
   assert.match(js, /Math\.abs\(position-clipEnd\)/);
   assert.match(js, /clampClip\(which,position\)/);
-  assert.match(js, /event\.target\s*!==\s*wave/);
+  assert.match(js, /event\.target\.closest\("input\[type=range\]"\)/);
 });
