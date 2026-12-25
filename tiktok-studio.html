@@ -38,9 +38,14 @@
   <p class="editor-footnote">Максимум для этого TikTok-ролика: 25 секунд. Точное время можно вводить вручную, включая десятые доли секунды.</p>
   <button id="apply-clip" class="primary" type="button">Использовать этот фрагмент</button>
 </div>
+<section class="caption-panel"><p class="caption-panel-title">ТЕКСТ И ЕГО ОФОРМЛЕНИЕ</p>
 <label class="text-field">Текст в начале<input id="intro-text" value="Иногда внутри становится слишком тесно…"></label>
+<div class="caption-style"><span>Начало</span><label>Шрифт<select id="intro-font"><option value="Arial, sans-serif">Современный</option><option value="Georgia, serif">Книжный</option><option value="Trebuchet MS, sans-serif">Мягкий</option><option value="Impact, sans-serif">Акцентный</option><option value="Courier New, monospace">Печатная машинка</option></select></label><label>Цвет<input id="intro-color" type="color" value="#ffffff" aria-label="Цвет текста: Начало"></label></div>
 <label class="text-field">Текст в середине<input id="middle-text" value="И тогда всё вырывается наружу"></label>
+<div class="caption-style"><span>Середина</span><label>Шрифт<select id="middle-font"><option value="Arial, sans-serif">Современный</option><option value="Georgia, serif">Книжный</option><option value="Trebuchet MS, sans-serif">Мягкий</option><option value="Impact, sans-serif">Акцентный</option><option value="Courier New, monospace">Печатная машинка</option></select></label><label>Цвет<input id="middle-color" type="color" value="#ffffff" aria-label="Цвет текста: Середина"></label></div>
 <label class="text-field">Название в финале<input id="title-text" value="МЕНЯ ПТИЦЫ РВУТ ИЗНУТРИ"></label>
+<div class="caption-style"><span>Финал</span><label>Шрифт<select id="title-font"><option value="Arial, sans-serif">Современный</option><option value="Georgia, serif">Книжный</option><option value="Trebuchet MS, sans-serif">Мягкий</option><option value="Impact, sans-serif">Акцентный</option><option value="Courier New, monospace">Печатная машинка</option></select></label><label>Цвет<input id="title-color" type="color" value="#ffffff" aria-label="Цвет текста: Финал"></label></div>
+</section>
 <button id="record" class="primary" disabled>● Создать видео</button>
 <p id="status" role="status">Сначала выбери обложку и MP3.</p>
 <p class="note">Экспорт выполняется в WebM, если браузер Android поддерживает запись видео. Для MP4 при необходимости открой результат в CapCut и экспортируй в 1080p.</p>
@@ -48,6 +53,6 @@
 </div>
 </section>
 </main>
-<script src="tiktok-studio.js?v=20261225-8"></script>
+<script src="tiktok-studio.js?v=20261225-9"></script>
 <script type="module" src="tiktok-studio-auth.js?v=20261225-1"></script>
 </body></html>
