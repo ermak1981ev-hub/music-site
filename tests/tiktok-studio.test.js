@@ -95,3 +95,8 @@ test("recording creates the media element source even when AudioContext already 
   assert.doesNotMatch(js, /if\(!audioContext\)\{audioContext=new\(window\.AudioContext\|\|window\.webkitAudioContext\)\(\);sourceNode=audioContext\.createMediaElementSource\(audio\)/);
   assert.match(js, /sourceNode\.connect\(destination\)/);
 });
+
+test("waveform trim range controls do not quantize pointer placement to tenths of a second", () => {
+  assert.match(html, /id="clip-range-start"[^>]*step="any"/);
+  assert.match(html, /id="clip-range-end"[^>]*step="any"/);
+});
