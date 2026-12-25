@@ -45,3 +45,8 @@ test("preloads the account page hero artwork using the same version as its image
 test("decodes lazy-loaded track covers asynchronously", () => {
   assert.equal((appSource.match(/class="track-cover-image"[^>]*loading="lazy" decoding="async"/g) || []).length, 2);
 });
+
+const adminHtmlSource = await readFile(new URL("../admin.html", import.meta.url), "utf8");
+test("keeps the private admin page out of search engine indexes", () => {
+  assert.match(adminHtmlSource, /<meta name="robots" content="noindex, nofollow">/);
+});
