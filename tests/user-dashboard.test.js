@@ -50,3 +50,17 @@ test("profile and password forms handle thrown auth errors and always restore su
     assert.match(handler, /submitButton\.disabled\s*=\s*false/);
   }
 });
+
+test("user logout reports rejected sign-out requests without leaving an unhandled promise", async () => {
+  const source = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  const start = source.indexOf('document.querySelector("#user-logout-button").addEventListener("click"');
+  const end = source.indexOf('document.querySelector("#open-favorites")', start);
+  assert.notEqual(start, -1);
+  assert.ok(end > start);
+  const handler = source.slice(start, end);
+  assert.match(handler, /try\\s*\\{/i, "logout handler should catch rejected sign-out requests");
+  assert.match(handler, /catch\\s*\\(/i, "logout handler should show sign-out failures");
+  assert.match(handler, /finally\\s*\\{/i, "logout handler should restore its button");
+  assert.match(handler, /button\\.disabled\\s*=\\s*true/);
+  assert.match(handler, /button\\.disabled\\s*=\\s*false/);
+});
