@@ -35,3 +35,9 @@ for (const page of ["account.html", "admin.html"]) {
     assert.doesNotMatch(withoutNoScriptFallback, /<link href="https:\/\/fonts\.googleapis\.com[^>]+rel="stylesheet">/);
   });
 }
+
+const accountHtmlSource = await readFile(new URL("../account.html", import.meta.url), "utf8");
+test("preloads the account page hero artwork using the same version as its image", () => {
+  assert.match(accountHtmlSource, /rel="preload" as="image" href="covers\/hero-banner\.svg\?v=20261224-20" fetchpriority="high"/);
+  assert.match(accountHtmlSource, /<img class="headphones-art" src="covers\/hero-banner\.svg\?v=20261224-20"/);
+});
