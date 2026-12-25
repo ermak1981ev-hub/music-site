@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const html = await readFile(new URL("../tiktok-studio.html", import.meta.url), "utf8");
+const js = await readFile(new URL("../tiktok-studio.js", import.meta.url), "utf8");
+test("TikTok studio exposes local cover and audio inputs", () => {
+  assert.match(html, /id="cover-file"[^>]*accept="image\/\*"/);
+  assert.match(html, /id="audio-file"[^>]*accept="audio\/\*"/);
+});
+test("studio records a vertical canvas with audio and downloads the result", () => {
+  assert.match(js, /canvas\.captureStream\(30\)/);
+  assert.match(js, /createMediaStreamDestination/);
+  assert.match(js, /menya-ptitsy-rvut-iznutri-tiktok\.webm/);
+});
+test("studio does not upload selected media to a remote service", () => {
+  assert.doesNotMatch(js, /fetch\s*\(/);
+  assert.doesNotMatch(js, /XMLHttpRequest/);
+});
