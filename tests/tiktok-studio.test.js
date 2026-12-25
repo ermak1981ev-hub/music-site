@@ -83,3 +83,11 @@ test("tapping the waveform moves the nearest trim boundary while preserving drag
   assert.match(js, /clampClip\(which,position\)/);
   assert.match(js, /event\.target\.closest\("input\[type=range\]"\)/);
 });
+
+
+test("recording creates the media element source even when AudioContext already exists from waveform decoding", () => {
+  assert.match(js, /function ensureRecordingAudioGraph\(\)/);
+  assert.match(js, /if\(!sourceNode\)sourceNode=audioContext\.createMediaElementSource\(audio\)/);
+  assert.doesNotMatch(js, /if\(!audioContext\)\{audioContext=new\(window\.AudioContext\|\|window\.webkitAudioContext\)\(\);sourceNode=audioContext\.createMediaElementSource\(audio\)/);
+  assert.match(js, /sourceNode\.connect\(destination\)/);
+});
