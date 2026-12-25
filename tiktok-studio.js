@@ -1,5 +1,6 @@
 (() => {
 "use strict";
+const $=id=>document.getElementById(id);
 const canvas=document.querySelector("#preview"),ctx=canvas.getContext("2d");
 const coverInput=document.querySelector("#cover-file"),audioInput=document.querySelector("#audio-file");
 const playButton=document.querySelector("#play-selection"),recordButton=document.querySelector("#record"),status=document.querySelector("#status");
@@ -9,7 +10,6 @@ let cover=null,coverUrl=null,audioUrl=null,raf=0,startedAt=0,recording=false,rec
 let audioContext=null,sourceNode=null,destination=null,audioBuffer=null;
 let clipStart=0,clipEnd=25,zoom=1,dragHandle=null;
 const W=720,H=1280,DURATION=25;
-const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function setStatus(s){status.textContent=s}
 function formatTime(s){if(!Number.isFinite(s))return"—";s=Math.max(0,s);const m=Math.floor(s/60),sec=s-m*60;return m+":"+sec.toFixed(1).padStart(4,"0")}
