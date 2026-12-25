@@ -56,3 +56,18 @@ test("uses unique IDs throughout the main page", () => {
   const ids = [...htmlSource.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(ids.length, new Set(ids).size, "HTML IDs must be unique");
 });
+
+
+test("keeps every local link on the main page pointed at an existing file", async () => {
+  const { access } = await import("node:fs/promises");
+  const hrefs = [...htmlSource.matchAll(/\\bhref=["']([^"'#?]+)(?:[?#][^"']*)?["']/g)]
+    .map(match => match[1])
+    .filter(href => !/^(?:https?:|mailto:|tel:|javascript:|#|\\/)/i.test(href));
+  const targets = [...new Set(hrefs)];
+  for (const href of targets) {
+    await assert.doesNotReject(
+      access(new URL("../" + href.replace(/^\\.\\//, ""), import.meta.url)),
+      `Missing local link target: ${href}`
+    );
+  }
+});
