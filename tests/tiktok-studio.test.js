@@ -76,13 +76,17 @@ test("moving trim handles seeks or keeps audition playback synchronized with the
 });
 
 
-test("tapping the waveform moves the nearest trim boundary while preserving drag handles", () => {
-  assert.match(js, /waveScroll\.addEventListener\("click"/);
-  assert.match(js, /Math\.abs\(position-clipStart\)/);
-  assert.match(js, /Math\.abs\(position-clipEnd\)/);
+test("pointer taps place the selected waveform boundary at the exact touched audio position", () => {
+  assert.match(js, /waveScroll\.addEventListener\("pointerdown"/);
+  assert.match(js, /const ratio=Math\.max\(0,Math\.min\(1,\(event\.clientX-rect\.left\)\/rect\.width\)\)/);
+  assert.match(js, /const position=ratio\*audio\.duration/);
+  assert.match(js, /const midpoint=\(clipStart\+clipEnd\)\/2/);
+  assert.match(js, /const which=position<=midpoint\?"start":"end"/);
   assert.match(js, /clampClip\(which,position\)/);
   assert.match(js, /event\.target\.closest\("input\[type=range\]"\)/);
+  assert.doesNotMatch(js, /waveScroll\.addEventListener\("click"/);
 });
+
 
 
 test("recording creates the media element source even when AudioContext already exists from waveform decoding", () => {
