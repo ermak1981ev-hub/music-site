@@ -424,12 +424,16 @@ document.querySelector("#password-reset-button").addEventListener("click", async
     return;
   }
   accountMessage.textContent = "Отправляю ссылку для восстановления…";
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${location.origin}${location.pathname.replace(/[^/]*$/, "account.html")}`
-  });
-  accountMessage.textContent = error
-    ? "Не удалось отправить письмо: " + error.message
-    : "Если для этого адреса есть аккаунт, письмо со ссылкой для восстановления уже отправлено.";
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${location.origin}${location.pathname.replace(/[^/]*$/, "account.html")}`
+    });
+    accountMessage.textContent = error
+      ? "Не удалось отправить письмо: " + error.message
+      : "Если для этого адреса есть аккаунт, письмо со ссылкой для восстановления уже отправлено.";
+  } catch (error) {
+    accountMessage.textContent = "Не удалось отправить письмо: " + (error?.message ?? String(error));
+  }
 });
 
 
