@@ -521,9 +521,17 @@ passwordUpdateForm.addEventListener("submit", async event => {
   }
 });
 
-document.querySelector("#user-logout-button").addEventListener("click", async () => {
-  const { error } = await supabase.auth.signOut();
-  accountMessage.textContent = error ? "Не удалось выйти: " + error.message : "Вы вышли из аккаунта.";
+document.querySelector("#user-logout-button").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const { error } = await supabase.auth.signOut();
+    accountMessage.textContent = error ? "Не удалось выйти: " + error.message : "Вы вышли из аккаунта.";
+  } catch (error) {
+    accountMessage.textContent = "Не удалось выйти: " + (error?.message ?? String(error));
+  } finally {
+    button.disabled = false;
+  }
 });
 
 document.querySelector("#open-favorites")?.addEventListener("click", () => {
