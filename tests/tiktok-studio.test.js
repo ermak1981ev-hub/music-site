@@ -115,3 +115,12 @@ test("changing caption text, font, or color refreshes the preview immediately", 
   assert.match(js, /\["intro-text","middle-text","title-text","intro-font","middle-font","title-font","intro-color","middle-color","title-color"\]\.forEach/);
   assert.match(js, /addEventListener\("input",\(\)=>draw\(0\)\)/);
 });
+
+test("caption font choices use distinct hosted font families and wait for canvas font loading", () => {
+  assert.match(html, /fonts\.googleapis\.com\/css2/);
+  assert.match(html, /value="Montserrat"/);
+  assert.match(html, /value="Playfair Display"/);
+  assert.match(html, /value="Oswald"/);
+  assert.match(js, /document\.fonts\.load\(style\.font\)/);
+  assert.match(js, /await document\.fonts\.ready/);
+});
