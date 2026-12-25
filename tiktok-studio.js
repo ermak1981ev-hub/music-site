@@ -57,10 +57,10 @@ $("clip-start-time").addEventListener("change",e=>clampClip("start",e.target.val
 $("clip-end-time").addEventListener("change",e=>clampClip("end",e.target.value));
 $("clip-range-start").addEventListener("input",e=>clampClip("start",e.target.value));
 $("clip-range-end").addEventListener("input",e=>clampClip("end",e.target.value));
-wave.addEventListener("click",event=>{
- if(event.target!==wave||!audioBuffer||!Number.isFinite(audio.duration))return;
- const rect=wave.getBoundingClientRect();
- if(!rect.width)return;
+waveScroll.addEventListener("click",event=>{
+ if(!audioBuffer||!Number.isFinite(audio.duration)||event.target.closest("input[type=range]"))return;
+ const rect=wave.getBoundingClientRect(),viewport=waveScroll.getBoundingClientRect();
+ if(!rect.width||event.clientY<rect.top||event.clientY>rect.bottom||event.clientX<viewport.left||event.clientX>viewport.right)return;
  const ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
  const position=ratio*audio.duration;
  const which=Math.abs(position-clipStart)<=Math.abs(position-clipEnd)?"start":"end";
