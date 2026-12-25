@@ -95,3 +95,7 @@ test("associates password fields and visibility checkboxes with separate labels"
   assert.doesNotMatch(accountPageSource, /<label>Пароль<input[^>]*type="password"[\\s\\S]*?<span class="password-toggle">/);
   assert.ok(appSource.includes("toggle.closest(\".account-form\")?.querySelector"));
 });
+
+test("keeps the private account page out of search engine indexes", () => {
+  assert.match(accountHtmlSource, /<meta name="robots" content="noindex, nofollow">/);
+});
