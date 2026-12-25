@@ -139,6 +139,37 @@ export function getTrackCoverPath(track = {}) {
   return id ? `track-covers/${id}` : "";
 }
 
+const optimizedCoverIds = new Set([
+  "dcc56b5c-b4e2-4c40-8143-b91583d5559c",
+  "f2d72c40-3fb2-4cd2-b087-5b75ee7ec34b",
+  "bfc0d5ab-9150-459d-b3b2-48cda35272ac",
+  "c27e1100-f052-4e85-ba1a-9a07a9d2493a",
+  "cd563c01-e6b9-45c0-a04e-0e7c29babe13",
+  "04224573-cb0a-42e0-aecc-fe0cc13b8eb3",
+  "49021fbc-4a39-4f2f-af4f-b13145fa07f5",
+  "e373a597-0721-420c-956c-f557cf8f1def",
+  "98ff8c53-c6eb-4356-9b9f-de4314285147",
+  "5739bd93-6a6d-43a8-ada9-c85b31b09378",
+  "ec375e11-2be6-4e01-aca4-36d3a30b6c5b",
+  "c2c07793-23ba-452d-b4a4-66e218e19566",
+  "2ea7b6d5-8f10-49c0-a276-2675ef4e2f5f",
+  "b31c7e25-bf2b-413d-a349-7377f3956b37",
+  "ba429ca4-1b19-438b-ba0a-3cf93ba944dc",
+  "6757ecbb-940e-4c67-8e3c-1de0018d6c93",
+  "fa52b900-382e-470f-b5ec-6c018226275c",
+  "154c1618-745c-4d2d-a025-c3e1e899f1f2",
+  "dffb81e5-1fca-4344-aef1-a4259ca7cc28",
+  "c55a12e8-a23f-4ef2-bd9b-523f0dc992a5",
+  "362bf162-353b-4ea3-816d-2510f97e216c",
+  "7595243b-6b65-4ece-897b-c92e5bcd975b",
+  "5b9d4dd4-59a0-4252-931a-2919d161f012",
+]);
+
+export function getOptimizedCoverPath(track = {}) {
+  const id = String(track.id ?? "").trim();
+  return optimizedCoverIds.has(id) ? `./optimized-covers/${id}.webp` : "";
+}
+
 export function getDownloadFileName(track = {}) {
   const storedName = String(track.storage_path ?? "").split("/").pop() ?? "";
   const extension = storedName.match(/\.[a-z0-9]{1,8}$/i)?.[0] ?? "";
