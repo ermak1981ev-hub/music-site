@@ -56,3 +56,7 @@ test("studio stays hidden until its admin authorization check succeeds", () => {
   assert.match(auth, /SIGNED_OUT/);
   assert.match(auth, /studio-content/);
 });
+
+test("studio declares its DOM lookup helper before first use", () => {
+  assert.ok(js.indexOf('const $=id=>document.getElementById(id);') < js.indexOf('const wave=$("waveform")'));
+});
