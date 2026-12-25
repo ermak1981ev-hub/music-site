@@ -50,3 +50,9 @@ const adminHtmlSource = await readFile(new URL("../admin.html", import.meta.url)
 test("keeps the private admin page out of search engine indexes", () => {
   assert.match(adminHtmlSource, /<meta name="robots" content="noindex, nofollow">/);
 });
+
+
+test("uses unique IDs throughout the main page", () => {
+  const ids = [...htmlSource.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(ids.length, new Set(ids).size, "HTML IDs must be unique");
+});
