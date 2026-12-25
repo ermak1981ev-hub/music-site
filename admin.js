@@ -159,7 +159,15 @@ uploadInput.addEventListener("change", async event => {
   uploadInput.value = "";
   uploadInput.disabled = false;
   if (uploaded) {
-    uploadMessage.textContent = "Успешно добавлено trackRows.addEventListener("click", async event => {
+    uploadMessage.textContent = getUploadStatusMessage({state:"success",count:uploaded});
+    await loadTrackCount();
+  }
+  if (failed) {
+    uploadMessage.textContent += " Не удалось загрузить файлов: " + failed + ".";
+  }
+});
+
+trackRows.addEventListener("click", async event => {
   try {
   const row = event.target.closest("[data-track-row]");
   if (!row || !isAdmin) return;
