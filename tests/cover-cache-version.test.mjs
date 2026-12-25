@@ -105,7 +105,7 @@ test("handles thrown password-reset request errors without leaving an unhandled 
   const end = appSource.indexOf("function renderProfileAvatar", start);
   assert.ok(start >= 0 && end > start, "Password reset handler should be present");
   const handler = appSource.slice(start, end);
-  assert.match(handler, /try\\s*\\{/);
-  assert.match(handler, /catch\\s*\\(error\\)/);
-  assert.match(handler, /Не удалось отправить письмо:/);
+  assert.ok(handler.includes("try {"), "Password reset request should be guarded");
+  assert.ok(handler.includes("catch (error)"), "Thrown request errors should be caught");
+  assert.ok(handler.includes("Не удалось отправить письмо:"), "The user should receive a readable error");
 });
