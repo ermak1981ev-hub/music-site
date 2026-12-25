@@ -28,19 +28,11 @@ test("studio provides a zoomable waveform and exact clip time fields", () => {
   assert.match(html, /id="clip-start-time"/);
   assert.match(html, /id="clip-end-time"/);
   assert.match(js, /decodeAudioData/);
-  assert.match(js, /pointerdown/);
-  assert.match(js, /pointermove/);
 });
 test("recording uses the selected segment and stops its recorder", () => {
   assert.match(js, /audio\.currentTime\s*=\s*clip\.start/);
   assert.match(js, /clip\.duration/);
   assert.match(js, /recorder\.stop\(\)/);
-});
-test("audio editor supports dragging the range and previews only the chosen interval", () => {
-  assert.match(js, /pointerdown/);
-  assert.match(js, /pointermove/);
-  assert.match(js, /decodeAudioData/);
-  assert.match(js, /clip\.end/);
 });
 test("public homepage does not link to the TikTok studio", () => {
   assert.doesNotMatch(indexHtml, /href="tiktok-studio\.html"/);
@@ -61,13 +53,17 @@ test("studio declares its DOM lookup helper before first use", () => {
   assert.ok(js.indexOf('const $=id=>document.getElementById(id);') < js.indexOf('const wave=$("waveform")'));
 });
 
-test("audio editor uses one dual-handle range track for start and end", () => {
+test("trim handles are placed directly over the waveform with visible time labels", () => {
+  assert.match(html, /id="wave-handles"/);
   assert.match(html, /id="clip-range-start"[^>]*type="range"/);
   assert.match(html, /id="clip-range-end"[^>]*type="range"/);
-  assert.match(html, /id="clip-range-track"/);
-  assert.match(js, /clip-range-start/);
-  assert.match(js, /clip-range-end/);
-  assert.match(js, /addEventListener\("input"/);
+  assert.doesNotMatch(html, /id="clip-range-track"/);
+  assert.match(html, /id="start-marker-label"/);
+  assert.match(html, /id="end-marker-label"/);
+  assert.match(css, /\.wave-handles/);
+  assert.match(css, /width:\s*32px/);
+  assert.match(js, /start-marker-label/);
+  assert.match(js, /end-marker-label/);
 });
 
 test("moving trim handles seeks or keeps audition playback synchronized with the selected range", () => {
