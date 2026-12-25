@@ -84,15 +84,16 @@ function drawWave(){
 $("zoom-in").addEventListener("click",()=>{zoom=Math.min(8,zoom*1.5);drawWave()});
 $("zoom-out").addEventListener("click",()=>{zoom=Math.max(.5,zoom/1.5);drawWave()});
 
+function getTextStyle(prefix){const font=$(prefix+"-font")?.value||"Arial, sans-serif";const color=$(prefix+"-color")?.value||"#ffffff";const weight=prefix==="intro"?"600":"700";const size=prefix==="intro"?34:prefix==="middle"?37:39;return{font:weight+" "+size+"px "+font,color}}
 function bird(x,y,scale,angle,alpha=1){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);ctx.globalAlpha=alpha;ctx.strokeStyle="#111827";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-25,0);ctx.quadraticCurveTo(-8,-19,0,-2);ctx.quadraticCurveTo(10,-20,26,-1);ctx.stroke();ctx.restore()}
 function draw(t){ctx.clearRect(0,0,W,H);const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,"#0a1325");grad.addColorStop(1,"#1c2638");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
 if(cover){const zoomCover=1.02+Math.min(t/25,.04),iw=cover.width*zoomCover,ih=cover.height*zoomCover,scale=Math.max(W/iw,H/ih),dw=iw*scale,dh=ih*scale;ctx.save();ctx.globalAlpha=.92;ctx.drawImage(cover,(W-dw)/2,(H-dh)/2,dw,dh);ctx.restore();ctx.fillStyle="rgba(4,10,22,.34)";ctx.fillRect(0,0,W,H)}
 else{ctx.fillStyle="#ccecff";ctx.font="700 48px Arial";ctx.textAlign="center";ctx.fillText("ЗАГРУЗИ ОБЛОЖКУ",W/2,H/2)}
 for(let i=0;i<15;i++){const phase=(t*(reducedMotion?0:28)+i*83)%(H+160);const x=55+(i*137)%610+Math.sin(t*.6+i)*35;bird(x,H-phase,.35+(i%4)*.12,Math.sin(t+i)*.16,.25+(i%3)*.12)}
 const intro=$("intro-text").value,middle=$("middle-text").value,title=$("title-text").value;ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=18;
-if(t<3.5){ctx.fillStyle="#fff";ctx.font="600 34px Arial";wrap(intro,W/2,H-300,590,44)}
-else if(t<18){ctx.fillStyle="#fff";ctx.font="700 37px Arial";wrap(middle,W/2,H-245,590,48)}
-else{ctx.fillStyle="#e7ffff";ctx.font="800 39px Arial";wrap(title,W/2,H-270,600,52);ctx.fillStyle="#c4e8ed";ctx.font="500 20px Arial";ctx.fillText("МУЗЫКАЛЬНАЯ ВОЛНА",W/2,H-145)}
+if(t<3.5){const style=getTextStyle("intro");ctx.font=style.font;ctx.fillStyle=style.color;wrap(intro,W/2,H-300,590,44)}
+else if(t<18){const style=getTextStyle("middle");ctx.font=style.font;ctx.fillStyle=style.color;wrap(middle,W/2,H-245,590,48)}
+else{const style=getTextStyle("title");ctx.font=style.font;ctx.fillStyle=style.color;wrap(title,W/2,H-270,600,52);ctx.fillStyle="#c4e8ed";ctx.font="500 20px Arial";ctx.fillText("МУЗЫКАЛЬНАЯ ВОЛНА",W/2,H-145)}
 ctx.shadowBlur=0;ctx.fillStyle="#ffffffaa";ctx.font="500 16px Arial";ctx.fillText("9:16  ·  "+formatTime(t)+" / "+formatTime(getClip().duration),W/2,54)}
 function wrap(text,x,y,maxWidth,lineHeight){const words=text.trim().split(/\s+/);let line="",lines=[];for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight))}
 function stopAudition(){audio.pause();playButton.textContent="▶ Прослушать выделение";cancelAnimationFrame(raf);if(audio.src&&Number.isFinite(audio.duration))audio.currentTime=clipStart;draw(0)}
