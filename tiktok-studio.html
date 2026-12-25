@@ -21,12 +21,15 @@
   <div class="editor-top"><div><p class="eyebrow">ТОЧНЫЙ МОНТАЖ</p><h2 id="editor-title">Выбор фрагмента песни</h2><p id="editor-filename">Аудиофайл</p></div><button id="close-audio-editor" class="secondary" type="button">Закрыть ✕</button></div>
   <p class="editor-hint">Перетаскивай левую и правую границы выделения. Увеличивай масштаб кнопками, чтобы точно попасть в нужную секунду.</p>
   <div class="wave-toolbar"><span>МАСШТАБ</span><button id="zoom-out" class="secondary" type="button">−</button><button id="zoom-in" class="secondary" type="button">+</button><span id="zoom-label">1×</span><button id="play-selection" class="secondary" type="button" disabled>▶ Прослушать выделение</button></div>
-  <div id="wave-scroll" class="wave-scroll"><canvas id="waveform" height="176" aria-label="Полная звуковая волна песни"></canvas></div>
-  <div id="clip-range-track" class="clip-range-track" aria-label="Выбор начала и конца фрагмента">
-    <input id="clip-range-start" type="range" min="0" max="274" step="0.1" value="0" aria-label="Начало фрагмента">
-    <input id="clip-range-end" type="range" min="0.1" max="274" step="0.1" value="25" aria-label="Конец фрагмента">
+  <div id="wave-scroll" class="wave-scroll"><canvas id="waveform" height="176" aria-label="Полная звуковая волна песни"></canvas>
+    <div id="wave-handles" class="wave-handles" aria-label="Маркеры начала и конца фрагмента">
+      <input id="clip-range-start" type="range" min="0" max="274" step="0.1" value="0" aria-label="Начало фрагмента">
+      <input id="clip-range-end" type="range" min="0.1" max="274" step="0.1" value="25" aria-label="Конец фрагмента">
+      <span id="start-marker-label" class="wave-marker-label start">НАЧАЛО · 0:00.0</span>
+      <span id="end-marker-label" class="wave-marker-label end">КОНЕЦ · 0:25.0</span>
+    </div>
   </div>
-  <p class="range-hint">Двигай два круглых маркера на одной шкале: левый задаёт начало, правый конец.</p>
+  <p class="range-hint">Перетаскивай увеличенные маркеры прямо на звуковой волне. Время видно над каждым маркером.</p>
   <div class="time-fields">
     <label>НАЧАЛО, сек.<input id="clip-start-time" type="number" min="0" step="0.1" value="0"></label>
     <label>КОНЕЦ, сек.<input id="clip-end-time" type="number" min="0" step="0.1" value="25"></label>
