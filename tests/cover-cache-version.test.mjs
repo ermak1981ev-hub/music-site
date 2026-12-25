@@ -93,4 +93,5 @@ test("associates password fields and visibility checkboxes with separate labels"
   }
   assert.equal((accountPageSource.match(/<label class="password-toggle">/g) || []).length, 2);
   assert.doesNotMatch(accountPageSource, /<label>Пароль<input[^>]*type="password"[\\s\\S]*?<span class="password-toggle">/);
+  assert.match(appSource, /toggle\\.closest\\("\\.account-form"\\)\\?\\.querySelector\\('input\\[name="password"\\]'\\)/);
 });
