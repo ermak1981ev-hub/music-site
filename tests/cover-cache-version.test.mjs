@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../music.js", import.meta.url), "utf8");
-const music = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
+const music = await import(\`data:text/javascript;base64,\${Buffer.from(source).toString("base64")}\`);
 
 test("exports a stable cover cache version instead of generating a new version per visit", () => {
   assert.match(music.COVER_CACHE_VERSION, /^\d{8}-\d+$/);
@@ -19,9 +19,9 @@ test("keeps the cover cache version mutable so an admin cover replacement can re
 
 test("loads Google Fonts without blocking the initial page render", () => {
   assert.match(htmlSource, /rel="preload" as="style"[^>]*onload=/);
-  assert.match(htmlSource, /<noscript>\\s*<link[^>]+fonts\\.googleapis\\.com[^>]+rel="stylesheet"/);
+  assert.match(htmlSource, /<noscript>\s*<link[^>]+fonts\.googleapis\.com[^>]+rel="stylesheet"/);
 });
 
 test("preloads the hero artwork as a high-priority image", () => {
-  assert.match(htmlSource, /rel="preload" as="image"[^>]+covers\\/hero-banner\\.svg[^>]+fetchpriority="high"/);
+  assert.match(htmlSource, /rel="preload" as="image"[^>]+covers\/hero-banner\.svg[^>]+fetchpriority="high"/);
 });
