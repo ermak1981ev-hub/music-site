@@ -9,3 +9,19 @@ test("exports a stable cover cache version instead of generating a new version p
   assert.match(music.COVER_CACHE_VERSION, /^\d{8}-\d+$/);
   assert.equal(music.COVER_CACHE_VERSION, "20261225-2");
 });
+
+const appSource = await readFile(new URL("../app.js", import.meta.url), "utf8");
+const htmlSource = await readFile(new URL("../index.html", import.meta.url), "utf8");
+
+test("keeps the cover cache version mutable so an admin cover replacement can refresh", () => {
+  assert.match(appSource, /let coverCacheVersion = COVER_CACHE_VERSION;/);
+});
+
+test("loads Google Fonts without blocking the initial page render", () => {
+  assert.match(htmlSource, /rel="preload" as="style"[^>]*onload=/);
+  assert.match(htmlSource, /<noscript>\\s*<link[^>]+fonts\\.googleapis\\.com[^>]+rel="stylesheet"/);
+});
+
+test("preloads the hero artwork as a high-priority image", () => {
+  assert.match(htmlSource, /rel="preload" as="image"[^>]+covers\\/hero-banner\\.svg[^>]+fetchpriority="high"/);
+});
