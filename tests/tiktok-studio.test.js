@@ -105,7 +105,7 @@ test("each caption has independent font and color controls applied to the video 
   for (const id of ["intro","middle","title"]) {
     assert.match(html, new RegExp('id="' + id + '-font"'));
     assert.match(html, new RegExp('id="' + id + '-color"'));
-    assert.match(js, new RegExp('getTextStyle\\("' + id + '"\\)'));
+    assert.match(js, new RegExp('getTextStyle\("' + id + '"\)'));
   }
   assert.match(js, /ctx\.font=style\.font/);
   assert.match(js, /ctx\.fillStyle=style\.color/);
@@ -132,7 +132,7 @@ test("caption font controls preview the matching intro, middle, or final scene i
   assert.match(html, /option value="middle"/);
   assert.match(html, /option value="title"/);
   assert.match(js, /let previewStage="intro"/);
-  assert.match(js, /function refreshCaptionPreview\\(\\)[\\s\\S]*draw\\(previewStage==="intro"\\?0:previewStage==="middle"\\?10:22\\)/);
+  assert.match(js, /function refreshCaptionPreview\(\)[\\s\\S]*draw\(previewStage==="intro"\\?0:previewStage==="middle"\\?10:22\)/);
   assert.match(js, /preview-stage/);
   assert.equal(js.includes(";\\\\n["), false);
 });
@@ -151,10 +151,10 @@ test("cover selection decodes the chosen image before updating the canvas previe
 test("studio offers adjustable animated cover motion and cinematic atmosphere", () => {
   assert.match(html, /id="motion-style"/);
   assert.match(html, /id="motion-strength"/);
-  assert.match(js, /function drawFog\\(t,strength\\)/);
-  assert.match(js, /function drawBirdFlock\\(t,strength\\)/);
-  assert.match(js, /function previewAnimationLoop\\(\\)/);
-  assert.match(js, /requestAnimationFrame\\(previewAnimationLoop\\)/);
+  assert.match(js, /function drawFog\(t,strength\)/);
+  assert.match(js, /function drawBirdFlock\(t,strength\)/);
+  assert.match(js, /function previewAnimationLoop\(\)/);
+  assert.match(js, /requestAnimationFrame\(previewAnimationLoop\)/);
   assert.match(js, /motion-style/);
   assert.match(js, /motion-strength/);
 });
