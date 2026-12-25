@@ -174,3 +174,6 @@
   .account-page .user-welcome { margin-bottom:18px; padding:24px 20px; }
   .account-page .account-auth-grid>.account-form { padding:18px; }
 }
+
+.account-page .account-form label.password-toggle { display:flex; align-items:center; gap:8px; width:max-content; cursor:pointer; }
+.account-page .account-form label.password-toggle input { width:auto; min-width:0; padding:0; accent-color:#62e6d5; }
