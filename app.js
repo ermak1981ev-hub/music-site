@@ -357,7 +357,7 @@ const profileForm = document.querySelector("#profile-details-form") ?? document.
 const passwordUpdateForm = document.querySelector("#password-update-form");
 const accountMessage = document.querySelector("#account-message");
 
-document.addEventListener("change", event => { const toggle = event.target.closest("[data-password-toggle]"); if (!toggle) return; const input = toggle.closest("label")?.querySelector('input[type="password"], input[type="text"]'); if (input) input.type = toggle.checked ? "text" : "password"; });
+document.addEventListener("change", event => { const toggle = event.target.closest("[data-password-toggle]"); if (!toggle) return; const input = toggle.closest(".account-form")?.querySelector('input[name="password"]'); if (input) input.type = toggle.checked ? "text" : "password"; });
 
 signupForm.addEventListener("submit", async event => {
   event.preventDefault();
