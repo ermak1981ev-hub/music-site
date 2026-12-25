@@ -158,3 +158,8 @@ test("studio offers adjustable animated cover motion and cinematic atmosphere", 
   assert.match(js, /motion-style/);
   assert.match(js, /motion-strength/);
 });
+
+
+test("animated cover preview loop is started after initial draw", () => {
+  assert.match(js, /draw\\(0\\);\\s*requestAnimationFrame\\(previewAnimationLoop\\);/);
+});
