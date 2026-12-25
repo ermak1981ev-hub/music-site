@@ -124,3 +124,14 @@ test("caption font choices use distinct hosted font families and wait for canvas
   assert.match(js, /document\.fonts\.load\(style\.font\)/);
   assert.match(js, /await document\.fonts\.ready/);
 });
+
+
+test("caption font controls preview the matching intro, middle, or final scene instead of always showing the intro", () => {
+  assert.match(html, /id="preview-stage"/);
+  assert.match(html, /option value="intro"/);
+  assert.match(html, /option value="middle"/);
+  assert.match(html, /option value="title"/);
+  assert.match(js, /let previewStage="intro"/);
+  assert.match(js, /function refreshCaptionPreview\(\)[\s\S]*draw\(previewStage==="intro"\?0:previewStage==="middle"\?10:22\)/);
+  assert.match(js, /preview-stage/);
+});
