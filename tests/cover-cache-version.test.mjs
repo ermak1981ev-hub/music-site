@@ -83,6 +83,6 @@ test("gives every static and dynamically rendered button an explicit type", () =
 
 const accountPageSource = await readFile(new URL("../account.html", import.meta.url), "utf8");
 test("uses unique IDs throughout the account page", () => {
-  const ids = [...accountPageSource.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+  const ids = [...accountPageSource.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(ids.length, new Set(ids).size, "Account page HTML IDs must be unique");
 });
