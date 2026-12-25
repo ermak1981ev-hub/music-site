@@ -41,8 +41,27 @@ function syncPlaybackToClip(which){
   else{playButton.textContent="▶ Прослушать выделение";}
  }else if(!audio.paused&&audio.currentTime>=clipEnd){stopAudition();}
 }
-function loadImage(file){if(coverUrl)URL.revokeObjectURL(coverUrl);coverUrl=URL.createObjectURL(file);const img=new Image();img.onload=()=>{cover=img;ready();draw(0);$("cover-name").textContent=file.name};img.onerror=()=>setStatus("Не удалось открыть изображение.");img.src=coverUrl}
-coverInput.addEventListener("change",()=>{if(coverInput.files[0])loadImage(coverInput.files[0])});
+async function loadImage(file){
+ if(!file||!file.type.startsWith("image/")){setStatus("Выбери именно файл изображения PNG, JPG или WebP.");return}
+ setStatus("Открываю обложку…");
+ try{
+  let decoded;
+  if("createImageBitmap" in window){decoded=await createImageBitmap(file)}
+  else{decoded=await new Promise((resolve,reject)=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("decode failed"))};img.src=url})}
+  if(cover&&typeof cover.close==="function")cover.close();
+  cover=decoded;
+  ready();
+  draw(previewStage==="intro"?0:previewStage==="middle"?10:22);
+  $("cover-name").textContent=file.name;
+  setStatus("Обложка загружена: "+file.name);
+ }catch(error){
+  cover=null;
+  ready();
+  draw(previewStage==="intro"?0:previewStage==="middle"?10:22);
+  setStatus("Не удалось открыть обложку. Сохрани изображение в формате JPG или PNG и выбери его снова.");
+ }
+}
+coverInput.addEventListener("change",()=>{const file=coverInput.files&&coverInput.files[0];if(file)loadImage(file);});
 audioInput.addEventListener("change",async()=>{const f=audioInput.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);audio.src=audioUrl;audio.load();$("audio-name").textContent=f.name;$("editor-filename").textContent=f.name;setStatus("Загружаю песню и строю звуковую волну…");
  try{if(!audioContext)audioContext=new(window.AudioContext||window.webkitAudioContext)();const bytes=await f.arrayBuffer();audioBuffer=await audioContext.decodeAudioData(bytes.slice(0));drawWave();}
  catch(e){audioBuffer=null;setStatus("Не удалось построить волну для этого файла. Прослушивание может быть доступно, если браузер его поддерживает.");}
