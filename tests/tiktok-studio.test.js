@@ -134,4 +134,5 @@ test("caption font controls preview the matching intro, middle, or final scene i
   assert.match(js, /let previewStage="intro"/);
   assert.match(js, /function refreshCaptionPreview\(\)[\s\S]*draw\(previewStage==="intro"\?0:previewStage==="middle"\?10:22\)/);
   assert.match(js, /preview-stage/);
+  assert.doesNotMatch(js, /;\\\\n\\[/);
 });
