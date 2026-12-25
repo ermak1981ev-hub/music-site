@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../tiktok-studio.html", import.meta.url), "utf8");
 const js = await readFile(new URL("../tiktok-studio.js", import.meta.url), "utf8");
+const css = await readFile(new URL("../tiktok-studio.css", import.meta.url), "utf8");
 const auth = await readFile(new URL("../tiktok-studio-auth.js", import.meta.url), "utf8");
 const adminHtml = await readFile(new URL("../admin.html", import.meta.url), "utf8");
 const indexHtml = await readFile(new URL("../index.html", import.meta.url), "utf8");
