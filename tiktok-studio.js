@@ -3,38 +3,67 @@
 const canvas=document.querySelector("#preview"),ctx=canvas.getContext("2d");
 const coverInput=document.querySelector("#cover-file"),audioInput=document.querySelector("#audio-file");
 const playButton=document.querySelector("#play-selection"),recordButton=document.querySelector("#record"),status=document.querySelector("#status");
-const startSlider=document.querySelector("#trim-start"),endSlider=document.querySelector("#trim-end");
 const audio=new Audio();audio.preload="metadata";
+const wave=$("waveform"),waveCtx=wave.getContext("2d"),waveScroll=$("wave-scroll");
 let cover=null,coverUrl=null,audioUrl=null,raf=0,startedAt=0,recording=false,recorder=null;
-let audioContext=null,sourceNode=null,destination=null;
+let audioContext=null,sourceNode=null,destination=null,audioBuffer=null;
+let clipStart=0,clipEnd=25,zoom=1,dragHandle=null;
 const W=720,H=1280,DURATION=25;
 const $=id=>document.getElementById(id);
 const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function setStatus(s){status.textContent=s}
-function formatTime(s){if(!Number.isFinite(s))return"—";s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
-function getClip(){const start=Number(startSlider.value)||0;const end=Number(endSlider.value)||Math.max(start+.5,25);return{start,end,duration:end-start}}
-function updateTrim(changed){
- const duration=Number.isFinite(audio.duration)?audio.duration:25;
- let start=Number(startSlider.value)||0,end=Number(endSlider.value)||Math.min(25,duration);
- if(changed==="start"){start=Math.min(start,Math.max(0,duration-.5));end=Math.max(end,start+.5);end=Math.min(end,Math.min(duration,start+DURATION));}
- else{end=Math.max(end,start+.5);end=Math.min(end,Math.min(duration,start+DURATION));}
- startSlider.max=Math.max(0,duration-.5);endSlider.max=Math.min(duration,start+DURATION);
- start=Math.min(start,Number(startSlider.max));end=Math.min(Math.max(end,start+.5),Number(endSlider.max));
- startSlider.value=String(start);endSlider.value=String(end);
- $("trim-start-label").textContent=formatTime(start);$("trim-end-label").textContent=formatTime(end);
- $("duration").textContent="Фрагмент: "+formatTime(end-start)+" · максимум 0:25";
-}
+function formatTime(s){if(!Number.isFinite(s))return"—";s=Math.max(0,s);const m=Math.floor(s/60),sec=s-m*60;return m+":"+sec.toFixed(1).padStart(4,"0")}
+function getClip(){return{start:clipStart,end:clipEnd,duration:clipEnd-clipStart}}
 function ready(){recordButton.disabled=!(cover&&audio.src&&Number.isFinite(audio.duration)&&audio.duration>0)}
+function updateClipUI(){
+ $("clip-start-time").value=clipStart.toFixed(1);$("clip-end-time").value=clipEnd.toFixed(1);
+ $("clip-length").textContent=(clipEnd-clipStart).toFixed(1)+" сек.";
+ $("duration").textContent="Выбрано: "+formatTime(clipStart)+" – "+formatTime(clipEnd)+" ("+(clipEnd-clipStart).toFixed(1)+" сек.)";
+ drawWave();
+}
+function clampClip(which,value){
+ const duration=audio.duration||0;value=Math.max(0,Math.min(duration,Number(value)||0));
+ if(which==="start")clipStart=Math.min(value,clipEnd-.1);
+ else clipEnd=Math.max(value,clipStart+.1);
+ if(clipEnd-clipStart>DURATION){if(which==="start")clipStart=clipEnd-DURATION;else clipEnd=clipStart+DURATION}
+ clipStart=Math.max(0,clipStart);clipEnd=Math.min(duration,clipEnd);
+ updateClipUI();
+}
 function loadImage(file){if(coverUrl)URL.revokeObjectURL(coverUrl);coverUrl=URL.createObjectURL(file);const img=new Image();img.onload=()=>{cover=img;ready();draw(0);$("cover-name").textContent=file.name};img.onerror=()=>setStatus("Не удалось открыть изображение.");img.src=coverUrl}
 coverInput.addEventListener("change",()=>{if(coverInput.files[0])loadImage(coverInput.files[0])});
-audioInput.addEventListener("change",()=>{const f=audioInput.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);audio.src=audioUrl;audio.load();$("audio-name").textContent=f.name});
-audio.addEventListener("loadedmetadata",()=>{startSlider.disabled=false;endSlider.disabled=false;startSlider.value="0";endSlider.value=String(Math.min(DURATION,audio.duration));updateTrim("end");ready();setStatus("Песня загружена. Передвинь ползунки и прослушай выбранный отрывок.")});
-startSlider.addEventListener("input",()=>{if(!audio.src)return;stopAudition();updateTrim("start")});
-endSlider.addEventListener("input",()=>{if(!audio.src)return;stopAudition();updateTrim("end")});
+audioInput.addEventListener("change",async()=>{const f=audioInput.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);audio.src=audioUrl;audio.load();$("audio-name").textContent=f.name;$("editor-filename").textContent=f.name;setStatus("Загружаю песню и строю звуковую волну…");
+ try{if(!audioContext)audioContext=new(window.AudioContext||window.webkitAudioContext)();const bytes=await f.arrayBuffer();audioBuffer=await audioContext.decodeAudioData(bytes.slice(0));}
+ catch(e){audioBuffer=null;setStatus("Не удалось построить волну для этого файла. Прослушивание может быть доступно, если браузер его поддерживает.");}
+});
+audio.addEventListener("loadedmetadata",()=>{clipStart=0;clipEnd=Math.min(DURATION,audio.duration);$("open-audio-editor").disabled=false;ready();updateClipUI();drawWave();setStatus("Песня загружена. Открой аудиоредактор, чтобы точно выбрать отрывок.")});
 audio.addEventListener("error",()=>setStatus("Браузер не смог прочитать этот аудиофайл."));
+function openEditor(){if(!audio.src)return;$("audio-editor").hidden=false;drawWave();$("audio-editor").scrollIntoView({behavior:"smooth",block:"center"})}
+$("open-audio-editor").addEventListener("click",openEditor);
+$("close-audio-editor").addEventListener("click",()=>{$("audio-editor").hidden=true;stopAudition()});
+$("apply-clip").addEventListener("click",()=>{$("audio-editor").hidden=true;updateClipUI();setStatus("Фрагмент выбран: "+formatTime(clipStart)+" – "+formatTime(clipEnd)+". Можно создавать видео.")});
+$("clip-start-time").addEventListener("change",e=>clampClip("start",e.target.value));
+$("clip-end-time").addEventListener("change",e=>clampClip("end",e.target.value));
+function drawWave(){
+ if(!wave||!audio.duration)return;
+ const pxPerSecond=4*zoom,width=Math.max(600,Math.ceil(audio.duration*pxPerSecond));
+ wave.width=Math.min(24000,width);wave.height=176;wave.style.width=wave.width+"px";wave.style.height="176px";
+ const w=wave.width,h=wave.height,mid=91;waveCtx.clearRect(0,0,w,h);waveCtx.fillStyle="#0a1425";waveCtx.fillRect(0,0,w,h);
+ waveCtx.strokeStyle="#ffffff12";waveCtx.lineWidth=1;
+ for(let sec=0;sec<=audio.duration;sec+=5){const x=sec*pxPerSecond;waveCtx.beginPath();waveCtx.moveTo(x,0);waveCtx.lineTo(x,h);waveCtx.stroke();waveCtx.fillStyle="#a8bdd3";waveCtx.font="11px Arial";waveCtx.fillText(formatTime(sec),x+3,13)}
+ if(audioBuffer){const data=audioBuffer.getChannelData(0),samplesPerPixel=Math.max(1,Math.floor(data.length/w));waveCtx.strokeStyle="#69d9df";waveCtx.lineWidth=1;for(let x=0;x<w;x++){const from=x*samplesPerPixel,to=Math.min(data.length,from+samplesPerPixel);let min=1,max=-1;for(let i=from;i<to;i+=Math.max(1,Math.floor(samplesPerPixel/32))){const v=data[i];if(v<min)min=v;if(v>max)max=v}waveCtx.beginPath();waveCtx.moveTo(x,mid+min*67);waveCtx.lineTo(x,mid+max*67);waveCtx.stroke()}}
+ const sx=clipStart*pxPerSecond,ex=clipEnd*pxPerSecond;waveCtx.fillStyle="#02081799";waveCtx.fillRect(0,20,sx,h-20);waveCtx.fillRect(ex,20,w-ex,h-20);
+ waveCtx.fillStyle="#69d9df22";waveCtx.fillRect(sx,20,ex-sx,h-20);
+ [sx,ex].forEach((x,i)=>{waveCtx.strokeStyle="#e8ffff";waveCtx.lineWidth=3;waveCtx.beginPath();waveCtx.moveTo(x,18);waveCtx.lineTo(x,h);waveCtx.stroke();waveCtx.fillStyle="#69d9df";waveCtx.beginPath();waveCtx.moveTo(x-8,20);waveCtx.lineTo(x+8,20);waveCtx.lineTo(x,32);waveCtx.closePath();waveCtx.fill();waveCtx.fillStyle="#071523";waveCtx.font="bold 10px Arial";waveCtx.fillText(i===0?"НАЧАЛО":"КОНЕЦ",x+5,47)});
+ $("zoom-label").textContent=zoom.toFixed(zoom%1?1:0)+"×";
+}
+$("zoom-in").addEventListener("click",()=>{zoom=Math.min(8,zoom*1.5);drawWave()});
+$("zoom-out").addEventListener("click",()=>{zoom=Math.max(.5,zoom/1.5);drawWave()});
+wave.addEventListener("pointerdown",e=>{if(!audio.duration)return;const rect=wave.getBoundingClientRect(),x=e.clientX-rect.left+waveScroll.scrollLeft,sec=x/(4*zoom);const ds=Math.abs(sec-clipStart),de=Math.abs(sec-clipEnd);dragHandle=ds<=de?"start":"end";wave.setPointerCapture(e.pointerId);clampClip(dragHandle,sec)});
+wave.addEventListener("pointermove",e=>{if(!dragHandle)return;const rect=wave.getBoundingClientRect(),x=e.clientX-rect.left+waveScroll.scrollLeft;clampClip(dragHandle,x/(4*zoom))});
+wave.addEventListener("pointerup",()=>{dragHandle=null});wave.addEventListener("pointercancel",()=>{dragHandle=null});
 function bird(x,y,scale,angle,alpha=1){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);ctx.globalAlpha=alpha;ctx.strokeStyle="#111827";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-25,0);ctx.quadraticCurveTo(-8,-19,0,-2);ctx.quadraticCurveTo(10,-20,26,-1);ctx.stroke();ctx.restore()}
 function draw(t){ctx.clearRect(0,0,W,H);const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,"#0a1325");grad.addColorStop(1,"#1c2638");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-if(cover){const zoom=1.02+Math.min(t/25,.04),iw=cover.width*zoom,ih=cover.height*zoom,scale=Math.max(W/iw,H/ih),dw=iw*scale,dh=ih*scale;ctx.save();ctx.globalAlpha=.92;ctx.drawImage(cover,(W-dw)/2,(H-dh)/2,dw,dh);ctx.restore();ctx.fillStyle="rgba(4,10,22,.34)";ctx.fillRect(0,0,W,H)}
+if(cover){const zoomCover=1.02+Math.min(t/25,.04),iw=cover.width*zoomCover,ih=cover.height*zoomCover,scale=Math.max(W/iw,H/ih),dw=iw*scale,dh=ih*scale;ctx.save();ctx.globalAlpha=.92;ctx.drawImage(cover,(W-dw)/2,(H-dh)/2,dw,dh);ctx.restore();ctx.fillStyle="rgba(4,10,22,.34)";ctx.fillRect(0,0,W,H)}
 else{ctx.fillStyle="#ccecff";ctx.font="700 48px Arial";ctx.textAlign="center";ctx.fillText("ЗАГРУЗИ ОБЛОЖКУ",W/2,H/2)}
 for(let i=0;i<15;i++){const phase=(t*(reducedMotion?0:28)+i*83)%(H+160);const x=55+(i*137)%610+Math.sin(t*.6+i)*35;bird(x,H-phase,.35+(i%4)*.12,Math.sin(t+i)*.16,.25+(i%3)*.12)}
 const intro=$("intro-text").value,middle=$("middle-text").value,title=$("title-text").value;ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=18;
@@ -43,9 +72,9 @@ else if(t<18){ctx.fillStyle="#fff";ctx.font="700 37px Arial";wrap(middle,W/2,H-2
 else{ctx.fillStyle="#e7ffff";ctx.font="800 39px Arial";wrap(title,W/2,H-270,600,52);ctx.fillStyle="#c4e8ed";ctx.font="500 20px Arial";ctx.fillText("МУЗЫКАЛЬНАЯ ВОЛНА",W/2,H-145)}
 ctx.shadowBlur=0;ctx.fillStyle="#ffffffaa";ctx.font="500 16px Arial";ctx.fillText("9:16  ·  "+formatTime(t)+" / "+formatTime(getClip().duration),W/2,54)}
 function wrap(text,x,y,maxWidth,lineHeight){const words=text.trim().split(/\s+/);let line="",lines=[];for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight))}
-function stopAudition(){if(!audio.paused){audio.pause()}playButton.textContent="▶ Прослушать фрагмент";cancelAnimationFrame(raf);if(audio.src&&Number.isFinite(audio.duration))audio.currentTime=getClip().start;draw(0)}
-playButton.addEventListener("click",async()=>{if(!audio.src||!Number.isFinite(audio.duration))return;if(!audio.paused){stopAudition();return}const clip=getClip();audio.currentTime=getClip().start;try{await audio.play();playButton.textContent="Ⅱ Пауза";const tick=()=>{if(audio.paused)return;const elapsed=Math.max(0,audio.currentTime-clip.start);draw(elapsed);if(audio.currentTime>=clip.end){stopAudition();return}raf=requestAnimationFrame(tick)};tick()}catch{setStatus("Не удалось воспроизвести песню.")}});
-audio.addEventListener("ended",()=>{playButton.textContent="▶ Прослушать фрагмент";cancelAnimationFrame(raf);draw(0)});
+function stopAudition(){audio.pause();playButton.textContent="▶ Прослушать выделение";cancelAnimationFrame(raf);if(audio.src&&Number.isFinite(audio.duration))audio.currentTime=clipStart;draw(0)}
+playButton.addEventListener("click",async()=>{if(!audio.src||!Number.isFinite(audio.duration))return;if(!audio.paused){stopAudition();return}const clip=getClip();audio.currentTime=clip.start;try{await audio.play();playButton.textContent="Ⅱ Пауза";const tick=()=>{if(audio.paused)return;const elapsed=Math.max(0,audio.currentTime-clip.start);draw(elapsed);if(audio.currentTime>=clip.end){stopAudition();return}raf=requestAnimationFrame(tick)};tick()}catch{setStatus("Не удалось воспроизвести песню.")}});
+audio.addEventListener("ended",()=>{playButton.textContent="▶ Прослушать выделение";cancelAnimationFrame(raf);draw(0)});
 function animate(){const elapsed=Math.min((performance.now()-startedAt)/1000,getClip().duration);draw(elapsed);if(recording&&elapsed>=getClip().duration){finishRecording();return}raf=requestAnimationFrame(animate)}
 async function startRecording(){if(!cover||!audio.src||!Number.isFinite(audio.duration))return;const clip=getClip();if(clip.duration<=0||clip.duration>DURATION){setStatus("Выбери отрывок длительностью не более 25 секунд.");return}
 const stream=canvas.captureStream(30);
