@@ -113,7 +113,7 @@ test("handles thrown password-reset request errors without leaving an unhandled 
 const adminSource = await readFile(new URL("../admin.js", import.meta.url), "utf8");
 test("handles thrown session-check errors on the admin page", () => {
   const start = adminSource.indexOf("async function requireAdmin()");
-  const end = adminSource.indexOf("\\n}", start) + 2;
+  const end = adminSource.indexOf("async function loadAnalytics", start);
   assert.ok(start >= 0 && end > start, "Admin session guard should be present");
   const guard = adminSource.slice(start, end);
   assert.ok(guard.includes("try {"), "Session lookup should be protected against network exceptions");
