@@ -32,7 +32,7 @@ function clampClip(which,value){
 function loadImage(file){if(coverUrl)URL.revokeObjectURL(coverUrl);coverUrl=URL.createObjectURL(file);const img=new Image();img.onload=()=>{cover=img;ready();draw(0);$("cover-name").textContent=file.name};img.onerror=()=>setStatus("Не удалось открыть изображение.");img.src=coverUrl}
 coverInput.addEventListener("change",()=>{if(coverInput.files[0])loadImage(coverInput.files[0])});
 audioInput.addEventListener("change",async()=>{const f=audioInput.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);audio.src=audioUrl;audio.load();$("audio-name").textContent=f.name;$("editor-filename").textContent=f.name;setStatus("Загружаю песню и строю звуковую волну…");
- try{if(!audioContext)audioContext=new(window.AudioContext||window.webkitAudioContext)();const bytes=await f.arrayBuffer();audioBuffer=await audioContext.decodeAudioData(bytes.slice(0));}
+ try{if(!audioContext)audioContext=new(window.AudioContext||window.webkitAudioContext)();const bytes=await f.arrayBuffer();audioBuffer=await audioContext.decodeAudioData(bytes.slice(0));drawWave();}
  catch(e){audioBuffer=null;setStatus("Не удалось построить волну для этого файла. Прослушивание может быть доступно, если браузер его поддерживает.");}
 });
 audio.addEventListener("loadedmetadata",()=>{clipStart=0;clipEnd=Math.min(DURATION,audio.duration);$("open-audio-editor").disabled=false;ready();updateClipUI();drawWave();setStatus("Песня загружена. Открой аудиоредактор, чтобы точно выбрать отрывок.")});
@@ -58,7 +58,7 @@ function drawWave(){
 }
 $("zoom-in").addEventListener("click",()=>{zoom=Math.min(8,zoom*1.5);drawWave()});
 $("zoom-out").addEventListener("click",()=>{zoom=Math.max(.5,zoom/1.5);drawWave()});
-wave.addEventListener("pointerdown",e=>{if(!audio.duration)return;const rect=wave.getBoundingClientRect(),x=e.clientX-rect.left+waveScroll.scrollLeft,sec=x/(4*zoom);const ds=Math.abs(sec-clipStart),de=Math.abs(sec-clipEnd);dragHandle=ds<=de?"start":"end";wave.setPointerCapture(e.pointerId);clampClip(dragHandle,sec)});
+wave.addEventListener("pointerdown",e=>{if(!audio.duration)return;const rect=wave.getBoundingClientRect(),x=e.clientX-rect.left,sec=x/(4*zoom);const ds=Math.abs(sec-clipStart),de=Math.abs(sec-clipEnd);dragHandle=ds<=de?"start":"end";wave.setPointerCapture(e.pointerId);clampClip(dragHandle,sec)});
 wave.addEventListener("pointermove",e=>{if(!dragHandle)return;const rect=wave.getBoundingClientRect(),x=e.clientX-rect.left+waveScroll.scrollLeft;clampClip(dragHandle,x/(4*zoom))});
 wave.addEventListener("pointerup",()=>{dragHandle=null});wave.addEventListener("pointercancel",()=>{dragHandle=null});
 function bird(x,y,scale,angle,alpha=1){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);ctx.globalAlpha=alpha;ctx.strokeStyle="#111827";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-25,0);ctx.quadraticCurveTo(-8,-19,0,-2);ctx.quadraticCurveTo(10,-20,26,-1);ctx.stroke();ctx.restore()}
