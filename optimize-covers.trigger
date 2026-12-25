@@ -1,1 +1,1 @@
-Run the WebP cover optimization workflow.
+Run WebP cover optimization and automated tests.
