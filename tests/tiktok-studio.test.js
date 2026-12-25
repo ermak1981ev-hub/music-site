@@ -136,3 +136,13 @@ test("caption font controls preview the matching intro, middle, or final scene i
   assert.match(js, /preview-stage/);
   assert.equal(js.includes(";\\\\n["), false);
 });
+
+
+test("cover selection decodes the chosen image before updating the canvas preview and reports unsupported formats", () => {
+  assert.match(js, /async function loadImage\(file\)/);
+  assert.match(js, /createImageBitmap\(file\)/);
+  assert.match(js, /cover=bitmap/);
+  assert.match(js, /draw\(previewStage==="intro"\?0:previewStage==="middle"\?10:22\)/);
+  assert.match(js, /Не удалось открыть обложку/);
+  assert.match(js, /cover-name/);
+});
