@@ -54,42 +54,51 @@ async function requireAdmin() {
 async function loadAnalytics() {
   if (!isAdmin) return;
   statsMessage.textContent = "Загружаю статистику…";
-  const { data, error } = await supabase.from("site_events")
-    .select("event_type, visitor_id, track_id, track_title, created_at")
-    .order("created_at", { ascending: false }).limit(10000);
-  if (error) {
-    statsMessage.textContent = "Не удалось загрузить статистику: " + error.message;
-    return;
+  try {
+    const { data, error } = await supabase.from("site_events")
+      .select("event_type, visitor_id, track_id, track_title, created_at")
+      .order("created_at", { ascending: false }).limit(10000);
+    if (error) {
+      statsMessage.textContent = "Не удалось загрузить статистику: " + error.message;
+      return;
+    }
+    const summary = summarizeAnalytics(data);
+    document.querySelector("#stats-visits").textContent = summary.visits.toLocaleString("ru-RU");
+    document.querySelector("#stats-unique").textContent = summary.uniqueVisitors.toLocaleString("ru-RU");
+    document.querySelector("#stats-plays").textContent = summary.plays.toLocaleString("ru-RU");
+    document.querySelector("#stats-downloads").textContent = summary.downloads.toLocaleString("ru-RU");
+    const maxValue = Math.max(1, ...summary.daily.flatMap(day => [day.visits, day.plays, day.downloads]));
+    document.querySelector("#stats-daily").innerHTML = summary.daily.map(day => {
+      const label = new Intl.DateTimeFormat("ru-RU", {day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(day.date + "T00:00:00Z"));
+      const bar = (name,value) => '<span class="stats-bar-row"><span>' + name + ': <b>' + value + '</b></span><i><em style="width:' + (value/maxValue*100) + '%"></em></i></span>';
+      return '<div class="stats-day"><strong>' + label + '</strong><div>' + bar("Визиты",day.visits) + bar("Слушали",day.plays) + bar("Скачали",day.downloads) + '</div></div>';
+    }).join("");
+    const topTracks = summary.topTracks.slice(0,10);
+    document.querySelector("#stats-track-rows").innerHTML = topTracks.length
+      ? topTracks.map(track => '<tr><td>' + escapeHtml(track.title) + '</td><td>' + track.plays + '</td><td>' + track.downloads + '</td></tr>').join("")
+      : '<tr><td colspan="3">Пока нет прослушиваний и скачиваний.</td></tr>';
+    statsMessage.textContent = data.length === 10000 ? "Показаны последние 10 000 событий." : "Данные обновлены.";
+  } catch (error) {
+    statsMessage.textContent = "Не удалось загрузить статистику: " + (error?.message ?? String(error));
   }
-  const summary = summarizeAnalytics(data);
-  document.querySelector("#stats-visits").textContent = summary.visits.toLocaleString("ru-RU");
-  document.querySelector("#stats-unique").textContent = summary.uniqueVisitors.toLocaleString("ru-RU");
-  document.querySelector("#stats-plays").textContent = summary.plays.toLocaleString("ru-RU");
-  document.querySelector("#stats-downloads").textContent = summary.downloads.toLocaleString("ru-RU");
-  const maxValue = Math.max(1, ...summary.daily.flatMap(day => [day.visits, day.plays, day.downloads]));
-  document.querySelector("#stats-daily").innerHTML = summary.daily.map(day => {
-    const label = new Intl.DateTimeFormat("ru-RU", {day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(day.date + "T00:00:00Z"));
-    const bar = (name,value) => '<span class="stats-bar-row"><span>' + name + ': <b>' + value + '</b></span><i><em style="width:' + (value/maxValue*100) + '%"></em></i></span>';
-    return '<div class="stats-day"><strong>' + label + '</strong><div>' + bar("Визиты",day.visits) + bar("Слушали",day.plays) + bar("Скачали",day.downloads) + '</div></div>';
-  }).join("");
-  const topTracks = summary.topTracks.slice(0,10);
-  document.querySelector("#stats-track-rows").innerHTML = topTracks.length
-    ? topTracks.map(track => '<tr><td>' + escapeHtml(track.title) + '</td><td>' + track.plays + '</td><td>' + track.downloads + '</td></tr>').join("")
-    : '<tr><td colspan="3">Пока нет прослушиваний и скачиваний.</td></tr>';
-  statsMessage.textContent = data.length === 10000 ? "Показаны последние 10 000 событий." : "Данные обновлены.";
 }
 
 async function loadTrackCount() {
   if (!isAdmin) return;
   trackCount.textContent = "Считаю композиции…";
-  const { count, error } = await supabase.from("music_tracks")
-    .select("id", { count: "exact", head: true });
-  if (error) {
+  try {
+    const { count, error } = await supabase.from("music_tracks")
+      .select("id", { count: "exact", head: true });
+    if (error) {
+      trackCount.textContent = "Не удалось получить количество";
+      tracksMessage.textContent = "Не удалось посчитать композиции: " + error.message;
+      return;
+    }
+    trackCount.textContent = formatTrackCount(count ?? 0);
+  } catch (error) {
     trackCount.textContent = "Не удалось получить количество";
-    tracksMessage.textContent = "Не удалось посчитать композиции: " + error.message;
-    return;
+    tracksMessage.textContent = "Не удалось посчитать композиции: " + (error?.message ?? String(error));
   }
-  trackCount.textContent = formatTrackCount(count ?? 0);
 }
 
 async function loadTracks() {
