@@ -69,3 +69,14 @@ test("keeps every local link on the main page pointed at an existing file", asyn
     );
   }
 });
+
+test("gives every static and dynamically rendered button an explicit type", () => {
+  for (const [sourceName, markup] of [["index.html", htmlSource], ["app.js", appSource]]) {
+    const buttons = [...markup.matchAll(/<button\b([^>]*)>/g)];
+    assert.ok(buttons.length > 0, `Expected buttons in ${sourceName}`);
+    for (const button of buttons) {
+      assert.match(button[1], /\btype=["'](?:button|submit|reset)["']/i,
+        `Button in ${sourceName} is missing an explicit type: <button${button[1]}>`);
+    }
+  }
+});
