@@ -146,3 +146,15 @@ test("cover selection decodes the chosen image before updating the canvas previe
   assert.match(js, /Не удалось открыть обложку/);
   assert.match(js, /cover-name/);
 });
+
+
+test("studio offers adjustable animated cover motion and cinematic atmosphere", () => {
+  assert.match(html, /id="motion-style"/);
+  assert.match(html, /id="motion-strength"/);
+  assert.match(js, /function drawFog\\(t,strength\\)/);
+  assert.match(js, /function drawBirdFlock\\(t,strength\\)/);
+  assert.match(js, /function previewAnimationLoop\\(\\)/);
+  assert.match(js, /requestAnimationFrame\\(previewAnimationLoop\\)/);
+  assert.match(js, /motion-style/);
+  assert.match(js, /motion-strength/);
+});
