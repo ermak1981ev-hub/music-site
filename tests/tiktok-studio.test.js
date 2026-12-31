@@ -163,6 +163,5 @@ test("studio offers adjustable animated cover motion and cinematic atmosphere", 
 
 
 test("animated cover preview loop is started after initial draw", () => {
-  assert.ok(js.indexOf("draw(0);") >= 0);
-  assert.ok(js.indexOf("requestAnimationFrame(previewAnimationLoop);") > js.indexOf("draw(0);"));
+  assert.match(js, /draw\(0\);\s*requestAnimationFrame\(previewAnimationLoop\);\s*\}\)\(\);\s*$/);
 });
