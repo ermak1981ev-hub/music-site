@@ -132,7 +132,8 @@ test("caption font controls preview the matching intro, middle, or final scene i
   assert.match(html, /option value="middle"/);
   assert.match(html, /option value="title"/);
   assert.match(js, /previewStage="intro"/);
-  assert.match(js, /function refreshCaptionPreview\(\)/);\n  assert.match(js, /draw\(previewStage==="intro"\?0:previewStage==="middle"\?10:22\)/);
+  assert.match(js, /function refreshCaptionPreview\(\)/);
+  assert.match(js, /draw\(previewStage==="intro"\?0:previewStage==="middle"\?10:22\)/);
   assert.match(js, /preview-stage/);
   assert.equal(js.includes(";\\\\n["), false);
 });
@@ -161,5 +162,6 @@ test("studio offers adjustable animated cover motion and cinematic atmosphere", 
 
 
 test("animated cover preview loop is started after initial draw", () => {
-  assert.ok(js.indexOf("draw(0);") >= 0);\n  assert.ok(js.indexOf("requestAnimationFrame(previewAnimationLoop);") > js.indexOf("draw(0);"));
+  assert.ok(js.indexOf("draw(0);") >= 0);
+  assert.ok(js.indexOf("requestAnimationFrame(previewAnimationLoop);") > js.indexOf("draw(0);"));
 });
