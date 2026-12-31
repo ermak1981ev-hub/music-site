@@ -42,7 +42,7 @@ export function summarizeAnalytics(events = [], now = new Date(), range = "7d") 
     const date = new Date(today);
     date.setUTCDate(today.getUTCDate() - (dailyDays - 1 - index));
     const key = date.toISOString().slice(0, 10);
-    const dayEvents = validEvents.filter(event => event.created_at.slice(0, 10) === key);
+    const dayEvents = rangeKey === "24h" ? validEvents : validEvents.filter(event => event.created_at.slice(0, 10) === key);
     return {
       date: key,
       visits: dayEvents.filter(event => event.event_type === "page_view").length,
