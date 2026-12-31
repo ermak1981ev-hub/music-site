@@ -72,7 +72,8 @@ test("moving trim handles seeks or keeps audition playback synchronized with the
   assert.match(js, /function syncPlaybackToClip\(which\)/);
   assert.match(js, /audio\.currentTime\s*=\s*clipStart/);
   assert.match(js, /audio\.addEventListener\("timeupdate"/);
-  assert.match(js, /playhead/);
+  assert.match(js, /audio\.currentTime\*pxPerSecond/);
+  assert.match(js, /waveCtx\.moveTo\(px,16\)/);
 });
 
 
@@ -91,7 +92,7 @@ test("pointer taps place the selected waveform boundary at the exact touched aud
 
 test("recording creates the media element source even when AudioContext already exists from waveform decoding", () => {
   assert.match(js, /function ensureRecordingAudioGraph\(\)/);
-  assert.match(js, /if\(!sourceNode\)sourceNode=audioContext\.createMediaElementSource\(audio\)/);
+  assert.match(js, /if\(!sourceNode\)\{sourceNode=audioContext\.createMediaElementSource\(audio\);sourceNode\.connect\(audioContext\.destination\)\}/);
   assert.doesNotMatch(js, /if\(!audioContext\)\{audioContext=new\(window\.AudioContext\|\|window\.webkitAudioContext\)\(\);sourceNode=audioContext\.createMediaElementSource\(audio\)/);
   assert.match(js, /sourceNode\.connect\(destination\)/);
 });
@@ -105,7 +106,7 @@ test("each caption has independent font and color controls applied to the video 
   for (const id of ["intro","middle","title"]) {
     assert.match(html, new RegExp('id="' + id + '-font"'));
     assert.match(html, new RegExp('id="' + id + '-color"'));
-    assert.match(js, new RegExp('getTextStyle\("' + id + '"\)'));
+    assert.ok(js.includes('getTextStyle("' + id + '")'));
   }
   assert.match(js, /ctx\.font=style\.font/);
   assert.match(js, /ctx\.fillStyle=style\.color/);
@@ -113,7 +114,7 @@ test("each caption has independent font and color controls applied to the video 
 
 test("changing caption text, font, or color refreshes the preview immediately", () => {
   assert.match(js, /\["intro-text","middle-text","title-text","intro-font","middle-font","title-font","intro-color","middle-color","title-color"\]\.forEach/);
-  assert.match(js, /addEventListener\("input",\(\)=>\{refreshCaptionPreview\(\)\.catch\(\(\)=>draw\(0\)\)\}\)/);
+  assert.match(js, /refreshCaptionPreview\(\)\.catch\(\(\)=>draw\(previewStage===/);
 });
 
 test("caption font choices use distinct hosted font families and wait for canvas font loading", () => {
@@ -131,8 +132,9 @@ test("caption font controls preview the matching intro, middle, or final scene i
   assert.match(html, /option value="intro"/);
   assert.match(html, /option value="middle"/);
   assert.match(html, /option value="title"/);
-  assert.match(js, /let previewStage="intro"/);
-  assert.match(js, /function refreshCaptionPreview\(\)[\\s\\S]*draw\(previewStage==="intro"\\?0:previewStage==="middle"\\?10:22\)/);
+  assert.match(js, /previewStage="intro"/);
+  assert.match(js, /function refreshCaptionPreview\(\)/);
+  assert.match(js, /draw\(previewStage==="intro"\?0:previewStage==="middle"\?10:22\)/);
   assert.match(js, /preview-stage/);
   assert.equal(js.includes(";\\\\n["), false);
 });
@@ -141,7 +143,7 @@ test("caption font controls preview the matching intro, middle, or final scene i
 test("cover selection decodes the chosen image before updating the canvas preview and reports unsupported formats", () => {
   assert.match(js, /async function loadImage\(file\)/);
   assert.match(js, /createImageBitmap\(file\)/);
-  assert.match(js, /cover=bitmap/);
+  assert.match(js, /cover=decoded/);
   assert.match(js, /draw\(previewStage==="intro"\?0:previewStage==="middle"\?10:22\)/);
   assert.match(js, /Не удалось открыть обложку/);
   assert.match(js, /cover-name/);
@@ -161,5 +163,5 @@ test("studio offers adjustable animated cover motion and cinematic atmosphere", 
 
 
 test("animated cover preview loop is started after initial draw", () => {
-  assert.match(js, /draw\\(0\\);\\s*requestAnimationFrame\\(previewAnimationLoop\\);/);
+  assert.match(js, /draw\(0\);\s*requestAnimationFrame\(previewAnimationLoop\);\s*\}\)\(\);\s*$/);
 });
