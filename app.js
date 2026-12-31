@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isAdminUser, getPostLoginPath } from "./auth-routing.js?v=20261224-1";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 import { getCatalogArtists, getCatalogTracks, formatDuration, createTrackMetadata, getAudioUploadInfo, createAudioUploadBody, getImageUploadInfo, getUploadStatusMessage, getTrackCover, getTrackCoverPath, getOptimizedCoverPath, getDownloadFileName, getCatalogView, getNextTrackIndex, getVisualizerType, getOrbPalette, getFavoriteTrackIds, getNextRepeatMode, getRepeatButtonPresentation, getCatalogPlayId, shouldAnimateCoverInterior, getCoverPersonMaskAlpha, getCoverAudioMotion, getCoverBeatPulse, getCoverArtworkLevels, getVersionedCoverUrl, COVER_CACHE_VERSION } from "./music.js?v=20261225-2";
-import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
+import { summarizeAnalytics } from "./analytics.js?v=20261231-1";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const audio = document.querySelector("#audio");
@@ -65,6 +65,7 @@ const statsSection = document.querySelector("#stats");
 const statsMessage = document.querySelector("#stats-message");
 let tracks = [];
 let activeId = null;
+let analyticsPlayRecorded = false;
 let isAdmin = false;
 let currentUserId = null;
 let favoriteIds = new Set();
@@ -1149,7 +1150,7 @@ async function playTrack(track, forceRestart = false) {
     if (audio.paused) audio.play(); else audio.pause();
     openFullPlayer(); return;
   }
-  activeId=track.id; audio.crossOrigin="anonymous"; audio.src=track.url;
+  activeId=track.id; analyticsPlayRecorded = false; audio.crossOrigin="anonymous"; audio.src=track.url;
   playerTitle.textContent=track.title; playerArtist.textContent=track.artist;
   playerDownload.href=publicDownloadUrl(track); playerDownload.download=getDownloadFileName(track);
   const cover=getTrackCover(track);
@@ -1183,6 +1184,10 @@ function updatePlaybackButtons() {
   button.title = "Повтор: " + repeatPresentation.label;
 }
 playerDownload.addEventListener("click", () => {
+  const track = tracks.find(item => item.id === activeId);
+  if (track) void logAnalyticsEvent("download", track);
+});
+fullPlayerDownload.addEventListener("click", () => {
   const track = tracks.find(item => item.id === activeId);
   if (track) void logAnalyticsEvent("download", track);
 });
@@ -1338,11 +1343,15 @@ audio.addEventListener("timeupdate",()=>{currentTime.textContent=formatDuration(
 audio.addEventListener("play", () => {
   updatePlaybackButtons();
   const track = tracks.find(item => item.id === activeId);
-  if (track) void logAnalyticsEvent("play", track);
+  if (track && !analyticsPlayRecorded) {
+    analyticsPlayRecorded = true;
+    void logAnalyticsEvent("play", track);
+  }
   render();
 });
 audio.addEventListener("pause",()=>{updatePlaybackButtons();render();});
 audio.addEventListener("ended",()=>{
+  analyticsPlayRecorded = false;
   progress.value=0;
   updatePlaybackButtons();
   if(repeatMode==="one"){audio.currentTime=0;void audio.play();}
