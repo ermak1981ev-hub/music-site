@@ -5,7 +5,7 @@ const RANGE_DURATIONS = Object.freeze({
   "30d": 30 * 24 * 60 * 60 * 1000
 });
 
-export function summarizeAnalytics(events = [], now = new Date(), range = "7d") {
+export function summarizeAnalytics(events = [], now = new Date(), range = "all") {
   const end = new Date(now);
   const rangeKey = Object.hasOwn(RANGE_DURATIONS, range) || range === "all" ? range : "7d";
   const cutoff = rangeKey === "all" ? Number.NEGATIVE_INFINITY : end.getTime() - RANGE_DURATIONS[rangeKey];
