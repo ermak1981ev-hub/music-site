@@ -76,6 +76,8 @@ async function loadAnalytics() {
     }
 
     const summary = summarizeAnalytics(events, new Date(), range);
+    const chartTitle = document.querySelector("#stats-daily-title");
+    if (chartTitle) chartTitle.textContent = range === "24h" ? "Активность за 24 часа" : range === "30d" ? "Активность за 30 дней" : "Активность за 7 дней";
     document.querySelector("#stats-visits").textContent = summary.visits.toLocaleString("ru-RU");
     document.querySelector("#stats-unique").textContent = summary.uniqueVisitors.toLocaleString("ru-RU");
     document.querySelector("#stats-plays").textContent = summary.plays.toLocaleString("ru-RU");
