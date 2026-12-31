@@ -39,3 +39,7 @@
 .library-summary-arrow { color:#80e9df; font-size:28px; }
 #admin-tracks-section { scroll-margin-top:20px; }
 @media(max-width:520px) { .library-summary-card { padding:18px; gap:10px; flex-wrap:wrap; } .library-summary-copy { flex:1 1 100%; } .library-summary-count { margin-left:0; } .library-summary-arrow { margin-left:auto; } }
+
+.admin-stats-range { display:flex; align-items:center; gap:8px; color:#aabbd5; font-size:13px; }
+.admin-stats-range select { color:#eaf4ff; cursor:pointer; }
+@media(max-width:650px) { .admin-stats-range { width:100%; justify-content:space-between; } .admin-stats-range select { flex:1; max-width:220px; } }
