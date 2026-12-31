@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isAdminUser } from "./auth-routing.js?v=20261224-1";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-import { summarizeAnalytics } from "./analytics.js?v=20261223-1";
+import { summarizeAnalytics, getAnalyticsRangeStart } from "./analytics.js?v=20261231-1";
 import { getAudioUploadInfo, createAudioUploadBody, createTrackMetadata, getUploadStatusMessage, formatTrackCount } from "./music.js?v=20261224-19";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -53,16 +53,29 @@ async function requireAdmin() {
 
 async function loadAnalytics() {
   if (!isAdmin) return;
+  const rangeSelect = document.querySelector("#stats-range");
+  const range = rangeSelect?.value ?? "7d";
   statsMessage.textContent = "Загружаю статистику…";
   try {
-    const { data, error } = await supabase.from("site_events")
-      .select("event_type, visitor_id, track_id, track_title, created_at")
-      .order("created_at", { ascending: false }).limit(10000);
-    if (error) {
-      statsMessage.textContent = "Не удалось загрузить статистику: " + error.message;
-      return;
+    const events = [];
+    const pageSize = 1000;
+    const rangeStart = getAnalyticsRangeStart(range);
+    for (let offset = 0; ; offset += pageSize) {
+      let query = supabase.from("site_events")
+        .select("event_type, visitor_id, track_id, track_title, created_at")
+        .order("created_at", { ascending: false })
+        .range(offset, offset + pageSize - 1);
+      if (rangeStart) query = query.gte("created_at", rangeStart);
+      const { data, error } = await query;
+      if (error) {
+        statsMessage.textContent = "Не удалось загрузить статистику: " + error.message;
+        return;
+      }
+      events.push(...(data ?? []));
+      if (!data || data.length < pageSize) break;
     }
-    const summary = summarizeAnalytics(data);
+
+    const summary = summarizeAnalytics(events, new Date(), range);
     document.querySelector("#stats-visits").textContent = summary.visits.toLocaleString("ru-RU");
     document.querySelector("#stats-unique").textContent = summary.uniqueVisitors.toLocaleString("ru-RU");
     document.querySelector("#stats-plays").textContent = summary.plays.toLocaleString("ru-RU");
@@ -77,7 +90,7 @@ async function loadAnalytics() {
     document.querySelector("#stats-track-rows").innerHTML = topTracks.length
       ? topTracks.map(track => '<tr><td>' + escapeHtml(track.title) + '</td><td>' + track.plays + '</td><td>' + track.downloads + '</td></tr>').join("")
       : '<tr><td colspan="3">Пока нет прослушиваний и скачиваний.</td></tr>';
-    statsMessage.textContent = data.length === 10000 ? "Показаны последние 10 000 событий." : "Данные обновлены.";
+    statsMessage.textContent = "Данные обновлены. Загружено событий: " + events.length.toLocaleString("ru-RU") + ".";
   } catch (error) {
     statsMessage.textContent = "Не удалось загрузить статистику: " + (error?.message ?? String(error));
   }
@@ -209,6 +222,7 @@ trackRows.addEventListener("click", async event => {
 });
 
 document.querySelector("#stats-refresh").addEventListener("click", () => void loadAnalytics());
+document.querySelector("#stats-range")?.addEventListener("change", () => void loadAnalytics());
 document.querySelector("#open-tracks").addEventListener("click", () => {
   tracksSection.hidden = false;
   void loadTracks();
