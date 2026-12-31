@@ -72,7 +72,7 @@ test("moving trim handles seeks or keeps audition playback synchronized with the
   assert.match(js, /function syncPlaybackToClip\(which\)/);
   assert.match(js, /audio\.currentTime\s*=\s*clipStart/);
   assert.match(js, /audio\.addEventListener\("timeupdate"/);
-  assert.match(js, /playhead/);
+  assert.match(js, /audio\.currentTime\*pxPerSecond/);\n  assert.match(js, /waveCtx\.moveTo\(px,16\)/);
 });
 
 
