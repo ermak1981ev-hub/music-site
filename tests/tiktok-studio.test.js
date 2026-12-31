@@ -92,7 +92,7 @@ test("pointer taps place the selected waveform boundary at the exact touched aud
 
 test("recording creates the media element source even when AudioContext already exists from waveform decoding", () => {
   assert.match(js, /function ensureRecordingAudioGraph\(\)/);
-  assert.match(js, /if\(!sourceNode\)\{sourceNode=audioContext\.createMediaElementSource\(audio\)\}/);
+  assert.match(js, /if\(!sourceNode\)\{sourceNode=audioContext\.createMediaElementSource\(audio\);sourceNode\.connect\(audioContext\.destination\)\}/);
   assert.doesNotMatch(js, /if\(!audioContext\)\{audioContext=new\(window\.AudioContext\|\|window\.webkitAudioContext\)\(\);sourceNode=audioContext\.createMediaElementSource\(audio\)/);
   assert.match(js, /sourceNode\.connect\(destination\)/);
 });
