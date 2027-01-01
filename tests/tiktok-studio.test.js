@@ -72,7 +72,7 @@ test("moving trim handles seeks or keeps audition playback synchronized with the
   assert.match(js, /function syncPlaybackToClip\(which\)/);
   assert.match(js, /audio\.currentTime\s*=\s*clipStart/);
   assert.match(js, /audio\.addEventListener\("timeupdate"/);
-  assert.match(js, /playhead/);
+  assert.match(js, /audio\.currentTime\*pxPerSecond/);
 });
 
 
@@ -113,7 +113,7 @@ test("each caption has independent font and color controls applied to the video 
 
 test("changing caption text, font, or color refreshes the preview immediately", () => {
   assert.match(js, /\["intro-text","middle-text","title-text","intro-font","middle-font","title-font","intro-color","middle-color","title-color"\]\.forEach/);
-  assert.match(js, /addEventListener\("input",\(\)=>\{refreshCaptionPreview\(\)\.catch\(\(\)=>draw\(0\)\)\}\)/);
+  assert.match(js, /addEventListener\("input",\(\)=>\{[\s\S]*?refreshCaptionPreview\(\)\.catch\(\(\)=>draw\(/);
 });
 
 test("caption font choices use distinct hosted font families and wait for canvas font loading", () => {
@@ -131,7 +131,7 @@ test("caption font controls preview the matching intro, middle, or final scene i
   assert.match(html, /option value="intro"/);
   assert.match(html, /option value="middle"/);
   assert.match(html, /option value="title"/);
-  assert.match(js, /let previewStage="intro"/);
+  assert.match(js, /previewStage="intro"/);
   assert.match(js, /function refreshCaptionPreview\(\)[\\s\\S]*draw\(previewStage==="intro"\\?0:previewStage==="middle"\\?10:22\)/);
   assert.match(js, /preview-stage/);
   assert.equal(js.includes(";\\\\n["), false);
@@ -141,7 +141,7 @@ test("caption font controls preview the matching intro, middle, or final scene i
 test("cover selection decodes the chosen image before updating the canvas preview and reports unsupported formats", () => {
   assert.match(js, /async function loadImage\(file\)/);
   assert.match(js, /createImageBitmap\(file\)/);
-  assert.match(js, /cover=bitmap/);
+  assert.match(js, /cover=decoded/);
   assert.match(js, /draw\(previewStage==="intro"\?0:previewStage==="middle"\?10:22\)/);
   assert.match(js, /Не удалось открыть обложку/);
   assert.match(js, /cover-name/);
