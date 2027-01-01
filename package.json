@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "generate:seo": "node scripts/generate-song-pages.js"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "1.5.0",
