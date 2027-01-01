@@ -2,7 +2,7 @@ import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  buildSitemap,
+  buildSitemapOutputs,
   findExistingSongPage,
   getSongPageFileName,
   buildSongPage,
@@ -95,8 +95,10 @@ async function main() {
     knownPaths.add(relativePath);
   }
 
-  const sitemap = buildSitemap([...knownPaths], SITE_URL);
-  await writeFile(SITEMAP_PATH, sitemap, "utf8");
+  const sitemapOutputs = buildSitemapOutputs([...knownPaths], SITE_URL);
+  for (const [fileName, sitemap] of Object.entries(sitemapOutputs)) {
+    await writeFile(join(ROOT, fileName), sitemap, "utf8");
+  }
 
   const indexPath = join(ROOT, "index.html");
   const indexHtml = await readFile(indexPath, "utf8");
