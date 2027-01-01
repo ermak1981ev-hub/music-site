@@ -5,6 +5,7 @@ import {
   getSongPageFileName,
   buildSongPage,
   buildSitemap,
+  buildSitemapOutputs,
   findExistingSongPage,
   buildSongDirectory,
   updateSongDirectory,
@@ -79,6 +80,15 @@ test("sitemap includes the homepage and unique song URLs", () => {
   assert.match(xml, /songs\/two-87654321\.html/);
 });
 
+test("primary and compatibility sitemap files contain identical current URLs", () => {
+  const outputs = buildSitemapOutputs([
+    "songs/one-12345678.html",
+    "songs/two-87654321.html"
+  ]);
+  assert.deepEqual(Object.keys(outputs).sort(), ["music-sitemap.xml", "sitemap.xml"]);
+  assert.equal(outputs["music-sitemap.xml"], outputs["sitemap.xml"]);
+  assert.equal((outputs["sitemap.xml"].match(/<loc>/g) ?? []).length, 3);
+});
 
 test("SEO song directory contains every valid track exactly once with escaped titles", () => {
   const html = buildSongDirectory([
@@ -92,7 +102,6 @@ test("SEO song directory contains every valid track exactly once with escaped ti
   assert.match(html, /A &amp; B &lt;Live&gt;/);
   assert.doesNotMatch(html, /Повтор ID/);
 });
-
 
 test("SEO directory updater replaces only the marked block and is idempotent", () => {
   const source = `<ul>\n<!-- SEO_SONG_DIRECTORY_START -->\nold item\n<!-- SEO_SONG_DIRECTORY_END -->\n</ul>`;
