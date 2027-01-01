@@ -6,7 +6,8 @@ import {
   buildSongPage,
   buildSitemap,
   findExistingSongPage,
-  buildSongDirectory
+  buildSongDirectory,
+  updateSongDirectory
 } from "../scripts/song-pages.js";
 
 test("song titles become readable stable Russian URL slugs", () => {
@@ -89,4 +90,14 @@ test("SEO song directory contains every valid track exactly once with escaped ti
   assert.match(html, /novaya-pesnya-12345678\.html/);
   assert.match(html, /A &amp; B &lt;Live&gt;/);
   assert.doesNotMatch(html, /Повтор ID/);
+});
+
+
+test("SEO directory updater replaces only the marked block and is idempotent", () => {
+  const source = `<ul>\n<!-- SEO_SONG_DIRECTORY_START -->\nold item\n<!-- SEO_SONG_DIRECTORY_END -->\n</ul>`;
+  const tracks = [{ id: "12345678-1234-4234-8234-123456789abc", title: "Новая песня" }];
+  const updated = updateSongDirectory(source, tracks);
+  assert.match(updated, /<li><a href="songs\/novaya-pesnya-12345678\.html">Новая песня<\/a><\/li>/);
+  assert.doesNotMatch(updated, /old item/);
+  assert.equal(updateSongDirectory(updated, tracks), updated);
 });
