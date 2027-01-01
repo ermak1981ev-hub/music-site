@@ -5,7 +5,8 @@ import {
   buildSitemap,
   findExistingSongPage,
   getSongPageFileName,
-  buildSongPage
+  buildSongPage,
+  updateSongDirectory
 } from "./song-pages.js";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -68,6 +69,11 @@ async function main() {
 
   const sitemap = buildSitemap([...knownPaths], SITE_URL);
   await writeFile(SITEMAP_PATH, sitemap, "utf8");
+
+  const indexPath = join(ROOT, "index.html");
+  const indexHtml = await readFile(indexPath, "utf8");
+  const updatedIndex = updateSongDirectory(indexHtml, tracks);
+  await writeFile(indexPath, updatedIndex, "utf8");
   console.log(`Processed ${tracks.length} tracks; created ${created} SEO pages; sitemap contains ${knownPaths.size} song URLs.`);
 }
 

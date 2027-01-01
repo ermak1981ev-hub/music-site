@@ -144,3 +144,36 @@ export function buildSitemap(songPaths = [], siteUrl = DEFAULT_SITE_URL) {
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
+
+
+export function buildSongDirectory(tracks = []) {
+  const seen = new Set();
+  const items = [];
+  for (const track of tracks) {
+    if (!track?.id || !String(track.title ?? "").trim()) continue;
+    const trackId = String(track.id).replace(/-/g, "").toLowerCase();
+    if (seen.has(trackId)) continue;
+    seen.add(trackId);
+    const fileName = getSongPageFileName(track);
+    items.push(`          <li><a href="songs/${fileName}">${escapeHtml(String(track.title).trim())}</a></li>`);
+  }
+  return items.join("\n");
+}
+
+
+export function updateSongDirectory(indexHtml, tracks = []) {
+  const source = String(indexHtml ?? "");
+  const startMarker = "<!-- SEO_SONG_DIRECTORY_START -->";
+  const endMarker = "<!-- SEO_SONG_DIRECTORY_END -->";
+  const start = source.indexOf(startMarker);
+  const end = source.indexOf(endMarker);
+  if (start < 0 || end < 0 || end < start + startMarker.length ||
+      source.indexOf(startMarker, start + startMarker.length) >= 0 ||
+      source.indexOf(endMarker, end + endMarker.length) >= 0) {
+    throw new Error("SEO song directory markers are missing, duplicated, or out of order.");
+  }
+  const directory = buildSongDirectory(tracks);
+  return source.slice(0, start + startMarker.length) +
+    "\n" + directory + "\n          " +
+    source.slice(end);
+}
