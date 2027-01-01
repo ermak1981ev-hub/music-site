@@ -5,7 +5,8 @@ import {
   getSongPageFileName,
   buildSongPage,
   buildSitemap,
-  findExistingSongPage
+  findExistingSongPage,
+  buildSongDirectory
 } from "../scripts/song-pages.js";
 
 test("song titles become readable stable Russian URL slugs", () => {
@@ -74,4 +75,18 @@ test("sitemap includes the homepage and unique song URLs", () => {
   assert.match(xml, /<loc>https:\/\/ermak1981ev-hub\.github\.io\/music-site\/\<\/loc>/);
   assert.equal((xml.match(/<loc>/g) ?? []).length, 3);
   assert.match(xml, /songs\/two-87654321\.html/);
+});
+
+
+test("SEO song directory contains every valid track exactly once with escaped titles", () => {
+  const html = buildSongDirectory([
+    { id: "12345678-1234-4234-8234-123456789abc", title: "Новая песня" },
+    { id: "87654321-1234-4234-8234-123456789abc", title: "A & B <Live>" },
+    { id: "12345678-1234-4234-8234-123456789abc", title: "Повтор ID" },
+    { id: "aaaaaaaa-1234-4234-8234-123456789abc", title: "   " }
+  ]);
+  assert.equal((html.match(/<li>/g) ?? []).length, 2);
+  assert.match(html, /novaya-pesnya-12345678\.html/);
+  assert.match(html, /A &amp; B &lt;Live&gt;/);
+  assert.doesNotMatch(html, /Повтор ID/);
 });
