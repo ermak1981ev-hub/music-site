@@ -353,3 +353,10 @@ export function getVersionedCoverUrl(url, version) {
   const separator = value.includes("?") ? "&" : "?";
   return `${value}${separator}v=${encodeURIComponent(String(version ?? ""))}`;
 }
+
+
+export function getTrackIdFromQuery(search = "") {
+  const value = new URLSearchParams(String(search ?? "")).get("play") ?? "";
+  const normalized = value.trim().toLowerCase();
+  return /^[a-f0-9]{8}(?:[a-f0-9-]{0,28})$/.test(normalized) ? normalized : "";
+}
