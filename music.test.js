@@ -264,3 +264,17 @@ test("uploaded track count uses correct Russian singular, paucal and plural form
   assert.equal(formatTrackCount(24), "24 композиции");
   assert.equal(formatTrackCount(11), "11 композиций");
 });
+
+
+test("direct-play query resolves a stable track id prefix", async () => {
+  const { getTrackIdFromQuery } = await import("./music.js");
+  assert.equal(getTrackIdFromQuery("?play=fe54e58d"), "fe54e58d");
+  assert.equal(getTrackIdFromQuery("?play=FE54E58D"), "fe54e58d");
+});
+
+test("direct-play query rejects missing or unsafe identifiers", async () => {
+  const { getTrackIdFromQuery } = await import("./music.js");
+  assert.equal(getTrackIdFromQuery(""), "");
+  assert.equal(getTrackIdFromQuery("?play=../admin"), "");
+  assert.equal(getTrackIdFromQuery("?play=short"), "");
+});
