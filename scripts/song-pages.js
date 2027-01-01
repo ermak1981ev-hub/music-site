@@ -177,3 +177,7 @@ export function updateSongDirectory(indexHtml, tracks = []) {
     "\n" + directory + "\n          " +
     source.slice(end);
 }
+
+export function needsSongPageUpdate(existingHtml, generatedHtml) {
+  return String(existingHtml ?? "") !== String(generatedHtml ?? "");
+}
