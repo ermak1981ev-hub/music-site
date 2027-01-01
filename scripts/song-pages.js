@@ -151,9 +151,10 @@ export function buildSongDirectory(tracks = []) {
   const items = [];
   for (const track of tracks) {
     if (!track?.id || !String(track.title ?? "").trim()) continue;
+    const trackId = String(track.id).replace(/-/g, "").toLowerCase();
+    if (seen.has(trackId)) continue;
+    seen.add(trackId);
     const fileName = getSongPageFileName(track);
-    if (seen.has(fileName)) continue;
-    seen.add(fileName);
     items.push(`          <li><a href="songs/${fileName}">${escapeHtml(String(track.title).trim())}</a></li>`);
   }
   return items.join("\n");
