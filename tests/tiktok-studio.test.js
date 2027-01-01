@@ -91,7 +91,7 @@ test("pointer taps place the selected waveform boundary at the exact touched aud
 
 test("recording creates the media element source even when AudioContext already exists from waveform decoding", () => {
   assert.match(js, /function ensureRecordingAudioGraph\(\)/);
-  assert.match(js, /if\(!sourceNode\)sourceNode=audioContext\.createMediaElementSource\(audio\)/);
+  assert.match(js, /if\(!sourceNode\)\{sourceNode=audioContext\.createMediaElementSource\(audio\)/);
   assert.doesNotMatch(js, /if\(!audioContext\)\{audioContext=new\(window\.AudioContext\|\|window\.webkitAudioContext\)\(\);sourceNode=audioContext\.createMediaElementSource\(audio\)/);
   assert.match(js, /sourceNode\.connect\(destination\)/);
 });
@@ -105,7 +105,7 @@ test("each caption has independent font and color controls applied to the video 
   for (const id of ["intro","middle","title"]) {
     assert.match(html, new RegExp('id="' + id + '-font"'));
     assert.match(html, new RegExp('id="' + id + '-color"'));
-    assert.match(js, new RegExp('getTextStyle\("' + id + '"\)'));
+    assert.ok(js.includes('getTextStyle("' + id + '")'));
   }
   assert.match(js, /ctx\.font=style\.font/);
   assert.match(js, /ctx\.fillStyle=style\.color/);
@@ -161,5 +161,5 @@ test("studio offers adjustable animated cover motion and cinematic atmosphere", 
 
 
 test("animated cover preview loop is started after initial draw", () => {
-  assert.match(js, /draw\\(0\\);\\s*requestAnimationFrame\\(previewAnimationLoop\\);/);
+  assert.match(js, /draw\(0\);\s*requestAnimationFrame\(previewAnimationLoop\);/);
 });
