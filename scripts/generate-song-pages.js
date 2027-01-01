@@ -6,7 +6,7 @@ import {
   findExistingSongPage,
   getSongPageFileName,
   buildSongPage,
-  buildSongDirectory
+  updateSongDirectory
 } from "./song-pages.js";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -72,12 +72,7 @@ async function main() {
 
   const indexPath = join(ROOT, "index.html");
   const indexHtml = await readFile(indexPath, "utf8");
-  const directoryHtml = buildSongDirectory(tracks);
-  const markerPattern = /(<!-- SEO_SONG_DIRECTORY_START -->)[\\s\\S]*?(<!-- SEO_SONG_DIRECTORY_END -->)/;
-  if (!markerPattern.test(indexHtml)) {
-    throw new Error("SEO song directory markers are missing from index.html.");
-  }
-  const updatedIndex = indexHtml.replace(markerPattern, `$1\\n${directoryHtml}\\n          $2`);
+  const updatedIndex = updateSongDirectory(indexHtml, tracks);
   await writeFile(indexPath, updatedIndex, "utf8");
   console.log(`Processed ${tracks.length} tracks; created ${created} SEO pages; sitemap contains ${knownPaths.size} song URLs.`);
 }
