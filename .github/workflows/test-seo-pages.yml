@@ -22,5 +22,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Generate current SEO pages from published tracks
+        env:
+          SUPABASE_URL: https://smxrnotegcmzitoofihi.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_a88gLJSrb__12dNSteeZFg_S5EpCcij
+        run: node scripts/generate-song-pages.js
       - name: Run full test suite
         run: npm test
