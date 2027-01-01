@@ -144,3 +144,17 @@ export function buildSitemap(songPaths = [], siteUrl = DEFAULT_SITE_URL) {
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
+
+
+export function buildSongDirectory(tracks = []) {
+  const seen = new Set();
+  const items = [];
+  for (const track of tracks) {
+    if (!track?.id || !String(track.title ?? "").trim()) continue;
+    const fileName = getSongPageFileName(track);
+    if (seen.has(fileName)) continue;
+    seen.add(fileName);
+    items.push(`          <li><a href="songs/${fileName}">${escapeHtml(String(track.title).trim())}</a></li>`);
+  }
+  return items.join("\n");
+}
