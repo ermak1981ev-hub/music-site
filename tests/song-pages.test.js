@@ -7,7 +7,8 @@ import {
   buildSitemap,
   findExistingSongPage,
   buildSongDirectory,
-  updateSongDirectory
+  updateSongDirectory,
+  needsSongPageUpdate
 } from "../scripts/song-pages.js";
 
 test("song titles become readable stable Russian URL slugs", () => {
@@ -100,4 +101,24 @@ test("SEO directory updater replaces only the marked block and is idempotent", (
   assert.match(updated, /<li><a href="songs\/novaya-pesnya-12345678\.html">Новая песня<\/a><\/li>/);
   assert.doesNotMatch(updated, /old item/);
   assert.equal(updateSongDirectory(updated, tracks), updated);
+});
+
+test("existing SEO page is refreshed when track metadata changes", () => {
+  const previous = buildSongPage({
+    id: "12345678-1234-4234-8234-123456789abc",
+    title: "Новая песня",
+    artist: "Старое имя",
+    genre: "Поп",
+    duration: 185
+  });
+  const current = buildSongPage({
+    id: "12345678-1234-4234-8234-123456789abc",
+    title: "Новая песня",
+    artist: "Новое имя",
+    genre: "Рок",
+    duration: 200
+  });
+
+  assert.equal(needsSongPageUpdate(previous, previous), false);
+  assert.equal(needsSongPageUpdate(previous, current), true);
 });
