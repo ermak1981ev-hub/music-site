@@ -27,8 +27,8 @@ test("new song pages use the same SEO metadata and direct playback route", () =>
   assert.match(html, /<link rel="canonical" href="https:\/\/ermak1981ev-hub\.github\.io\/music-site\/songs\/novaya-pesnya-12345678\.html">/);
   assert.match(html, /property="og:type" content="music.song"/);
   assert.match(html, /name="twitter:card" content="summary"/);
-  assert.match(html, /"@type": "MusicRecording"/);
-  assert.match(html, /"duration": "PT3M5S"/);
+  assert.match(html, /"@type":"MusicRecording"/);
+  assert.match(html, /"duration":"PT3M5S"/);
   assert.match(html, /href="\.\.\/index\.html\?play=12345678-1234-4234-8234-123456789abc#catalog"/);
   assert.match(html, /Новая песня/);
   assert.match(html, /E\. V\./);
