@@ -1,6 +1,8 @@
 name: Generate SEO pages for new songs
 
 on:
+  push:
+    branches: [main, seo-direct-play]
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
