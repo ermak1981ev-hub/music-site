@@ -51,11 +51,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ermak1981ev-hub.github.io/music-site/songs/schastye-ca512bce.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://ermak1981ev-hub.github.io/music-site/songs/moy-akkordeon-4c121c86.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -147,6 +142,31 @@
   </url>
   <url>
     <loc>https://ermak1981ev-hub.github.io/music-site/songs/stakan-geroya-362bf162.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ermak1981ev-hub.github.io/music-site/songs/dusha-chego-zh-ty-plachesh-7cd0f48c.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ermak1981ev-hub.github.io/music-site/songs/lish-dlya-tebya-a634387d.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ermak1981ev-hub.github.io/music-site/songs/ne-uhodi-d81e9cea.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ermak1981ev-hub.github.io/music-site/songs/nochnoy-rayon-f235c10c.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ermak1981ev-hub.github.io/music-site/songs/schaste-ca512bce.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
