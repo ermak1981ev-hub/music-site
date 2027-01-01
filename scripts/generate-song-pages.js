@@ -5,7 +5,8 @@ import {
   buildSitemap,
   findExistingSongPage,
   getSongPageFileName,
-  buildSongPage
+  buildSongPage,
+  buildSongDirectory
 } from "./song-pages.js";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -68,6 +69,16 @@ async function main() {
 
   const sitemap = buildSitemap([...knownPaths], SITE_URL);
   await writeFile(SITEMAP_PATH, sitemap, "utf8");
+
+  const indexPath = join(ROOT, "index.html");
+  const indexHtml = await readFile(indexPath, "utf8");
+  const directoryHtml = buildSongDirectory(tracks);
+  const markerPattern = /(<!-- SEO_SONG_DIRECTORY_START -->)[\\s\\S]*?(<!-- SEO_SONG_DIRECTORY_END -->)/;
+  if (!markerPattern.test(indexHtml)) {
+    throw new Error("SEO song directory markers are missing from index.html.");
+  }
+  const updatedIndex = indexHtml.replace(markerPattern, `$1\\n${directoryHtml}\\n          $2`);
+  await writeFile(indexPath, updatedIndex, "utf8");
   console.log(`Processed ${tracks.length} tracks; created ${created} SEO pages; sitemap contains ${knownPaths.size} song URLs.`);
 }
 
