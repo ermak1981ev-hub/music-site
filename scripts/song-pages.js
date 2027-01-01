@@ -146,6 +146,14 @@ export function buildSitemap(songPaths = [], siteUrl = DEFAULT_SITE_URL) {
 }
 
 
+export function buildSitemapOutputs(songPaths = [], siteUrl = DEFAULT_SITE_URL) {
+  const sitemap = buildSitemap(songPaths, siteUrl);
+  return {
+    "music-sitemap.xml": sitemap,
+    "sitemap.xml": sitemap
+  };
+}
+
 export function buildSongDirectory(tracks = []) {
   const seen = new Set();
   const items = [];
