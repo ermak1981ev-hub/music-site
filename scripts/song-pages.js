@@ -158,3 +158,21 @@ export function buildSongDirectory(tracks = []) {
   }
   return items.join("\n");
 }
+
+
+export function updateSongDirectory(indexHtml, tracks = []) {
+  const source = String(indexHtml ?? "");
+  const startMarker = "<!-- SEO_SONG_DIRECTORY_START -->";
+  const endMarker = "<!-- SEO_SONG_DIRECTORY_END -->";
+  const start = source.indexOf(startMarker);
+  const end = source.indexOf(endMarker);
+  if (start < 0 || end < 0 || end < start + startMarker.length ||
+      source.indexOf(startMarker, start + startMarker.length) >= 0 ||
+      source.indexOf(endMarker, end + endMarker.length) >= 0) {
+    throw new Error("SEO song directory markers are missing, duplicated, or out of order.");
+  }
+  const directory = buildSongDirectory(tracks);
+  return source.slice(0, start + startMarker.length) +
+    "\n" + directory + "\n          " +
+    source.slice(end);
+}
