@@ -1,0 +1,42 @@
+name: Generate SEO pages for new songs
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-song-pages
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test SEO page generator
+        run: node --test tests/song-pages.test.js
+      - name: Generate pages for newly uploaded tracks
+        env:
+          SUPABASE_URL: https://smxrnotegcmzitoofihi.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: node scripts/generate-song-pages.js
+      - name: Commit new song pages and sitemap
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add songs music-sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No new songs. Sitemap is already current."
+          else
+            git commit -m "seo: publish pages for new music tracks"
+            git push
+          fi
