@@ -170,4 +170,19 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://ermak1981ev-hub.github.io/music-site/songs/my-eshchyo-zhivye-df0e7601.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ermak1981ev-hub.github.io/music-site/songs/ya-za-svoih-9e031290.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ermak1981ev-hub.github.io/music-site/songs/hudozhnik-6cef1a0d.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
